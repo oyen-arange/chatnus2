@@ -1,0 +1,168 @@
+import crypto from 'node:crypto';
+import { open } from './store';
+import { Req, Res, send, readBody, bearer, safeEq, mask, errMsg, cors } from './util';
+import { clog } from './logs';
+import * as quota from './quota';
+import * as saver from './tokensaver';
+import * as skills from './skills';
+import { agentRun } from './terminal';
+import { stripAnsi } from './util';
+
+export interface Provider { base: string; keys: string[]; managed?: boolean }
+export interface Entry { p?: string; m?: string; a?: string }
+export interface Combo { name: string; models: Entry[]; strategy?: 'fallback' | 'round' | 'fusion'; judge?: Entry; skills?: string[] | boolean; managed?: boolean }
+interface AgentCfg { cmd: string; cwd?: string; env?: Record<string, string> }
+export interface State {
+  providers: Record<string, Provider>; keys: string[]; combos: Combo[];
+  adapters: Record<string, { on?: boolean; models: Entry[] }>; saver: saver.SaverCfg;
+  agents: Record<string, AgentCfg>; managedKeys: string[]; settings: { injectSkills: boolean };
+}
+export const gw = open<State>('gateway.json', { providers: {}, keys: [], combos: [], adapters: {}, saver: {}, agents: {}, managedKeys: [], settings: { injectSkills: false } });
+const S = (): State => gw.data;
+const RR: Record<string, number> = {};
+const kid = (k: string): string => crypto.createHash('sha256').update(k).digest('hex').slice(0, 8);
+
+/** Sinkron dari antarmuka web (kompatibel): item buatan API (managed) tetap dipertahankan. */
+export function sync(b: any): void {
+  const s = S(), man = (o: Record<string, Provider>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v.managed));
+  s.providers = { ...(b.providers || {}), ...man(s.providers) };
+  s.keys = [...new Set([...(b.keys || []), ...s.managedKeys])];
+  s.combos = [...(b.combos || []), ...s.combos.filter(c => c.managed && !(b.combos || []).some((x: Combo) => x.name === c.name))];
+  s.adapters = b.adapters || {}; s.saver = b.saver || {}; s.agents = b.agents || {};
+  gw.save();
+}
+/** Tampilan aman: key provider TIDAK pernah dikirim utuh. */
+export function view() {
+  const s = S();
+  return {
+    providers: Object.fromEntries(Object.entries(s.providers).map(([id, p]) => [id, { base: p.base, managed: !!p.managed, keys: p.keys.map((k, i) => ({ i, id: kid(k), masked: mask(k) })) }])),
+    apiKeys: s.keys.map(k => ({ id: kid(k), masked: mask(k), managed: s.managedKeys.includes(k) })),
+    combos: s.combos, adapters: s.adapters, saver: s.saver, agents: Object.fromEntries(Object.entries(s.agents).map(([id, a]) => [id, { cmd: a.cmd, cwd: a.cwd || '', env: Object.keys(a.env || {}) }])),
+    settings: s.settings
+  };
+}
+export function setProvider(id: string, base: string, key?: string): string | null {
+  if (!/^[\w.-]{1,40}$/.test(id)) return 'ID provider tidak valid';
+  if (base && !/^https?:\/\//i.test(base)) return 'Base URL harus diawali http:// atau https://';
+  const p = (S().providers[id] = S().providers[id] || { base: base || '', keys: [], managed: true });
+  if (base) p.base = base.replace(/\/+$/, '');
+  if (key && !p.keys.includes(key)) p.keys.push(key);
+  p.managed = true; gw.save(); return null;
+}
+export const delProviderKey = (id: string, i: number): boolean => { const p = S().providers[id]; if (!p || !p.keys[i]) return false; p.keys.splice(i, 1); gw.save(); return true; };
+export const delProvider = (id: string): boolean => { if (!S().providers[id]) return false; delete S().providers[id]; gw.save(); return true; };
+export function newApiKey(): string { const k = 'nus-' + crypto.randomBytes(18).toString('hex'); S().keys.push(k); S().managedKeys.push(k); gw.save(); return k; }
+export function delApiKey(id: string): boolean {
+  const k = S().keys.find(x => kid(x) === id); if (!k) return false;
+  S().keys = S().keys.filter(x => x !== k); S().managedKeys = S().managedKeys.filter(x => x !== k); gw.save(); return true;
+}
+export function setCombo(c: Combo): string | null {
+  if (!c || !/^[\w.-]{1,60}$/.test(c.name || '')) return 'Nama combo tidak valid';
+  if (!Array.isArray(c.models)) return 'models harus array';
+  const i = S().combos.findIndex(x => x.name === c.name); const n = { ...c, managed: true };
+  if (i >= 0) S().combos[i] = n; else S().combos.push(n);
+  gw.save(); return null;
+}
+export const delCombo = (n: string): boolean => { const l = S().combos.length; S().combos = S().combos.filter(c => c.name !== n); gw.save(); return S().combos.length < l; };
+export const setSettings = (o: Partial<State['settings']>): void => { Object.assign(S().settings, o); gw.save(); };
+
+const text = (c: any): string => (typeof c === 'string' ? c : Array.isArray(c) ? c.map((x: any) => (x && x.type === 'text' ? x.text : '')).join('\n') : '');
+const est = (v: unknown): number => Math.ceil(JSON.stringify(v || '').length / 4);
+
+async function callAgent(e: Entry, body: any, stream: boolean): Promise<Response> {
+  const id0 = e.a || e.m || '', ag = S().agents[id0];
+  if (!ag || !ag.cmd) throw new Error('agent ' + id0 + ': belum disinkronkan (buka menu Combo, lalu simpan)');
+  const ms: any[] = body.messages || [], sys = ms.filter(m => m.role === 'system').map(m => text(m.content)).join('\n');
+  const conv = ms.filter(m => m.role !== 'system'), last = conv.length ? text(conv[conv.length - 1].content) : '';
+  const hist = conv.slice(0, -1).map(m => (m.role === 'assistant' ? 'Asisten: ' : 'Pengguna: ') + text(m.content)).join('\n');
+  const prompt = [sys && '[Instruksi]\n' + sys, hist && '[Percakapan sebelumnya]\n' + hist, '[Permintaan]\n' + last].filter(Boolean).join('\n\n');
+  clog('I', 'combo', 'agent ' + id0 + ' menjalankan permintaan…');
+  const t0 = Date.now();
+  const out = stripAnsi(await agentRun(ag.cmd, prompt, ag.cwd, ag.env)).split('\n').filter(l => !/^\s*[╭╮╰╯┌┐└┘┏┓┗┛╔╗╚╝─━═]{5,}\s*$/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  clog('OK', 'combo', 'agent ' + id0 + ' selesai (' + ((Date.now() - t0) / 1000).toFixed(1) + ' dtk)');
+  quota.record('agent:' + id0, id0, 'cli', est(prompt), est(out));
+  const id = 'chatcmpl-' + Date.now().toString(36), model = 'agent/' + id0, created = Math.floor(Date.now() / 1000);
+  if (!stream) return new Response(JSON.stringify({ id, object: 'chat.completion', created, model, choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }], usage: { prompt_tokens: est(prompt), completion_tokens: est(out), total_tokens: est(prompt) + est(out) } }), { headers: { 'Content-Type': 'application/json' } });
+  const ch = (delta: object, fr: string | null) => 'data: ' + JSON.stringify({ id, object: 'chat.completion.chunk', created, model, choices: [{ index: 0, delta, finish_reason: fr }] }) + '\n\n';
+  return new Response(ch({ role: 'assistant', content: out }, null) + ch({}, 'stop') + 'data: [DONE]\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
+}
+
+async function callOne(e: Entry, body: any, stream: boolean): Promise<{ r: Response; p: string; m: string; kid: string }> {
+  if (e.a || e.p === 'agent') return { r: await callAgent(e, body, stream), p: 'agent', m: e.a || e.m || '', kid: 'cli' };
+  const p = e.p || '', m = e.m || '', pv = S().providers[p];
+  if (!pv || !pv.keys.length) throw new Error(p + ': key belum diisi (menu Endpoint & Key)');
+  if (quota.overLimit(p)) throw new Error(p + ': batas harian terlampaui (Quota Tracker)');
+  const n = pv.keys.length, s = (RR['k' + p] = ((RR['k' + p] ?? -1) + 1) % n); let last = '';
+  for (let i = 0; i < n; i++) {
+    const key = pv.keys[(s + i) % n], id = kid(key);
+    if (quota.isCool(p, id) && n > 1) continue;
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), Number(process.env.UPSTREAM_TIMEOUT_MS) || 300000);
+    try {
+      const r = await fetch(pv.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ ...body, model: m, stream }) });
+      clearTimeout(tm);
+      if (r.ok) return { r, p, m, kid: id };
+      last = r.status + ' ' + (await r.text()).slice(0, 160);
+      quota.record(p, m, id, 0, 0, false);
+      if ([401, 402, 403, 429].includes(r.status)) { quota.cooldown(p, id, Number(r.headers.get('retry-after')) || (r.status === 429 ? 60 : 600)); continue; }
+      if (r.status < 500) break;
+    } catch (er) { clearTimeout(tm); last = errMsg(er); }
+  }
+  throw new Error(p + '/' + m + ' → ' + last);
+}
+
+export async function v1(req: Req, res: Res, url: string): Promise<void> {
+  const key = bearer(req), s = S();
+  if (!s.keys.some(k => safeEq(k, key))) return send(res, 401, { error: { message: 'API key salah. Pakai key nus-… dari menu Endpoint & Key.' } });
+  if (url === '/v1/models') return send(res, 200, { object: 'list', data: s.combos.map(c => ({ id: c.name, object: 'model', owned_by: 'chatnus' })) });
+  if (url !== '/v1/chat/completions' || req.method !== 'POST') return send(res, 404, { error: { message: 'Endpoint tidak ada' } });
+  const body = await readBody(req), c = s.combos.find(x => x.name === body.model);
+  if (!c) return send(res, 404, { error: { message: 'Combo "' + body.model + '" tidak ada. Isi "model" dengan nama combo.' } });
+  const sv = s.saver || {};
+  if (sv.rtk || sv.caveman || sv.ponytail) { const r = saver.apply(body.messages, sv); body.messages = r.messages; saver.record(r.saved, r.orig); }
+  if (c.skills || s.settings.injectSkills) {
+    const sp = skills.prompt(Array.isArray(c.skills) ? c.skills : true);
+    if (sp) body.messages = [{ role: 'system', content: 'Skill aktif:\n' + sp }, ...(body.messages || [])];
+  }
+  const txt = JSON.stringify(body.messages || ''), ad = s.adapters || {}; let pool = (c.models || []).slice();
+  if (/"image_url"/.test(txt) && ad.vision?.on && ad.vision.models.length) pool = ad.vision.models.slice();
+  else if (/"input_audio"/.test(txt) && ad.audio?.on && ad.audio.models.length) pool = ad.audio.models.slice();
+  if (!pool.length) return send(res, 400, { error: { message: 'Combo "' + c.name + '" belum punya model' } });
+  const stream = !!body.stream, pt = est(body.messages);
+
+  const out = async (x: { r: Response; p: string; m: string; kid: string }) => {
+    if (!stream) {
+      const j: any = await x.r.json(); const u = j.usage || {};
+      quota.record(x.p, x.m, x.kid, u.prompt_tokens ?? pt, u.completion_tokens ?? est(j.choices?.[0]?.message?.content), true);
+      return send(res, 200, j);
+    }
+    res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Nus-Model': x.p + '/' + x.m });
+    let buf = '', chars = 0, u: any = null;
+    for await (const ch of x.r.body as any) {
+      res.write(ch); buf += Buffer.from(ch).toString('utf8');
+      const ls = buf.split('\n'); buf = ls.pop() || '';
+      for (const l of ls) {
+        if (!l.startsWith('data:') || l.includes('[DONE]')) continue;
+        try { const d = JSON.parse(l.slice(5)); if (d.usage) u = d.usage; chars += (d.choices?.[0]?.delta?.content || '').length; } catch { /* potongan */ }
+      }
+    }
+    res.end();
+    quota.record(x.p, x.m, x.kid, u?.prompt_tokens ?? pt, u?.completion_tokens ?? Math.ceil(chars / 4), true);
+  };
+  try {
+    if (c.strategy === 'round') { const k = (RR[c.name] = ((RR[c.name] ?? -1) + 1) % pool.length); pool = pool.slice(k).concat(pool.slice(0, k)); }
+    if (c.strategy === 'fusion' && pool.length > 1) {
+      const rs = (await Promise.allSettled(pool.map(async e => { const x = await callOne(e, body, false), j: any = await x.r.json(), u = j.usage || {}; quota.record(x.p, x.m, x.kid, u.prompt_tokens ?? pt, u.completion_tokens ?? 0, true); return { e, t: j.choices[0].message.content }; })))
+        .filter((x): x is PromiseFulfilledResult<{ e: Entry; t: string }> => x.status === 'fulfilled').map(x => x.value);
+      if (!rs.length) throw new Error('semua model panel gagal');
+      const jd = c.judge || pool[0], note = 'Kamu hakim. Gabungkan jawaban panel berikut menjadi SATU jawaban akhir terbaik: buang yang salah, ambil yang paling akurat dan lengkap. Jangan menyebut panel atau hakim.';
+      return await out(await callOne(jd, { ...body, messages: [{ role: 'system', content: note }, ...(body.messages || []), { role: 'user', content: 'Jawaban panel:\n\n' + rs.map((x, i) => '[' + (i + 1) + '] ' + x.e.m + ':\n' + x.t).join('\n\n') }] }, stream));
+    }
+    const errs: string[] = [];
+    for (const e of pool) {
+      try { return await out(await callOne(e, body, stream)); }
+      catch (er) { errs.push(errMsg(er)); clog('W', 'combo', c.name + ': ' + errMsg(er)); if (res.headersSent) return void res.end(); }
+    }
+    send(res, 502, { error: { message: 'Semua model di combo gagal', detail: errs } });
+  } catch (er) { if (!res.headersSent) send(res, 502, { error: { message: errMsg(er) } }); else res.end(); }
+}
