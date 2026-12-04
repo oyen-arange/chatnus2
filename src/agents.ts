@@ -48,7 +48,7 @@ export async function plan(d: AgentDef, e: Env): Promise<InstallPlan> {
     return { cmd: `python3 -m pip install --user ${k.pip}`, supported: true, note: '', shell: 'default' };
   }
   if (win && 'ps' in k && k.ps) // installer PowerShell resmi: jalur utama di Windows (tanpa WSL / Git Bash)
-    return { cmd: `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "${k.ps}"`, supported: true, shell: 'default',
+    return { cmd: `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; ${k.ps}"`, supported: true, shell: 'default',
       note: 'Windows native (beta resmi). Selesai install, jika belum terbaca klik "Cek ulang" (PATH dimuat ulang otomatis).' };
   if (win) {
     const wb = await winBash(), q = k.sh.replace(/"/g, '\\"');
