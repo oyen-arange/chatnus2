@@ -11,32 +11,48 @@ export interface Job {
 }
 const JOBS = new Map<string, Job>();
 const MAX_JOBS = 8;
-// Ukuran folder unduhan/clone sementara milik installer (Hermes): bukti nyata bahwa proses masih bergerak.
-const dirSize = (d: string, depth = 0): number => {
-  let n = 0;
+// Ukuran + umur folder unduhan/clone sementara milik installer: bukti nyata apakah proses masih bergerak.
+const walkDir = (d: string, depth = 0): { bytes: number; newest: number } => {
+  let bytes = 0, newest = 0;
+  try { newest = fs.statSync(d).mtimeMs; } catch { /* hilang */ }
   try {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const f = path.join(d, e.name);
-      if (e.isDirectory()) { if (depth < 6) n += dirSize(f, depth + 1); }
-      else { try { n += fs.statSync(f).size; } catch { /* hilang */ } }
+      if (e.isDirectory()) { if (depth < 6) { const w = walkDir(f, depth + 1); bytes += w.bytes; newest = Math.max(newest, w.newest); } }
+      else { try { const s = fs.statSync(f); bytes += s.size; newest = Math.max(newest, s.mtimeMs); } catch { /* hilang */ } }
     }
   } catch { /* tidak ada */ }
-  return n;
+  return { bytes, newest };
 };
-export function peekDownloads(): { name: string; bytes: number }[] {
+export interface Probe { key: string; label: string; bytes: number; idle: number }
+export function peekDownloads(): Probe[] {
   const la = process.env.LOCALAPPDATA, roots = [os.tmpdir()];
   if (la) roots.push(path.join(la, 'hermes'), path.join(la, 'hermes', 'tools'));
-  const out: { name: string; bytes: number }[] = [];
+  const out: Probe[] = [];
   for (const r of roots) {
     try {
-      for (const e of fs.readdirSync(r, { withFileTypes: true }))
-        if (e.isDirectory() && /^(hermes-[a-z]+-bootstrap-|\.hermes-clone-|\.staging-git-bootstrap-)/.test(e.name))
-          out.push({ name: e.name.replace(/-\d+(-\d+)?$/, ''), bytes: dirSize(path.join(r, e.name)) });
+      for (const e of fs.readdirSync(r, { withFileTypes: true })) {
+        if (!e.isDirectory() || !/^(hermes-[a-z]+-bootstrap-|\.hermes-clone-|\.staging-git-bootstrap-)/.test(e.name)) continue;
+        const w = walkDir(path.join(r, e.name));
+        out.push({ key: path.join(r, e.name), label: e.name.replace(/^\.?(hermes-)?/, '').replace(/-\d+(-\d+)?$/, ''), bytes: w.bytes, idle: Math.round((Date.now() - w.newest) / 1000) });
+      }
     } catch { /* folder belum ada */ }
   }
   return out;
 }
-
+/** Proses git/ekstraktor yang sedang berjalan + waktu CPU-nya (naik = bekerja). Hanya Windows. */
+function gitProcs(): Promise<string> {
+  return new Promise(ok => {
+    if (process.platform !== 'win32') return ok('');
+    let out = '';
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      "(Get-Process -Name git,git-remote-https,PortableGit* -ErrorAction SilentlyContinue | ForEach-Object { $_.ProcessName + ' ' + [math]::Round($_.CPU,1) + 's' }) -join ', '"], { windowsHide: true });
+    const tm = setTimeout(() => { try { p.kill(); } catch { /* ok */ } ok(''); }, 6000);
+    p.stdout.on('data', c => (out += c));
+    p.on('error', () => { clearTimeout(tm); ok(''); });
+    p.on('close', () => { clearTimeout(tm); ok(out.trim()); });
+  });
+}
 const cap = (s: string, c: unknown, n = 1e6): string => (s + c).slice(-n);
 
 // Pola bahaya yang jelas. BUKAN sandbox: perlindungan utama tetap token + HOST=127.0.0.1.
@@ -95,20 +111,28 @@ export function start(o: { cmd: string; cwd?: string; env?: Record<string, strin
   const mb = (n: number) => (n / 1048576).toFixed(1) + ' MB';
   const prev = new Map<string, { b: number; still: number }>();
   const watch = /hermes/i.test(cmd);
+  let busyHb = false;
   const hb = /\b(install|npm\s+i\b|pip\b|irm\b|curl\b|wget\b|winget\b|pkg\b|apt(-get)?\b|brew\b|git\s+clone)/i.test(cmd)
-    ? setInterval(() => {
-        if (Date.now() - lastOut < 9000) return;
-        const s = Math.round((Date.now() - j.t0) / 1000);
-        let line = '… masih berjalan (' + s + ' dtk), sedang mengunduh/memasang, harap tunggu';
-        if (watch) { // laporkan ukuran unduhan/clone dan kecepatannya
-          const parts = peekDownloads().map(d => {
-            const p = prev.get(d.name), delta = p ? d.bytes - p.b : 0, still = p && delta === 0 ? p.still + 1 : 0;
-            prev.set(d.name, { b: d.bytes, still });
-            return d.name.replace(/^\.?(hermes-)?/, '') + ': ' + mb(d.bytes) + (p ? (delta > 0 ? ' (+' + mb(delta) + '/10 dtk)' : still >= 3 ? ' (tidak bertambah ' + still * 10 + ' dtk: jaringan lambat/terblokir?)' : ' (tetap)') : '');
-          });
-          if (parts.length) line = '… [' + s + ' dtk] ' + parts.join(' | ');
-        }
-        j.so = cap(j.so, '\n' + line + '\n'); clog('I', tg, line); lastOut = Date.now();
+    ? setInterval(async () => {
+        if (busyHb || Date.now() - lastOut < 9000) return;
+        busyHb = true;
+        try {
+          const s = Math.round((Date.now() - j.t0) / 1000);
+          let line = '… masih berjalan (' + s + ' dtk), sedang mengunduh/memasang, harap tunggu';
+          if (watch) {
+            const parts = peekDownloads().map(d => {
+              const p = prev.get(d.key), delta = p ? d.bytes - p.b : 0, still = p && delta === 0 ? p.still + 1 : 0;
+              prev.set(d.key, { b: d.bytes, still });
+              let note = '';
+              if (d.idle > 120) note = ' (tidak berubah ' + Math.round(d.idle / 60) + ' mnt: kemungkinan SISA proses lama, hapus folder ini)';
+              else if (p) note = delta > 0 ? ' (+' + mb(delta) + '/10 dtk)' : still >= 3 ? ' (tidak bertambah ' + still * 10 + ' dtk)' : ' (tetap)';
+              return d.label + ': ' + mb(d.bytes) + note;
+            });
+            const pr = await gitProcs();
+            if (parts.length || pr) line = '… [' + s + ' dtk] ' + (parts.join(' | ') || 'belum ada unduhan') + (process.platform === 'win32' ? ' | proses: ' + (pr || 'tidak ada git berjalan') : '');
+          }
+          j.so = cap(j.so, '\n' + line + '\n'); clog('I', tg, line); lastOut = Date.now();
+        } finally { busyHb = false; }
       }, 10000) : null;
   const tm = setTimeout(() => { j.se += '\n[dihentikan: melewati ' + Math.round(JOB_MS / 60000) + ' menit]'; j.kill(); }, JOB_MS);
   const fin = (code: number | null) => {
