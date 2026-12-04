@@ -191,7 +191,8 @@ srv.listen(PORT, HOST, () => {
   console.log('Workspace: ' + ROOT + ' | data: ' + DATA_DIR + ' | terminal: ' + (TERMINAL_ON ? 'aktif' : 'MATI') + ' | mode aman: ' + (SAFE_MODE ? 'ya' : 'tidak'));
   if (HOST !== '127.0.0.1' && HOST !== 'localhost') console.warn('PERINGATAN: server terbuka di jaringan. Pakai token kuat dan HTTPS (reverse proxy).');
   const t = detectEnv(); console.log('Lingkungan: ' + t.os + (t.wsl ? ' (WSL)' : '') + ' / ' + t.shellKind + ' / Node ' + t.node);
-  if (!process.env.IB_TOKEN) console.log('Token (untuk akses jarak jauh): ' + TOKEN);
+  // token hanya ke terminal server, jangan masuk Console Log / file log
+  if (!process.env.IB_TOKEN) process.stdout.write('Token (untuk akses jarak jauh): ' + TOKEN + '\n');
 });
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { flushAll(); process.exit(0); });
 process.on('uncaughtException', e => console.error('uncaught: ' + errMsg(e)));
