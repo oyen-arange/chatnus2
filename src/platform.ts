@@ -29,7 +29,7 @@ export function detectEnv(): Env {
 }
 
 /** Cek biner ada di PATH tanpa shell-injection (nama divalidasi). */
-export function which(bin: string): Promise<string | null> {
+function whichOnce(bin: string): Promise<string | null> {
   return new Promise(ok => {
     if (!/^[\w.@+-]{1,64}$/.test(bin)) return ok(null);
     const win = process.platform === 'win32';
@@ -80,4 +80,23 @@ export async function probe(bin: string): Promise<string | null> {
   if (w) return w;
   if (process.platform === 'win32' && (await winBash())?.kind === 'wsl' && (await wslHas(bin))) return 'wsl:' + bin;
   return null;
+}
+
+/** Muat ulang PATH Windows dari registri (installer baru mengubah PATH, proses ini masih memakai yang lama). */
+let pathAt = 0;
+export async function refreshPath(): Promise<void> {
+  if (process.platform !== 'win32' || Date.now() - pathAt < 5000) return;
+  pathAt = Date.now();
+  const r = await sh('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+    "[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')"], 10000);
+  const ex = (s: string) => s.replace(/%([^%]+)%/g, (m, n) => process.env[n] || m);
+  const cur = (process.env.PATH || process.env.Path || '').split(';').filter(Boolean), seen = new Set(cur.map(x => x.toLowerCase()));
+  for (const e of r.out.split(';').map(s => ex(s.trim())).filter(Boolean)) if (!seen.has(e.toLowerCase())) { cur.push(e); seen.add(e.toLowerCase()); }
+  process.env.PATH = cur.join(';');
+}
+export async function which(bin: string): Promise<string | null> {
+  const r = await whichOnce(bin);
+  if (r || process.platform !== 'win32') return r;
+  await refreshPath();
+  return whichOnce(bin);
 }
