@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { spawn, ChildProcess } from 'node:child_process';
 import { ROOT, JOB_MS, SAFE_MODE, TERMINAL_ON } from './config';
 import { clog, lvOf } from './logs';
@@ -10,6 +11,32 @@ export interface Job {
 }
 const JOBS = new Map<string, Job>();
 const MAX_JOBS = 8;
+// Ukuran folder unduhan/clone sementara milik installer (Hermes): bukti nyata bahwa proses masih bergerak.
+const dirSize = (d: string, depth = 0): number => {
+  let n = 0;
+  try {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory()) { if (depth < 6) n += dirSize(f, depth + 1); }
+      else { try { n += fs.statSync(f).size; } catch { /* hilang */ } }
+    }
+  } catch { /* tidak ada */ }
+  return n;
+};
+export function peekDownloads(): { name: string; bytes: number }[] {
+  const la = process.env.LOCALAPPDATA, roots = [os.tmpdir()];
+  if (la) roots.push(path.join(la, 'hermes'), path.join(la, 'hermes', 'tools'));
+  const out: { name: string; bytes: number }[] = [];
+  for (const r of roots) {
+    try {
+      for (const e of fs.readdirSync(r, { withFileTypes: true }))
+        if (e.isDirectory() && /^(hermes-[a-z]+-bootstrap-|\.hermes-clone-|\.staging-git-bootstrap-)/.test(e.name))
+          out.push({ name: e.name.replace(/-\d+(-\d+)?$/, ''), bytes: dirSize(path.join(r, e.name)) });
+    } catch { /* folder belum ada */ }
+  }
+  return out;
+}
+
 const cap = (s: string, c: unknown, n = 1e6): string => (s + c).slice(-n);
 
 // Pola bahaya yang jelas. BUKAN sandbox: perlindungan utama tetap token + HOST=127.0.0.1.
@@ -65,10 +92,22 @@ export function start(o: { cmd: string; cwd?: string; env?: Record<string, strin
   // Windows tidak meneruskan progress bar download ke pipe; beri tanda hidup agar tidak terlihat macet.
   let lastOut = Date.now();
   p.stdout?.on('data', () => (lastOut = Date.now())); p.stderr?.on('data', () => (lastOut = Date.now()));
+  const mb = (n: number) => (n / 1048576).toFixed(1) + ' MB';
+  const prev = new Map<string, { b: number; still: number }>();
+  const watch = /hermes/i.test(cmd);
   const hb = /\b(install|npm\s+i\b|pip\b|irm\b|curl\b|wget\b|winget\b|pkg\b|apt(-get)?\b|brew\b|git\s+clone)/i.test(cmd)
     ? setInterval(() => {
         if (Date.now() - lastOut < 9000) return;
-        const line = '… masih berjalan (' + Math.round((Date.now() - j.t0) / 1000) + ' dtk), sedang mengunduh/memasang, harap tunggu';
+        const s = Math.round((Date.now() - j.t0) / 1000);
+        let line = '… masih berjalan (' + s + ' dtk), sedang mengunduh/memasang, harap tunggu';
+        if (watch) { // laporkan ukuran unduhan/clone dan kecepatannya
+          const parts = peekDownloads().map(d => {
+            const p = prev.get(d.name), delta = p ? d.bytes - p.b : 0, still = p && delta === 0 ? p.still + 1 : 0;
+            prev.set(d.name, { b: d.bytes, still });
+            return d.name.replace(/^\.?(hermes-)?/, '') + ': ' + mb(d.bytes) + (p ? (delta > 0 ? ' (+' + mb(delta) + '/10 dtk)' : still >= 3 ? ' (tidak bertambah ' + still * 10 + ' dtk: jaringan lambat/terblokir?)' : ' (tetap)') : '');
+          });
+          if (parts.length) line = '… [' + s + ' dtk] ' + parts.join(' | ');
+        }
         j.so = cap(j.so, '\n' + line + '\n'); clog('I', tg, line); lastOut = Date.now();
       }, 10000) : null;
   const tm = setTimeout(() => { j.se += '\n[dihentikan: melewati ' + Math.round(JOB_MS / 60000) + ' menit]'; j.kill(); }, JOB_MS);
