@@ -62,9 +62,18 @@ export function start(o: { cmd: string; cwd?: string; env?: Record<string, strin
   const feed = (k: 'o' | 'e', dv: 'I' | 'W', c: unknown) => { lb[k] += c; const ps = lb[k].split(/\r?\n|\r/); lb[k] = ps.pop() || ''; ps.forEach(l => clog(lvOf(l, dv), tg, l)); };
   p.stdout?.on('data', c => { j.so = cap(j.so, c); feed('o', 'I', c); });
   p.stderr?.on('data', c => { j.se = cap(j.se, c); feed('e', 'W', c); });
+  // Windows tidak meneruskan progress bar download ke pipe; beri tanda hidup agar tidak terlihat macet.
+  let lastOut = Date.now();
+  p.stdout?.on('data', () => (lastOut = Date.now())); p.stderr?.on('data', () => (lastOut = Date.now()));
+  const hb = /\b(install|npm\s+i\b|pip\b|irm\b|curl\b|wget\b|winget\b|pkg\b|apt(-get)?\b|brew\b|git\s+clone)/i.test(cmd)
+    ? setInterval(() => {
+        if (Date.now() - lastOut < 9000) return;
+        const line = '… masih berjalan (' + Math.round((Date.now() - j.t0) / 1000) + ' dtk), sedang mengunduh/memasang, harap tunggu';
+        j.so = cap(j.so, '\n' + line + '\n'); clog('I', tg, line); lastOut = Date.now();
+      }, 10000) : null;
   const tm = setTimeout(() => { j.se += '\n[dihentikan: melewati ' + Math.round(JOB_MS / 60000) + ' menit]'; j.kill(); }, JOB_MS);
   const fin = (code: number | null) => {
-    if (j.done) return; j.done = true; j.code = code; j.t1 = Date.now(); clearTimeout(tm);
+    if (j.done) return; j.done = true; j.code = code; j.t1 = Date.now(); clearTimeout(tm); if (hb) clearInterval(hb);
     if (lb.o) clog(lvOf(lb.o, 'I'), tg, lb.o); if (lb.e) clog(lvOf(lb.e, 'W'), tg, lb.e);
     clog(code === 0 ? 'OK' : 'E', tg, (code === 0 ? 'selesai' : 'berhenti dengan kode ' + code) + ' (' + ((j.t1 - j.t0) / 1000).toFixed(1) + ' dtk)');
     setTimeout(() => JOBS.delete(id), 15 * 60000).unref?.();
