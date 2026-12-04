@@ -10,7 +10,7 @@ export const CATALOG: AgentDef[] = [
   A('codex', 'Codex CLI', 'codex', 'codex exec {goal}', { npm: '@openai/codex' }),
   A('geminicli', 'Gemini CLI', 'gemini', 'gemini -p {goal}', { npm: '@google/gemini-cli' }),
   A('deepseekharness', 'DeepSeek Harness', 'dsh', 'dsh headless {goal}', { npm: '@deepseek-ai/dsh' }),
-  A('hermes', 'Hermes Agent', 'hermes', 'hermes chat -q {goal}', { sh: 'curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash', ps: 'irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1 | iex' }),
+  A('hermes', 'Hermes Agent', 'hermes', 'hermes chat -q {goal}', { sh: 'curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash', ps: '& ([scriptblock]::Create((irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1))) -NonInteractive' }),
   A('openclaw', 'OpenClaw', 'openclaw', 'openclaw agent --message {goal}', { npm: 'openclaw@latest' }),
   A('opencode', 'OpenCode', 'opencode', 'opencode run {goal}', { npm: 'opencode-ai' }),
   A('aider', 'Aider', 'aider', 'aider --yes --message {goal}', { pip: 'aider-chat' }),
@@ -49,7 +49,7 @@ export async function plan(d: AgentDef, e: Env): Promise<InstallPlan> {
   }
   if (win && 'ps' in k && k.ps) // installer PowerShell resmi: jalur utama di Windows (tanpa WSL / Git Bash)
     return { cmd: `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; ${k.ps}"`, supported: true, shell: 'default',
-      note: 'Windows native (beta resmi). Selesai install, jika belum terbaca klik "Cek ulang" (PATH dimuat ulang otomatis).' };
+      note: 'Windows native (beta resmi), mode tanpa wizard (-NonInteractive): API key diisi lewat ChatNUS. Tahap unduh Git/Python bisa beberapa menit; ukuran unduhan tampil di kotak keluaran.' };
   if (win) {
     const wb = await winBash(), q = k.sh.replace(/"/g, '\\"');
     if (!wb) return { cmd: k.sh, supported: false, shell: 'default',
