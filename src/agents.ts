@@ -1,6 +1,6 @@
 import { Env, which, winBash, wslList } from './platform';
 
-type Kind = { npm: string } | { pip: string } | { sh: string } | { note: string };
+type Kind = { npm: string } | { pip: string } | { sh: string; ps?: string } | { note: string };
 interface AgentDef { id: string; name: string; bin: string; run: string; kind: Kind }
 
 // Katalog sama dengan daftar AI Agent di antarmuka. {goal} diganti saat dijalankan.
@@ -10,7 +10,7 @@ export const CATALOG: AgentDef[] = [
   A('codex', 'Codex CLI', 'codex', 'codex exec {goal}', { npm: '@openai/codex' }),
   A('geminicli', 'Gemini CLI', 'gemini', 'gemini -p {goal}', { npm: '@google/gemini-cli' }),
   A('deepseekharness', 'DeepSeek Harness', 'dsh', 'dsh headless {goal}', { npm: '@deepseek-ai/dsh' }),
-  A('hermes', 'Hermes Agent', 'hermes', 'hermes chat -q {goal}', { sh: 'curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash' }),
+  A('hermes', 'Hermes Agent', 'hermes', 'hermes chat -q {goal}', { sh: 'curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash', ps: 'irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1 | iex' }),
   A('openclaw', 'OpenClaw', 'openclaw', 'openclaw agent --message {goal}', { npm: 'openclaw@latest' }),
   A('opencode', 'OpenCode', 'opencode', 'opencode run {goal}', { npm: 'opencode-ai' }),
   A('aider', 'Aider', 'aider', 'aider --yes --message {goal}', { pip: 'aider-chat' }),
@@ -47,6 +47,9 @@ export async function plan(d: AgentDef, e: Env): Promise<InstallPlan> {
     if (tx) return { cmd: `pkg install -y python && pip install ${k.pip}`, supported: true, note: 'Beberapa paket Python butuh kompilasi di Termux.', shell: 'default' };
     return { cmd: `python3 -m pip install --user ${k.pip}`, supported: true, note: '', shell: 'default' };
   }
+  if (win && 'ps' in k && k.ps) // installer PowerShell resmi: jalur utama di Windows (tanpa WSL / Git Bash)
+    return { cmd: `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "${k.ps}"`, supported: true, shell: 'default',
+      note: 'Windows native (beta resmi). Selesai install, jika belum terbaca klik "Cek ulang" (PATH dimuat ulang otomatis).' };
   if (win) {
     const wb = await winBash(), q = k.sh.replace(/"/g, '\\"');
     if (!wb) return { cmd: k.sh, supported: false, shell: 'default',
@@ -54,7 +57,7 @@ export async function plan(d: AgentDef, e: Env): Promise<InstallPlan> {
     if (wb.kind === 'wsl') return { cmd: `wsl.exe -e bash -lc "${q}"`, supported: true, shell: 'default',
       note: 'Windows: dipasang di dalam WSL. Saat dipakai dari Combo, agent dijalankan lewat WSL otomatis.' };
     return { cmd: `"${wb.path}" -lc "${q}"`, supported: true, shell: 'default',
-      note: 'Windows: dipasang lewat Git Bash. Agent baru terbaca jika ~/.local/bin Git Bash ada di PATH Windows; WSL lebih andal.' };
+      note: 'Git Bash terdeteksi, tetapi banyak installer menolaknya (platform MINGW). Jika gagal, pasang WSL (wsl --install) lalu coba lagi.' };
   }
   const pre = tx ? 'pkg install -y curl && ' : '';
   return { cmd: pre + k.sh, supported: true, shell: 'default',
