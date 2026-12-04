@@ -7,7 +7,7 @@ export type ShellKind = 'cmd' | 'powershell' | 'bash' | 'zsh' | 'sh';
 export interface Env {
   ok: true; name: string; root: string; v: number; platform: NodeJS.Platform; arch: string; node: string;
   shell: string; shellKind: ShellKind; termux: boolean; wsl: boolean; os: 'windows' | 'macos' | 'linux' | 'android';
-  pkg: string; host: string; user: string; home: string; up: number;
+  pkg: string; rel: string; host: string; user: string; home: string; up: number;
 }
 
 export function detectEnv(): Env {
@@ -24,7 +24,7 @@ export function detectEnv(): Env {
   const pkg = termux ? 'pkg' : p === 'win32' ? 'winget' : p === 'darwin' ? 'brew' : fs.existsSync('/usr/bin/apt') ? 'apt' : fs.existsSync('/usr/bin/dnf') ? 'dnf' : fs.existsSync('/usr/bin/pacman') ? 'pacman' : 'apt';
   return {
     ok: true, name: 'ChatNUS Backend', root: ROOT, v: 4, platform: p, arch: process.arch, node: process.version,
-    shell, shellKind, termux, wsl, os: osName, pkg, host: os.hostname(), user, home, up: Math.round((Date.now() - BOOT) / 1000)
+    shell, shellKind, termux, wsl, os: osName, pkg, rel: os.release(), host: os.hostname(), user, home, up: Math.round((Date.now() - BOOT) / 1000)
   };
 }
 
