@@ -2,14 +2,29 @@
   "name": "chatnus",
   "version": "1.0.0",
   "description": "ChatNUS: antarmuka web + backend lokal (Console Log, Combo, Quota Tracker, Token Saver, Endpoint & Key, Skill, Terminal)",
-  "private": true,
+  "main": "dist/server.js",
+  "bin": {
+    "chatnus": "./dist/server.js"
+  },
+  "files": [
+    "dist/",
+    "public/",
+    "skills/",
+    "sidecar/",
+    "scripts/",
+    ".env.example",
+    "README.md"
+  ],
   "license": "MIT",
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && node dist/server.js",
     "dev": "node scripts/dev.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
