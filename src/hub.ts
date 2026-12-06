@@ -10,15 +10,30 @@ const API = (process.env.GITHUB_API || 'https://api.github.com').replace(/\/+$/,
 const RAW = (process.env.GITHUB_RAW || 'https://raw.githubusercontent.com').replace(/\/+$/, '');
 const REG = (process.env.MCP_REGISTRY || 'https://registry.modelcontextprotocol.io/v0.1').replace(/\/+$/, '');
 const UA = { 'User-Agent': 'ChatNUS-Hub', Accept: 'application/vnd.github+json' };
-const auth = (): Record<string, string> => (process.env.GITHUB_TOKEN ? { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN } : {});
+const hcfg = open('hub.json', { token: '' });
+const auth = (): Record<string, string> => { const t = process.env.GITHUB_TOKEN || hcfg.data.token; return t ? { Authorization: 'Bearer ' + t } : {}; };
+export const hubConfig = () => ({ hasToken: !!(process.env.GITHUB_TOKEN || hcfg.data.token), source: process.env.GITHUB_TOKEN ? 'env' : hcfg.data.token ? 'app' : '' });
+export function setHubToken(t: string): void { hcfg.data.token = String(t || '').trim().slice(0, 200); hcfg.save(); cache.clear(); }
+const cache = new Map<string, { t: number; v: any }>();
 const REPO = /^[\w.-]{1,100}\/[\w.-]{1,100}$/;
 
-async function gh(p: string): Promise<any> {
-  const r = await fetch(API + p, { headers: { ...UA, ...auth() }, signal: AbortSignal.timeout(20000) });
-  if (r.status === 403 || r.status === 429) throw new Error('Batas API GitHub tercapai (tanpa login ±10 pencarian/menit). Set GITHUB_TOKEN di .env untuk batas lebih longgar.');
+async function gh(p: string, ttl = 300000): Promise<any> {
+  const hit = cache.get(p);
+  if (hit && Date.now() - hit.t < ttl) return hit.v; // hemat kuota API GitHub (60/jam tanpa token)
+  let r: Response;
+  try { r = await fetch(API + p, { headers: { ...UA, ...auth() }, signal: AbortSignal.timeout(20000) }); }
+  catch (e) { throw new Error('Tidak bisa menjangkau GitHub (' + errMsg(e) + '). Periksa internet / DNS / VPN.'); }
+  if (r.status === 403 || r.status === 429) {
+    const left = r.headers.get('x-ratelimit-remaining'), reset = Number(r.headers.get('x-ratelimit-reset')) * 1000;
+    const when = reset ? ' Coba lagi sekitar ' + new Date(reset).toLocaleTimeString('id-ID') + '.' : '';
+    throw new Error(left === '0' || r.status === 429 ? 'Batas API GitHub tercapai.' + when + ' Isi Token GitHub (tombol di Skill Hub) untuk batas jauh lebih longgar.' : 'GitHub menolak permintaan (403).');
+  }
   if (r.status === 404) throw new Error('Repo / path tidak ditemukan di GitHub');
   if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
-  return r.json();
+  const j = await r.json();
+  cache.set(p, { t: Date.now(), v: j });
+  if (cache.size > 300) cache.delete(cache.keys().next().value as string);
+  return j;
 }
 const mapRepo = (x: any) => ({ repo: x.full_name, description: x.description || '', stars: x.stargazers_count || 0, url: x.html_url, pushed: x.pushed_at, branch: x.default_branch, topics: x.topics || [], license: x.license?.spdx_id || '' });
 
@@ -58,16 +73,18 @@ const readSrc = (d: string): any => { try { return JSON.parse(fs.readFileSync(pa
 
 /** Pasang skill dari GitHub: unduh SKILL.md + berkas pendamping (batas ukuran), catat sumbernya untuk pembaruan. */
 export async function installSkill(repo: string, dir: string, branch?: string, force = false) {
-  if (!/^[\w ./-]{0,200}$/.test(dir) || dir.split('/').includes('..') || dir.startsWith('/')) throw new Error('Path skill tidak valid');
+  if (dir.length > 300 || /[\x00-\x1f\\]/.test(dir) || dir.split('/').includes('..') || dir.startsWith('/')) throw new Error('Path skill tidak valid');
   const t = await tree(repo, branch), pre = dir ? dir.replace(/\/+$/, '') + '/' : '';
   const skillMd = t.entries.find(e => e.type === 'blob' && e.path.toLowerCase() === (pre + 'skill.md'));
   if (!skillMd) throw new Error('SKILL.md tidak ada di ' + (dir || 'root repo'));
   let files = t.entries.filter(e => e.type === 'blob' && e.path.startsWith(pre) && !e.path.split('/').includes('..') && !/(^|\/)(\.git|node_modules)(\/|$)/.test(e.path) && (e.size || 0) <= 300000);
   if (!dir) files = files.filter(e => e.path.split('/').length <= 3);
-  files = files.slice(0, 40);
+  files = [skillMd, ...files.filter(e => e !== skillMd)].slice(0, 40); // SKILL.md selalu ikut
   if (files.reduce((n, e) => n + (e.size || 0), 0) > 2e6) throw new Error('Skill terlalu besar (>2 MB)');
   const raw = async (p: string): Promise<Buffer> => {
-    const r = await fetch(RAW + '/' + repo + '/' + encodeURIComponent(t.branch) + '/' + p.split('/').map(encodeURIComponent).join('/'), { headers: { 'User-Agent': 'ChatNUS-Hub', ...auth() }, signal: AbortSignal.timeout(20000) });
+    let r: Response;
+    try { r = await fetch(RAW + '/' + repo + '/' + encodeURIComponent(t.branch) + '/' + p.split('/').map(encodeURIComponent).join('/'), { headers: { 'User-Agent': 'ChatNUS-Hub' }, signal: AbortSignal.timeout(20000) }); }
+    catch (e) { throw new Error('Tidak bisa mengunduh dari raw.githubusercontent.com (' + errMsg(e) + ')'); }
     if (!r.ok) throw new Error('Gagal mengunduh ' + p + ' (HTTP ' + r.status + ')');
     return Buffer.from(await r.arrayBuffer());
   };
