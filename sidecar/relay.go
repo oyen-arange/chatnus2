@@ -293,8 +293,10 @@ func (s *server) attempt(ctx context.Context, w http.ResponseWriter, p *plan, t 
 			}
 			cd := 0
 			switch resp.StatusCode {
-			case 401, 402, 403:
+			case 401, 402:
 				cd = 600
+			case 403:
+				cd = 120
 			case 429:
 				cd = 60
 				if ra, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && ra > 0 {
