@@ -30,6 +30,7 @@ export function record(p: string, model: string, keyId: string, pt: number, ct: 
 export function cooldown(p: string, keyId: string, sec: number): void {
   const u = prov(p); u.cool[keyId] = Date.now() + Math.max(5, sec) * 1000; u.last429 = Date.now(); db.save();
 }
+export function clearCool(p: string, keyId: string): void { const u = prov(p); if (u.cool[keyId]) { delete u.cool[keyId]; db.save(); } }
 export const isCool = (p: string, keyId: string): boolean => (prov(p).cool[keyId] || 0) > Date.now();
 export function overLimit(p: string): boolean {
   const l = db.data.limits[p], u = prov(p);
