@@ -93,6 +93,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
 
 
   // ---- Skill Hub: GitHub realtime (skill) + registry MCP ----
+  if (url === '/api/hub/config') { if (m === 'PUT' || m === 'POST') hub.setHubToken(String(d.token || '')); return J({ ok: true, ...hub.hubConfig() }); }
   if (url === '/api/hub/search') { try { const k = qs(req).get('kind') === 'mcp' ? 'mcp' : 'skill'; return J({ ok: true, repos: await hub.searchRepos(qs(req).get('q') || '', k) }); } catch (e) { return J({ error: errMsg(e) }, 502); } }
   if (url === '/api/hub/skills') { try { return J({ ok: true, ...(await hub.listSkills(String(qs(req).get('repo') || ''), qs(req).get('branch') || undefined)) }); } catch (e) { return J({ error: errMsg(e) }, 502); } }
   if (url === '/api/hub/install' && m === 'POST') { try { return J({ ok: true, ...(await hub.installSkill(String(d.repo || ''), String(d.dir || ''), d.branch, !!d.force)) }); } catch (e) { return J({ error: errMsg(e) }, 400); } }
@@ -198,6 +199,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
   // ---- Skill ----
   if (url === '/api/skills' && m === 'GET') return J({ ok: true, skills: sk.list() });
   if (url === '/api/skills/prompt') return J({ ok: true, prompt: sk.prompt() });
+  if (url === '/api/skills/bundle') return J({ ok: true, skills: sk.bundle() });
   if (url === '/api/skills/install' && m === 'POST') { const x = await sk.install(String(d.url || ''), d.name); return x.error ? J({ error: x.error }, 400) : J({ ok: true, name: x.name }); }
   if ((r = /^\/api\/skills\/([\w-]+)(\/(run|toggle))?$/.exec(url))) {
     const n = r[1], act = r[3];
@@ -229,6 +231,7 @@ const srv = http.createServer(async (req, res) => {
         const u = b || {}, p = String(u.provider || ''), k = String(u.kid || '');
         if (u.cooldownSec > 0) q.cooldown(p, k, +u.cooldownSec);
         q.record(p, String(u.model || ''), k, +u.pt || 0, +u.ct || 0, !!u.ok);
+        if (u.ok) q.clearCool(p, k);
         if (!u.ok && u.status) logs.clog('W', 'go', p + '/' + u.model + ' → HTTP ' + u.status + (u.cooldownSec ? ' (key istirahat ' + u.cooldownSec + ' dtk)' : ''));
         return send(res, 200, { ok: true });
       }
