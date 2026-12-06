@@ -101,6 +101,17 @@ export function run(n: string, args: string[] = [], input = ''): Promise<{ stdou
   });
 }
 
+/** Skill aktif untuk dikirim ke AI di chat: nama, deskripsi, dan isi instruksi (dibatasi agar hemat token). */
+export function bundle(): { name: string; description: string; text: string }[] {
+  let total = 0; const out: { name: string; description: string; text: string }[] = [];
+  for (const s of list().filter(x => x.enabled)) {
+    const body = (read(s.name)?.body || '').trim().slice(0, 5000);
+    if (total + body.length > 15000) break;
+    total += body.length; out.push({ name: s.name, description: s.description, text: (s.description ? s.description + '\n' : '') + body });
+  }
+  return out;
+}
+
 /** Teks instruksi gabungan skill aktif (untuk disuntik ke system prompt gateway). */
 export function prompt(names?: string[] | true): string {
   const sel = list().filter(s => s.enabled && (Array.isArray(names) ? names.includes(s.name) : true));
