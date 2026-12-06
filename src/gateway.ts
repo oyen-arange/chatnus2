@@ -103,18 +103,22 @@ async function callOne(e: Entry, body: any, stream: boolean): Promise<{ r: Respo
   if (!pv || !pv.keys.length) throw new Error(p + ': key belum diisi (menu Endpoint & Key)');
   if (quota.overLimit(p)) throw new Error(p + ': batas harian terlampaui (Quota Tracker)');
   const n = pv.keys.length, s = (RR['k' + p] = ((RR['k' + p] ?? -1) + 1) % n); let last = '';
-  for (let i = 0; i < n; i++) {
-    const key = pv.keys[(s + i) % n], id = kid(key);
-    if (quota.isCool(p, id) && n > 1) continue;
+  // Urutan key: yang sehat dulu. Bila SEMUA sedang istirahat, tetap dicoba (cooldown bisa sudah usang) daripada langsung gagal.
+  const all = Array.from({ length: n }, (_, i) => pv.keys[(s + i) % n]);
+  let order = all.filter(k => !quota.isCool(p, kid(k)));
+  if (!order.length) { order = all; clog('W', 'combo', p + ': semua key sedang istirahat, dicoba lagi sekarang'); }
+  for (const key of order) {
+    const id = kid(key);
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), Number(process.env.UPSTREAM_TIMEOUT_MS) || 300000);
     try {
       const r = await fetch(pv.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ ...body, model: m, stream }) });
       clearTimeout(tm);
-      if (r.ok) return { r, p, m, kid: id };
+      if (r.ok) { quota.clearCool(p, id); return { r, p, m, kid: id }; }
       last = r.status + ' ' + (await r.text()).slice(0, 160);
       quota.record(p, m, id, 0, 0, false);
-      if ([401, 402, 403, 429].includes(r.status)) { quota.cooldown(p, id, Number(r.headers.get('retry-after')) || (r.status === 429 ? 60 : 600)); continue; }
+      // 401/402 = key bermasalah (lama); 403 sering hanya "model tidak diizinkan" (singkat); 429 = ikuti Retry-After
+      if ([401, 402, 403, 429].includes(r.status)) { quota.cooldown(p, id, Number(r.headers.get('retry-after')) || (r.status === 429 ? 60 : r.status === 403 ? 120 : 600)); continue; }
       if (r.status < 500) break;
     } catch (er) { clearTimeout(tm); last = errMsg(er); }
   }
@@ -153,7 +157,8 @@ export function plan(auth: string, body: any): Record<string, unknown> {
     const p = e.p || '', pv = s.providers[p];
     if (!pv || !pv.keys.length || quota.overLimit(p)) continue;
     const n = pv.keys.length, st = (RR['k' + p] = ((RR['k' + p] ?? -1) + 1) % n), keys: { key: string; kid: string }[] = [];
-    for (let i = 0; i < n; i++) { const k = pv.keys[(st + i) % n], id = kid(k); if (quota.isCool(p, id) && n > 1) continue; keys.push({ key: k, kid: id }); }
+    for (let i = 0; i < n; i++) { const k = pv.keys[(st + i) % n], id = kid(k); if (!quota.isCool(p, id)) keys.push({ key: k, kid: id }); }
+    if (!keys.length) for (let i = 0; i < n; i++) { const k = pv.keys[(st + i) % n]; keys.push({ key: k, kid: kid(k) }); } // semua istirahat: tetap dicoba
     if (keys.length) targets.push({ provider: p, model: e.m || '', base: pv.base.replace(/\/+$/, ''), keys });
   }
   if (!targets.length) return { status: 502, error: { message: 'Tidak ada target yang bisa dipakai (key kosong, limit harian, atau cooldown).' } };
