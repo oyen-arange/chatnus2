@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawn, ChildProcess } from 'node:child_process';
-import { ROOT, JOB_MS, SAFE_MODE, TERMINAL_ON } from './config';
+import { ROOT, JOB_MS, AGENT_MS, AGENT_IDLE_MS, SAFE_MODE, TERMINAL_ON } from './config';
 import { clog, lvOf } from './logs';
 
 export interface Job {
@@ -97,7 +97,7 @@ function spawnShell(cmd: string, cwd: string, env: NodeJS.ProcessEnv, shell?: st
 }
 const resolveCwd = (c?: string): string => { if (c) { try { const r = path.resolve(String(c)); if (fs.statSync(r).isDirectory()) return r; } catch { /* pakai ROOT */ } } return ROOT; };
 
-export function start(o: { cmd: string; cwd?: string; env?: Record<string, string>; src?: string; shell?: string }): { job?: string; error?: string } {
+export function start(o: { cmd: string; cwd?: string; env?: Record<string, string>; src?: string; shell?: string; agent?: boolean; timeoutSec?: number; idleSec?: number }): { job?: string; error?: string } {
   const cmd = String(o.cmd || '');
   const bad = guard(cmd); if (bad) return { error: bad };
   if ([...JOBS.values()].filter(j => !j.done).length >= MAX_JOBS) return { error: 'Terlalu banyak tugas berjalan (maks ' + MAX_JOBS + ')' };
@@ -105,8 +105,15 @@ export function start(o: { cmd: string; cwd?: string; env?: Record<string, strin
   const j: Job = { id, cmd: redact(cmd).slice(0, 300), cwd, src: String(o.src || 'app'), so: '', se: '', code: null, done: false, t0: Date.now(), t1: 0, kill() {}, write: () => false };
   JOBS.set(id, j);
   clog('I', tg, '$ ' + j.cmd + (cwd !== ROOT ? '   (di ' + cwd + ')' : ''));
-  const p = spawnShell(cmd, cwd, childEnv(o.env), o.shell);
+  // Mode agent (jawaban chat): non-interaktif, stdin langsung ditutup (CLI seperti codex/claude/opencode menunggu stdin
+  // yang terbuka selamanya), dan ada batas total + batas diam supaya tidak menggantung puluhan menit.
+  const agentMode = !!o.agent;
+  const limitMs = agentMode ? Math.min(JOB_MS, o.timeoutSec ? Math.max(30, Math.min(3600, o.timeoutSec)) * 1000 : AGENT_MS) : JOB_MS;
+  const idleMs = agentMode ? (o.idleSec ? Math.max(30, Math.min(1800, o.idleSec)) * 1000 : AGENT_IDLE_MS) : 0;
+  const agentEnv = agentMode ? { CI: '1', NO_COLOR: '1', FORCE_COLOR: '0', TERM: 'dumb', PYTHONUNBUFFERED: '1', PYTHONUTF8: '1', GIT_TERMINAL_PROMPT: '0', ...(o.env || {}) } : o.env;
+  const p = spawnShell(cmd, cwd, childEnv(agentEnv), o.shell);
   j.child = p; j.kill = () => killTree(p);
+  if (agentMode) p.stdin?.end();
   j.write = s => { try { return p.stdin!.write(s); } catch { return false; } };
   p.stdin?.on('error', () => {});
   const lb = { o: '', e: '' };
@@ -142,9 +149,14 @@ export function start(o: { cmd: string; cwd?: string; env?: Record<string, strin
           j.so = cap(j.so, '\n' + line + '\n'); clog('I', tg, line); lastOut = Date.now();
         } finally { busyHb = false; }
       }, 10000) : null;
-  const tm = setTimeout(() => { j.se += '\n[dihentikan: melewati ' + Math.round(JOB_MS / 60000) + ' menit]'; j.kill(); }, JOB_MS);
+  const tm = setTimeout(() => { j.se += '\n[dihentikan: melewati batas ' + (limitMs >= 60000 ? Math.round(limitMs / 60000) + ' menit' : Math.round(limitMs / 1000) + ' detik') + ']'; j.kill(); }, limitMs);
+  const idle = idleMs ? setInterval(() => {
+    if (j.done || Date.now() - lastOut < idleMs) return;
+    j.se += '\n[agent dihentikan: tidak ada keluaran selama ' + Math.round(idleMs / 1000) + ' detik. Kemungkinan menunggu input/izin, atau model/provider tidak merespons. Periksa API key & koneksi di pengaturan agent, lalu coba lagi.]';
+    clog('W', tg, 'agent tidak ada keluaran ' + Math.round(idleMs / 1000) + ' dtk, dihentikan'); j.kill();
+  }, 5000) : null;
   const fin = (code: number | null) => {
-    if (j.done) return; j.done = true; j.code = code; j.t1 = Date.now(); clearTimeout(tm); if (hb) clearInterval(hb);
+    if (j.done) return; j.done = true; j.code = code; j.t1 = Date.now(); clearTimeout(tm); if (hb) clearInterval(hb); if (idle) clearInterval(idle);
     if (lb.o) clog(lvOf(lb.o, 'I'), tg, lb.o); if (lb.e) clog(lvOf(lb.e, 'W'), tg, lb.e);
     clog(code === 0 ? 'OK' : 'E', tg, (code === 0 ? 'selesai' : 'berhenti dengan kode ' + code) + ' (' + ((j.t1 - j.t0) / 1000).toFixed(1) + ' dtk)');
     setTimeout(() => JOBS.delete(id), 15 * 60000).unref?.();
