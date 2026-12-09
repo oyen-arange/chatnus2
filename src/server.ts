@@ -67,7 +67,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
   }
 
   // ---- Terminal / jobs ----
-  if (url === '/exec/start') { const x = term.start({ cmd: d.cmd, cwd: d.cwd, env: d.env && typeof d.env === 'object' ? d.env : undefined, src: d.src, shell: d.shell }); return x.error ? J({ error: x.error }, 403) : J(x); }
+  if (url === '/exec/start') { const x = term.start({ cmd: d.cmd, cwd: d.cwd, env: d.env && typeof d.env === 'object' ? d.env : undefined, src: d.src, shell: d.shell, agent: !!d.agent, timeoutSec: +d.timeoutSec || undefined, idleSec: +d.idleSec || undefined }); return x.error ? J({ error: x.error }, 403) : J(x); }
   if (url === '/exec/poll' || url === '/exec/cancel') {
     const j = term.get(String(d.job || '')); if (!j) return J({ error: 'Job tidak ditemukan' }, 404);
     if (url === '/exec/cancel' && !j.done) { j.se += '\n[dihentikan pengguna]'; j.kill(); }
