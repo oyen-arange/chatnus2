@@ -21,6 +21,9 @@ export const HOST = process.env.HOST || '127.0.0.1';
 export const SAFE_MODE = process.env.IB_SAFE_MODE !== '0';
 export const TERMINAL_ON = process.env.IB_TERMINAL !== '0';
 export const JOB_MS = (Number(process.env.IB_JOB_MINUTES) || 30) * 60000;
+// Batas khusus jawaban agent (chat): lebih pendek agar tidak menunggu berpuluh menit bila agent menggantung
+export const AGENT_MS = (Number(process.env.IB_AGENT_MINUTES) || 10) * 60000;
+export const AGENT_IDLE_MS = (Number(process.env.IB_AGENT_IDLE_SECONDS) || 240) * 1000;
 export const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 export const BOOT = Date.now();
 
