@@ -5,6 +5,7 @@ export interface Prov { id: string; name: string; env: string; base: string; typ
 export const PROVIDERS = (): Prov[] => [
   { id: 'openrouter', name: 'OpenRouter', env: 'OPENROUTER_API_KEY', base: 'https://openrouter.ai/api/v1', type: 'openai' },
   { id: 'openai', name: 'OpenAI', env: 'OPENAI_API_KEY', base: 'https://api.openai.com/v1', type: 'openai' },
+  { id: 'muse', name: 'Muse AI (Meta)', env: 'MUSE_API_KEY', base: process.env.MUSE_BASE_URL || 'https://api.meta.ai/v1', type: 'openai', hint: 'Model Muse (Spark / Wonder / Ember). Base URL bisa diganti lewat MUSE_BASE_URL bila memakai gateway/proxy.' },
   { id: 'anthropic', name: 'Anthropic', env: 'ANTHROPIC_API_KEY', base: 'https://api.anthropic.com/v1', type: 'anthropic' },
   { id: 'google', name: 'Google Gemini', env: 'GEMINI_API_KEY', base: 'https://generativelanguage.googleapis.com/v1beta/openai', type: 'openai' },
   { id: 'groq', name: 'Groq', env: 'GROQ_API_KEY', base: 'https://api.groq.com/openai/v1', type: 'openai' },

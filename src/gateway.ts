@@ -76,6 +76,19 @@ export const setSettings = (o: Partial<State['settings']>): void => { Object.ass
 
 const text = (c: any): string => (typeof c === 'string' ? c : Array.isArray(c) ? c.map((x: any) => (x && x.type === 'text' ? x.text : '')).join('\n') : '');
 const est = (v: unknown): number => Math.ceil(JSON.stringify(v || '').length / 4);
+/** Base URL efektif: Muse AI bisa diarahkan ke gateway/proxy kompatibel OpenAI lewat MUSE_BASE_URL. */
+const baseOf = (id: string, base: string): string => ((id === 'muse' && process.env.MUSE_BASE_URL) || base || '').replace(/\/+$/, '');
+/** Muse AI memakai model reasoning: sebagian parameter OpenAI ditolak (HTTP 400), jadi dibuang dulu. */
+const MUSE_DROP = ['stop', 'logit_bias', 'prediction', 'web_search_options', 'modalities', 'audio', 'verbosity'];
+function museTune(body: any): any {
+  if (!body || typeof body !== 'object') return body;
+  const o: any = { ...body };
+  for (const k of MUSE_DROP) delete o[k];
+  if (o.n && o.n > 1) o.n = 1;
+  if (o.text && typeof o.text === 'object') { delete o.text.format; if (!Object.keys(o.text).length) delete o.text; }
+  return o;
+}
+const tune = (p: string, body: any): any => (p === 'muse' ? museTune(body) : body);
 
 async function callAgent(e: Entry, body: any, stream: boolean): Promise<Response> {
   const id0 = e.a || e.m || '', ag = S().agents[id0];
@@ -109,18 +122,24 @@ async function callOne(e: Entry, body: any, stream: boolean): Promise<{ r: Respo
   if (!order.length) { order = all; clog('W', 'combo', p + ': semua key sedang istirahat, dicoba lagi sekarang'); }
   for (const key of order) {
     const id = kid(key);
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), Number(process.env.UPSTREAM_TIMEOUT_MS) || 300000);
+    const ms = Number(process.env.UPSTREAM_TIMEOUT_MS) || 300000;
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
     try {
-      const r = await fetch(pv.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ ...body, model: m, stream }) });
+      const r = await fetch(baseOf(p, pv.base) + '/chat/completions', { method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ ...tune(p, body), model: m, stream }) });
       clearTimeout(tm);
       if (r.ok) { quota.clearCool(p, id); return { r, p, m, kid: id }; }
       last = r.status + ' ' + (await r.text()).slice(0, 160);
       quota.record(p, m, id, 0, 0, false);
+      clog('W', 'gateway', p + '/' + m + ' → HTTP ' + r.status);
       // 401/402 = key bermasalah (lama); 403 sering hanya "model tidak diizinkan" (singkat); 429 = ikuti Retry-After
       if ([401, 402, 403, 429].includes(r.status)) { quota.cooldown(p, id, Number(r.headers.get('retry-after')) || (r.status === 429 ? 60 : r.status === 403 ? 120 : 600)); continue; }
       if (r.status < 500) break;
-    } catch (er) { clearTimeout(tm); last = errMsg(er); }
+    } catch (er) {
+      clearTimeout(tm);
+      last = (er as any)?.name === 'AbortError' ? 'timeout ' + Math.round(ms / 1000) + ' dtk' : errMsg(er);
+      clog('W', 'gateway', p + '/' + m + ' gagal: ' + last);
+    }
   }
   throw new Error(p + '/' + m + ' → ' + last);
 }
@@ -159,11 +178,11 @@ export function plan(auth: string, body: any): Record<string, unknown> {
     const n = pv.keys.length, st = (RR['k' + p] = ((RR['k' + p] ?? -1) + 1) % n), keys: { key: string; kid: string }[] = [];
     for (let i = 0; i < n; i++) { const k = pv.keys[(st + i) % n], id = kid(k); if (!quota.isCool(p, id)) keys.push({ key: k, kid: id }); }
     if (!keys.length) for (let i = 0; i < n; i++) { const k = pv.keys[(st + i) % n]; keys.push({ key: k, kid: kid(k) }); } // semua istirahat: tetap dicoba
-    if (keys.length) targets.push({ provider: p, model: e.m || '', base: pv.base.replace(/\/+$/, ''), keys });
+    if (keys.length) targets.push({ provider: p, model: e.m || '', base: baseOf(p, pv.base), keys });
   }
   if (!targets.length) return { status: 502, error: { message: 'Tidak ada target yang bisa dipakai (key kosong, limit harian, atau cooldown).' } };
   const { model: _m, stream: _s, ...rest } = body;
-  return { status: 200, mode: 'relay', stream: !!body.stream, pt: est(body.messages), body: rest, targets };
+  return { status: 200, mode: 'relay', stream: !!body.stream, pt: est(body.messages), body: targets.some(t => t.provider === 'muse') ? museTune(rest) : rest, targets };
 }
 
 export async function v1(req: Req, res: Res, url: string): Promise<void> {

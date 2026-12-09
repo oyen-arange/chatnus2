@@ -149,6 +149,7 @@ Menu **Console Log** adalah jendela terminal sekaligus log semua proses backend 
 ### 5.2 Endpoint & Key
 Mengelola provider dan key.
 - **Provider:** nama, Base URL (kompatibel OpenAI), dan satu atau lebih API key. Beberapa key pada satu provider dipakai bergiliran, dan key yang kena limit (429) otomatis diistirahatkan sementara.
+- **Muse AI (Meta):** sudah tersedia sebagai provider di **Platform AI**, pemilih model **Combo**, dan **Quota Tracker**. Base URL bawaannya `https://api.meta.ai/v1`; isi API key Muse, lalu model (mis. `muse-spark-1.3`) dimuat dari `/models` atau diketik manual. Bila memakai gateway/proxy kompatibel OpenAI, atur `MUSE_BASE_URL` di `.env`.
 - **API key gateway (`nus-...`):** dipakai aplikasi lain untuk memanggil `/v1`. Bisa dibuat banyak dan dihapus kapan saja.
 - Key provider disimpan di `data/` (izin 0600) dan **tidak pernah dikirim utuh kembali ke browser** oleh endpoint daftar; yang tampil hanya bentuk samaran (`sk-…abcd`).
 
@@ -291,6 +292,8 @@ Salin `.env.example` menjadi `.env`, ubah seperlunya. Semua opsional.
 | `CORS_ORIGIN` | `*` | Asal CORS yang diizinkan (token tetap wajib) |
 | `UPSTREAM_TIMEOUT_MS` | `300000` | Batas waktu permintaan ke provider (jalur Node) |
 | `GITHUB_TOKEN` | kosong | Token GitHub untuk Skill Hub (batas pencarian lebih longgar) |
+| `MUSE_API_KEY` | kosong | API key Muse AI (Meta) bila tidak diisi lewat antarmuka |
+| `MUSE_BASE_URL` | `https://api.meta.ai/v1` | Base URL Muse AI alternatif (gateway/proxy kompatibel OpenAI) |
 | `NUS_SIDECAR` | aktif | `0` = jangan jalankan sidecar Go |
 | `SIDECAR_PORT` / `SIDECAR_HOST` | `PORT+1` / `127.0.0.1` | Alamat sidecar Go |
 | `HERMES_HOME` | otomatis | Folder konfigurasi Hermes bila bukan lokasi bawaan |
