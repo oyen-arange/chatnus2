@@ -43,12 +43,21 @@ export function view() {
     settings: s.settings
   };
 }
+/** Base URL lokal (localhost / IP privat): API key opsional karena server lokal biasanya tanpa autentikasi. */
+export const isLocalBase = (base: string): boolean => {
+  try {
+    const h = new URL(base).hostname;
+    return h === 'localhost' || h === '::1' || h === '[::1]' || h === '0.0.0.0' || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+  } catch { return false; }
+};
 export function setProvider(id: string, base: string, key?: string): string | null {
   if (!/^[\w.-]{1,40}$/.test(id)) return 'ID provider tidak valid';
   if (base && !/^https?:\/\//i.test(base)) return 'Base URL harus diawali http:// atau https://';
   const p = (S().providers[id] = S().providers[id] || { base: base || '', keys: [], managed: true });
   if (base) p.base = base.replace(/\/+$/, '');
-  if (key && !p.keys.includes(key)) p.keys.push(key);
+  // Base lokal tanpa key: simpan penanda 'local' agar tetap bisa dipakai
+  const k = key || (isLocalBase(base) ? 'local' : '');
+  if (k && !p.keys.includes(k)) p.keys.push(k);
   p.managed = true; gw.save(); return null;
 }
 export const delProviderKey = (id: string, i: number): boolean => { const p = S().providers[id]; if (!p || !p.keys[i]) return false; p.keys.splice(i, 1); gw.save(); return true; };
@@ -126,7 +135,7 @@ async function callOne(e: Entry, body: any, stream: boolean): Promise<{ r: Respo
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
     try {
       const r = await fetch(baseOf(p, pv.base) + '/chat/completions', { method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ ...tune(p, body), model: m, stream }) });
+        headers: { 'Content-Type': 'application/json', ...(key && key !== 'local' ? { Authorization: 'Bearer ' + key } : {}) }, body: JSON.stringify({ ...tune(p, body), model: m, stream }) });
       clearTimeout(tm);
       if (r.ok) { quota.clearCool(p, id); return { r, p, m, kid: id }; }
       last = r.status + ' ' + (await r.text()).slice(0, 160);

@@ -119,7 +119,7 @@ export function apply(id: string, form: Form, cwd?: string): { ok: true; path: s
 export async function listModels(base: string, key: string, type: string): Promise<{ models: string[] } | { error: string }> {
   if (!/^https?:\/\//i.test(base || '')) return { error: 'Base URL tidak valid' };
   try {
-    const h: Record<string, string> = type === 'anthropic' ? { 'x-api-key': key, 'anthropic-version': '2023-06-01' } : key ? { Authorization: 'Bearer ' + key } : {};
+    const h: Record<string, string> = type === 'anthropic' ? { 'x-api-key': key, 'anthropic-version': '2023-06-01' } : key && key !== 'local' ? { Authorization: 'Bearer ' + key } : {};
     const r = await fetch(base.replace(/\/+$/, '') + '/models', { headers: h, signal: AbortSignal.timeout(15000) });
     if (!r.ok) return { error: 'HTTP ' + r.status + ' ' + (await r.text()).slice(0, 140) };
     const j: any = await r.json(), arr: any[] = Array.isArray(j) ? j : j.data || j.models || [];

@@ -17,6 +17,7 @@ export const PROVIDERS = (): Prov[] => [
   { id: 'cerebras', name: 'Cerebras', env: 'CEREBRAS_API_KEY', base: 'https://api.cerebras.ai/v1', type: 'openai' },
   { id: 'ollama', name: 'Ollama (lokal)', env: 'OLLAMA_API_KEY', base: 'http://localhost:11434/v1', type: 'openai', local: true, hint: 'Tanpa API key. Pastikan Ollama berjalan.' },
   { id: 'lmstudio', name: 'LM Studio (lokal)', env: 'LMSTUDIO_API_KEY', base: 'http://localhost:1234/v1', type: 'openai', local: true, hint: 'Tanpa API key. Aktifkan server lokal di LM Studio.' },
+  { id: 'local8080', name: 'Server lokal (OpenAI-compatible)', env: 'LOCAL_API_KEY', base: 'http://127.0.0.1:8080/v1', type: 'openai', local: true, hint: 'Tanpa API key. Base URL bisa diganti, mis. http://127.0.0.1:8080 atau http://127.0.0.1:8080/v1.' },
   { id: 'chatnus', name: 'Gateway ChatNUS (lokal)', env: 'CHATNUS_API_KEY', base: 'http://localhost:' + PORT + '/v1', type: 'openai', local: true, hint: 'Pakai API key nus-… dari Endpoint & Key; nama combo = model.' }
 ];
 

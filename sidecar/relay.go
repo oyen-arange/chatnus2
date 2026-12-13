@@ -270,7 +270,7 @@ func (s *server) attempt(ctx context.Context, w http.ResponseWriter, p *plan, t 
 			return tryNextTarget, err.Error()
 		}
 		req.Header.Set("Content-Type", "application/json")
-		if k.Key != "" {
+		if k.Key != "" && k.Key != "local" {
 			req.Header.Set("Authorization", "Bearer "+k.Key)
 		}
 		if p.Stream {
