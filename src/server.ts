@@ -121,18 +121,55 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
   // ---- CatsLoveCut launcher ----
   if (url === '/api/catslovecut/status' && m === 'GET') {
     const exe = clcFindExe();
-    return J({ ok: true, platform: process.platform, exe, bundled: path.join(PROJECT_DIR, 'catslovecut-app', 'CatsLoveCut.exe'), candidates: clcCandidates() });
+    const isAndroid = process.platform === 'android';
+    return J({
+      ok: true,
+      platform: process.platform,
+      android: isAndroid,
+      androidPackage: 'com.catslovecut.editor',
+      androidActivity: 'com.catslovecut.editor/.MainActivity',
+      exe,
+      launchSupported: process.platform === 'win32' || isAndroid,
+      bundled: path.join(PROJECT_DIR, 'catslovecut-app', 'CatsLoveCut.exe'),
+      candidates: clcCandidates(),
+    });
   }
   if (url === '/api/catslovecut/launch' && m === 'POST') {
-    if (process.platform !== 'win32') return J({ ok: false, error: 'CatsLoveCut desktop saat ini hanya tersedia untuk Windows.' }, 400);
+    // ---- Android/Termux: buka aplikasi CatsLoveCut yang terpasang via intent ----
+    if (process.platform === 'android') {
+      const pkg = 'com.catslovecut.editor';
+      const activity = pkg + '/.MainActivity';
+      const tryLaunch = (cmd: string, args: string[]): Promise<{ code: number | null; out: string }> =>
+        new Promise((resolve) => {
+          let out = '';
+          let child;
+          try { child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }); }
+          catch (e) { return resolve({ code: -1, out: errMsg(e) }); }
+          child.stdout?.on('data', (b) => { out += String(b); });
+          child.stderr?.on('data', (b) => { out += String(b); });
+          child.on('error', (e) => resolve({ code: -1, out: errMsg(e) }));
+          child.on('close', (code) => resolve({ code, out: out.slice(-800) }));
+        });
+      // am start lebih dulu; sebagian lingkungan Termux membatasi am -> monkey fallback.
+      let r = await tryLaunch('/system/bin/am', ['start', '-n', activity]);
+      if (r.code !== 0) r = await tryLaunch('/system/bin/monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1']);
+      if (r.code !== 0) {
+        return J({ ok: false, platform: 'android', error: 'CatsLoveCut untuk Android belum terpasang atau intent tidak diizinkan. Pasang APK CatsLoveCut (package ' + pkg + '), lalu coba lagi. ' + r.out.trim() }, 404);
+      }
+      logs.clog('I', 'catslovecut', 'android intent ' + pkg);
+      return J({ ok: true, platform: 'android', package: pkg });
+    }
+    if (process.platform !== 'win32') {
+      return J({ ok: false, platform: process.platform, error: 'Peluncuran langsung saat ini didukung di Windows (aplikasi desktop) dan Android/Termux (APK). Di OS ini, buka CatsLoveCut secara manual.' }, 400);
+    }
     const exe = clcFindExe();
-    if (!exe) return J({ ok: false, error: 'CatsLoveCut.exe tidak ditemukan di komputer ini. Pasang CatsLoveCut dulu (lihat github.com/oyen-arange/chatnus2 folder catslovecut), atau atur variabel CATSLOVECUT_EXE ke path lengkap CatsLoveCut.exe.' }, 404);
+    if (!exe) return J({ ok: false, error: 'CatsLoveCut.exe tidak ditemukan di komputer/server ini. Pasang CatsLoveCut dulu, atau atur variabel CATSLOVECUT_EXE ke path lengkap CatsLoveCut.exe.' }, 404);
     try {
       const child = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false });
       child.on('error', (e) => logs.clog('E', 'catslovecut', 'gagal launch: ' + errMsg(e)));
       child.unref();
       logs.clog('I', 'catslovecut', 'launch ' + exe + ' pid=' + (child.pid || '?'));
-      return J({ ok: true, pid: child.pid || null, exe });
+      return J({ ok: true, platform: 'win32', pid: child.pid || null, exe });
     } catch (e) { return J({ ok: false, error: errMsg(e) }, 500); }
   }
 
