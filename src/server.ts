@@ -126,7 +126,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
   if (url === '/api/catslovecut/launch' && m === 'POST') {
     if (process.platform !== 'win32') return J({ ok: false, error: 'CatsLoveCut desktop saat ini hanya tersedia untuk Windows.' }, 400);
     const exe = clcFindExe();
-    if (!exe) return J({ ok: false, error: 'CatsLoveCut.exe tidak ditemukan. Pastikan folder catslovecut-app ikut terpasang, atau atur variabel CATSLOVECUT_EXE ke path CatsLoveCut.exe.' }, 404);
+    if (!exe) return J({ ok: false, error: 'CatsLoveCut.exe tidak ditemukan di komputer ini. Pasang CatsLoveCut dulu (lihat github.com/oyen-arange/chatnus2 folder catslovecut), atau atur variabel CATSLOVECUT_EXE ke path lengkap CatsLoveCut.exe.' }, 404);
     try {
       const child = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false });
       child.on('error', (e) => logs.clog('E', 'catslovecut', 'gagal launch: ' + errMsg(e)));
