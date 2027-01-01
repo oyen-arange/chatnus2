@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="25-text" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <text id="1" label="wrap-left" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="18.000000" font="" wrapWidth="440" align="left">
+    <transform>
+      <location value="300.000000,180.000000,0.000000" />
+    </transform>
+    <content>The quick brown fox jumps over the lazy dog</content>
+  </text>
+  <text id="2" label="newline-center-kerning" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="26.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="800.000000,180.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <content>Hello
+AV Ty Wa</content>
+  </text>
+  <text id="3" label="right-spaced" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="14.000000" font="" wrapWidth="480" align="right">
+    <transform>
+      <location value="300.000000,520.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effects.textspacing" locallyApplied="false">
+      <property name="letterspacing" type="float" value="0.100000" />
+      <property name="linespacing" type="float" value="1.500000" />
+    </effect>
+    <content>Right aligned text with extra letter and line spacing</content>
+  </text>
+  <text id="4" label="gradient" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch" size="28.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="800.000000,440.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffffeb3b" endColor="#ffe040fb" start="0.000000,0.000000" end="0.000000,1.000000" />
+    <content>Gradient</content>
+  </text>
+  <text id="5" label="stroke-path" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="24.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="800.000000,680.000000,0.000000" />
+    </transform>
+    <path-stroke direction="centered" end-size="1.500000">
+      <color value="#ffe53935" />
+      <size value="6.000000" />
+    </path-stroke>
+    <content>Stroke 123</content>
+  </text>
+  <text id="6" label="scaled-path" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="10.000000" font="" wrapWidth="160" align="center">
+    <transform>
+      <location value="300.000000,880.000000,0.000000" />
+      <scale value="2.500000,2.500000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <content>Big 2.5x</content>
+  </text>
+  <text id="7" label="rotated-half" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="20.000000" font="" wrapWidth="500" align="left">
+    <transform>
+      <location value="800.000000,920.000000,0.000000" />
+      <rotation value="10.000000" />
+      <opacity value="0.500000" />
+    </transform>
+    <content>Rotated, 50% opaque</content>
+  </text>
+</scene>

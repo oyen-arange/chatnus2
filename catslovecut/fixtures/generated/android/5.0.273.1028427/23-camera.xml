@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="23-camera" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="red-z0" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="400.000000,400.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="2" label="green-z300" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="700.000000,400.000000,300.000000" />
+      <rotation value="20.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="3" label="blue-z-200" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="550.000000,750.000000,-200.000000" />
+      <pivot value="30.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="80.000000,60.000000" />
+  </shape>
+  <camera id="4" label="camera" startTime="0" endTime="3000" mediaFillMode="stretch" type="perspective">
+    <transform>
+      <location>
+        <kf t="0.000000" v="540.000000,540.000000,-900.000000" />
+        <kf t="1.000000" v="640.000000,500.000000,-700.000000" />
+      </location>
+      <rotation value="10.000000" />
+    </transform>
+    <fov value="50.000000" />
+  </camera>
+</scene>

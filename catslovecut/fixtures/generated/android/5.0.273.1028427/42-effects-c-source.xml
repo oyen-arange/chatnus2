@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-033: effects no AM frame had checked, at their defaults, one per cell of a 6x4 grid on a 100 px square path with a diagonal red to blue gradient (text effects on a text layer). am-rewrite turns it into 42-effects-c.xml, the file imported into AM. -->
+<scene title="42-effects-c" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796900000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="360-reorient-sphere" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.360-reorient-sphere" locallyApplied="false" />
+  </shape>
+  <shape id="2" label="bendwarp" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.bendwarp" locallyApplied="false" />
+  </shape>
+  <shape id="3" label="curl" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.curl" locallyApplied="false" />
+  </shape>
+  <shape id="4" label="displacemaprad" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="630.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.displacemaprad" locallyApplied="false" />
+  </shape>
+  <shape id="5" label="fractalwarp4" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="810.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.fractalwarp4" locallyApplied="false" />
+  </shape>
+  <shape id="6" label="hexrotate" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="990.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.hexrotate" locallyApplied="false" />
+  </shape>
+  <shape id="7" label="hexshift" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.hexshift" locallyApplied="false" />
+  </shape>
+  <shape id="8" label="mirror" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.mirror" locallyApplied="false" />
+  </shape>
+  <shape id="9" label="ominoglass" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.ominoglass" locallyApplied="false" />
+  </shape>
+  <shape id="10" label="pinchbulgeinside" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="630.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.pinchbulgeinside" locallyApplied="false" />
+  </shape>
+  <shape id="11" label="polar" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="810.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.polar" locallyApplied="false" />
+  </shape>
+  <shape id="12" label="squeeze" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="990.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.squeeze" locallyApplied="false" />
+  </shape>
+  <shape id="13" label="stretchsegment" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.stretchsegment" locallyApplied="false" />
+  </shape>
+  <shape id="14" label="tilerotate2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.tilerotate2" locallyApplied="false" />
+  </shape>
+  <shape id="15" label="tileshift2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.tileshift2" locallyApplied="false" />
+  </shape>
+  <shape id="16" label="turbulentdisplace3" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="630.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.turbulentdisplace3" locallyApplied="false" />
+  </shape>
+  <shape id="17" label="vrplayer" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="810.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.vrplayer" locallyApplied="false" />
+  </shape>
+  <shape id="18" label="contour" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="990.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.contour" locallyApplied="false" />
+  </shape>
+  <shape id="19" label="contourgrad" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,945.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.contourgrad" locallyApplied="false" />
+  </shape>
+  <shape id="20" label="electricedges" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,945.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.electricedges" locallyApplied="false" />
+  </shape>
+  <shape id="21" label="findedges" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,945.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.findedges" locallyApplied="false" />
+  </shape>
+</scene>

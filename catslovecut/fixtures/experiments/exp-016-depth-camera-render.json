@@ -1,0 +1,72 @@
+{
+ "id": "exp-016-depth-camera-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's z ordering and camera projection with frames exported from AM, with AM's default camera and with a camera layer.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/22-depth.xml",
+   "source": "generated/android/5.0.273.1028427/22-depth-source.xml (hand-written)",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "three rects listed near to far in the wrong order: blue at z -300, red at 0, green at 400",
+    "a rect at z -1000, behind the default camera",
+    "a rect whose z runs from 0 to 600, 300 at 1500 ms",
+    "a parent at z 200, rotated 90 and scaled 1.5, with a child at z 100 that has oscillate (angle 90, freq 1, mag 60)",
+    "a group whose scene has a far rect at z 300 listed after a near one"
+   ],
+   "bytes": 4423,
+   "sha256": "418df497428eb2156b7f72072088d6dff90ef9e720b33b14fb7fd14e62ee9903"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/23-camera.xml",
+   "source": "generated/android/5.0.273.1028427/23-camera-source.xml (hand-written)",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "a perspective camera layer with fov 50, rotated 10, moving from 540,540,-900 to 640,500,-700",
+    "rects at z 0, 300 (rotated 20) and -200 (pivot 30,0)"
+   ],
+   "bytes": 1880,
+   "sha256": "dcb9b964db66a0d9cb8f22da42d329b4071e56f70882ab05c39eaff8eec0ed3a"
+  }
+ ],
+ "steps": [
+  "Send 22-depth.xml and 23-camera.xml to the phone and import both into Alight Motion.",
+  "In each, move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/22-depth [609683B].png",
+   "compare_with": "am-render 22-depth.xml --ms 1500; listed in raw/reference-frames.json"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/23-camera [FF62269].png",
+   "compare_with": "am-render 23-camera.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-083",
+   "status": "render_validated",
+   "text": "Motive's renders match AM's frames at 58.1 dB (22-depth, 99.80% of pixels identical) and 56.0 dB (23-camera, 99.77%). Every difference sits on a shape edge (up to 78 levels), where Motive uses MSAA and AM uses NanoVG's fringe; no pixel inside a shape differs by more than 8."
+  },
+  {
+   "id": "obs-080",
+   "status": "render_validated",
+   "text": "renderWithGpu sorts the layers by z after parenting and scripts, farthest first, keeping list order for equal z. A mask or exclude layer at the top of the list stays on top."
+  },
+  {
+   "id": "obs-081",
+   "status": "render_validated",
+   "text": "bakeCameraInternal views every layer through the active camera: scale times zoom / (z - camera z), the position scaled about the frame center, the camera's rotation subtracted. A layer at or behind the camera's z is hidden. Without a camera layer, and always inside a group, the camera is a default one at z -max(w,h)/tan(30°)/2, which leaves z = 0 as it is."
+  },
+  {
+   "id": "obs-082",
+   "status": "render_validated",
+   "text": "A layer's own scripts run before its parent moves it (renderWithEffectsNoReverseInterpolation, then renderWithRepeat), so oscillate's 60 px move goes through the parent's 90 degree turn and 1.5 scale."
+  }
+ ]
+}

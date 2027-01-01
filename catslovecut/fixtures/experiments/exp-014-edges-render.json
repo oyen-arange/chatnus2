@@ -1,0 +1,64 @@
+{
+ "id": "exp-014-edges-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's borders, drop shadows and path strokes with a frame exported from AM.",
+ "generated_file": {
+  "file": "generated/android/5.0.273.1028427/20-edges.xml",
+  "source": "generated/android/5.0.273.1028427/20-edges-source.xml (hand-written)",
+  "method": "am-rewrite read the source into the model and wrote it with write_project.",
+  "parts": [
+   "outside border 12 on a rect",
+   "inside border 12",
+   "two borders, outside and inside (border-two)",
+   "three borders (border-three)",
+   "drop shadow, size 10, offset 25,25, opacity 0.8",
+   "group with a centered border and a blue shadow offset -15,15",
+   "shape with a centered border, which AM draws as a round-capped outline stroke (renderOutline), not a border shader",
+   "open zigzag stroke, round cap and join, arrow end",
+   "filled triangle with a miter-joined butt stroke"
+  ],
+  "bytes": 5651,
+  "sha256": "5670ee94e04913309a7f19ef92655a6d02a88790bc6d1ef6de70981f00ae922a"
+ },
+ "steps": [
+  "Send 20-edges.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/20-edges [2B2ECF3].png",
+   "compare_with": "am-render 20-edges.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-071",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 45.8 dB PSNR over RGBA; 99.5% of pixels are identical."
+  },
+  {
+   "id": "obs-072",
+   "status": "render_validated",
+   "text": "Borders (inside, outside, two and three at once) and the drop shadow come out within 1 level of AM. AM draws them with its internal-border-* and internal-shadow effects, whose sizes count in 1/2048ths of the frame width."
+  },
+  {
+   "id": "obs-073",
+   "status": "render_validated",
+   "text": "A shape's centered border is a round-capped, bevel-joined stroke on the outline (renderOutline); its shape matches AM, with up to 38 levels of difference on the edges."
+  },
+  {
+   "id": "obs-074",
+   "status": "render_validated",
+   "text": "Path strokes, their round and miter joins and the arrow end match AM's geometry. Differences up to 85 levels sit only on a 1 px line along the edges: Motive smooths with MSAA, AM with NanoVG's fringe."
+  },
+  {
+   "id": "obs-075",
+   "status": "observed",
+   "text": "On the group with a centered border and a shadow, 0.6% of the cell differs, up to 213 levels on the rings at the circle's edges. The border shader picks its edge from the content's alpha, so a 1 px antialiasing difference moves the ring by a pixel."
+  }
+ ]
+}

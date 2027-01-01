@@ -1,0 +1,67 @@
+{
+ "id": "exp-023-texttransform",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's texttransform with a frame exported from AM. The effect splits a text layer's glyph contours into contours, letters, words or lines, and moves, turns, scales and fades each part by how far the effect's range and easing take it.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/30-texttransform.xml",
+   "source": "generated/android/5.0.273.1028427/30-texttransform-source.xml, written by a script that takes every parameter's default from text-transform.xml in AM's assets",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "letter-layer: letters anchored at the layer, range 0.3 to 0.7, offset (0,-60), angle 15, scale 0.3, alpha 0.5, smooth shape, fill mixed toward cyan",
+    "letter-anchor: letters anchored at their own centers, angle 45, scale 0.5, stretch 0.5, triangle shape, overlap 2, easeIn 0.6",
+    "word-random: words anchored at their own centers, offset (0,40), phase -0.3, random order with seed 1.5, alpha -0.6",
+    "line-stroke: two lines with a 4 px orange path stroke, anchored at the layer, offset (80,0), range 0.5 to 1",
+    "contour: single contours anchored at their own centers, angle -30, scale -0.4, easeOut -0.5"
+   ],
+   "bytes": 8242,
+   "sha256": "ca49deb6e49ff8c6a852b09aed3cabb67d70aae0617bbc5394d8d4d6c44803a3"
+  }
+ ],
+ "steps": [
+  "Send 30-texttransform.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/30-texttransform [8ADB16D].png",
+   "compare_with": "am-render 30-texttransform.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-116",
+   "status": "render_validated",
+   "text": "The first render compared at 24.3 dB over RGB: Motive split words such as \"two\" into \"t\" and \"wo\", and AM kept them whole. Motive's fonts folder held Google Fonts' Roboto 3.015, which draws n, w and m as 2, 4 and 3 overlapping contours. AM ships Roboto 2.137 as res/font/roboto_regular.ttf in its APK, with each of those letters as one contour. With that file as fonts/Roboto-400.ttf the frame compares at 38.1 dB over RGBA (36.9 over RGB), and 25-text rises from 32.0 to 32.1 dB over RGB, so AM draws its default font from that file. By row, over RGB: letter-layer 40.6, letter-anchor 31.1, word-random 44.2, line-stroke 39.7 and contour 38.0 dB. Glyph edges sit up to 0.45 px from AM's, the same advance rounding 25-text shows."
+  },
+  {
+   "id": "obs-117",
+   "status": "render_validated",
+   "text": "The extra degree on component-anchored groups is real. Without it the rows compare at 30.1 (letter-anchor), 39.4 (word-random) and 37.7 dB (contour), against 31.1, 44.2 and 38.0 dB with it."
+  },
+  {
+   "id": "obs-112",
+   "status": "render_validated",
+   "text": "TextElementTypeImpl.render takes the text path's contours in order, and a contour joins the group before it when a test on the two bounds holds. For contours the bounds overlap. For letters the group, stretched 16000 px up and down, overlaps the contour shrunk by a third of its width on each side. For words, letters join first, then a letter joins when it comes within 2/3 of a space's width. For lines the group, grown by a quarter of its height up and down, overlaps the contour stretched 16000 px sideways. Bounds include control points, as Path.computeBounds has them."
+  },
+  {
+   "id": "obs-113",
+   "status": "render_validated",
+   "text": "Each group gets a value v from the same formula as RepeatEasingKt.repeatWithEasing, with no invert. The effect's shapes 0, 1 and 2 (square, smooth, triangle) are repeat's 1, 2 and 3. With the layer anchor, the group is drawn with the layer's transform moved by offset x scale x v, turned by angle x v, and scaled by (scale + s x v, scale + s x v + stretch x v). With the component anchor, the location moves the same way, and the group is scaled by (1 + s x v, 1 + s x v + stretch x v) and turned by angle x v + 1 degree about its own bounds' center. The extra degree is in AM's smali (postRotate of angle x v + 1.0), so it applies even when the effect is at rest."
+  },
+  {
+   "id": "obs-114",
+   "status": "render_validated",
+   "text": "A group's opacity is the layer's opacity plus alpha x v when alpha is below 0, and otherwise the layer's opacity minus (1 - v) x alpha, clamped to 0 to 1. It applies to the group's fill and its path stroke. AM draws each group's fill and then its stroke before the next group. With useFillColor the fill is mixed from the layer's color toward fillColor by v."
+  },
+  {
+   "id": "obs-115",
+   "status": "expected",
+   "text": "Motive reports texttransform on a gradient fill and draws that layer without it. AM paints the gradient through the layer's matrix and opacity, not the group's."
+  }
+ ]
+}

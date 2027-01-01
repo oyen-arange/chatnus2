@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2026-12-08 10:57 AM
+5.0.273.1028427 (1028427)
+de6c745 (Sep 11, 2026 12:58:31 AM)
+-->
+<scene title="04-audio" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="1817" fps="60" modifiedTime="1796698638353" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <media uri="content://media/external/audio/media/5697" filename="audio-01.mp3" title="audio-01.mp3" type="audio/mpeg" duration="1802448" size="29301" infoUpdated="1796698578792" />
+  <audio id="1787713697457" label="audio-01.mp3" startTime="0" endTime="1817" src="content://media/external/audio/media/5697" outTime="1802" mediaFillMode="fill" />
+</scene>

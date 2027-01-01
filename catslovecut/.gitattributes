@@ -1,0 +1,4 @@
+# Left out of GitHub's language bar only.
+app/test/** linguist-detectable=false
+app/integration_test/** linguist-detectable=false
+app/lib/editor_page.dart linguist-detectable=false

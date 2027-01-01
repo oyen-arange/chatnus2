@@ -1,0 +1,190 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-020, made by a script from the repeat effects' defaults in AM's assets. am-rewrite turns it into 27-repeat.xml, the file imported into AM. -->
+<scene title="27-repeat" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="basic" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="150.0,150.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,30.0" />
+    <effect id="com.alightcreative.effects.repeat" locallyApplied="false">
+      <property name="count" type="float" value="5.000000" />
+      <property name="time" type="float" value="0.000000" />
+      <property name="offset" type="vec2" value="80.000000,0.000000" />
+      <property name="angle" type="float" value="15.000000" />
+      <property name="scale" type="float" value="0.850000" />
+      <property name="alpha" type="float" value="0.800000" />
+    </effect>
+  </shape>
+  <shape id="2" label="line-ease" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="600.0,140.0,0.0" /></transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="20.0,20.0" />
+    <effect id="com.alightcreative.effects.repeat.line" locallyApplied="false">
+      <property name="count" type="float" value="6.000000" />
+      <property name="position" type="vec2" value="400.000000,0.000000" />
+      <property name="offset" type="vec2" value="0.000000,80.000000" />
+      <property name="angle" type="float" value="90.000000" />
+      <property name="scale" type="float" value="0.400000" />
+      <property name="alpha" type="float" value="0.600000" />
+      <property name="fillColor" type="color" value="#ffffeb3b" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.600000" />
+      <property name="easeOut" type="float" value="-0.400000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+  </shape>
+  <shape id="3" label="grid-smooth-alt" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="110.0,330.0,0.0" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="18.0,18.0" />
+    <effect id="com.alightcreative.effects.repeat.grid" locallyApplied="false">
+      <property name="count" type="float" value="4.000000" />
+      <property name="position" type="vec2" value="360.000000,360.000000" />
+      <property name="stagger" type="float" value="40.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="30.000000" />
+      <property name="scale" type="float" value="0.600000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="fillColor" type="color" value="#fff4511e" />
+      <property name="blend" type="float" value="0.500000" />
+      <property name="colorAltCopies" type="bool" value="true" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="2" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+  </shape>
+  <shape id="4" label="radial-triangle" startTime="0" endTime="3000" fillType="color" s=".circle">
+    <transform><location value="720.0,470.0,0.0" /></transform>
+    <fillColor value="#ff8e24aa" />
+    <property name="size" type="vec2" value="20.0,30.0" />
+    <effect id="com.alightcreative.effects.repeat.radial" locallyApplied="false">
+      <property name="count" type="float" value="8.000000" />
+      <property name="radius" type="float" value="140.000000" />
+      <property name="orientation" type="float" value="20.000000" />
+      <property name="startAngle" type="float" value="30.000000" />
+      <property name="sweep" type="float" value="270.000000" />
+      <property name="baseScale" type="float" value="0.700000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="45.000000" />
+      <property name="scale" type="float" value="1.500000" />
+      <property name="alpha" type="float" value="0.500000" />
+      <property name="fillColor" type="color" value="#ff00bcd4" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="3" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+  </shape>
+  <shape id="5" label="line-random-square" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="100.0,760.0,0.0" /></transform>
+    <fillColor value="#ffff9800" />
+    <property name="size" type="vec2" value="16.0,16.0" />
+    <effect id="com.alightcreative.effects.repeat.line" locallyApplied="false">
+      <property name="count" type="float" value="8.000000" />
+      <property name="position" type="vec2" value="420.000000,0.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="2.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="fillColor" type="color" value="#ff3949ab" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.200000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="2.000000" />
+      <property name="shape" type="int" value="1" />
+      <property name="invert" type="bool" value="true" />
+      <property name="randomOrder" type="bool" value="true" />
+      <property name="seed" type="float" value="1.370000" />
+    </effect>
+  </shape>
+  <text id="6" label="text-radial" startTime="0" endTime="3000" fillType="color" size="20.0" font="" wrapWidth="200" align="center">
+    <transform><location value="800.0,820.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <effect id="com.alightcreative.effects.repeat.radial" locallyApplied="false">
+      <property name="count" type="float" value="6.000000" />
+      <property name="radius" type="float" value="110.000000" />
+      <property name="orientation" type="float" value="0.000000" />
+      <property name="startAngle" type="float" value="0.000000" />
+      <property name="sweep" type="float" value="360.000000" />
+      <property name="baseScale" type="float" value="1.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="fillColor" type="color" value="#ffe91e63" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>AM</content>
+  </text>
+  <shape id="7" label="line-then-repeat" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="620.0,1000.0,0.0" /></transform>
+    <fillColor value="#ff00acc1" />
+    <property name="size" type="vec2" value="12.0,12.0" />
+    <effect id="com.alightcreative.effects.repeat.line" locallyApplied="false">
+      <property name="count" type="float" value="3.000000" />
+      <property name="position" type="vec2" value="200.000000,0.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="fillColor" type="color" value="#ff2d1ef6" />
+      <property name="blend" type="float" value="0.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.repeat" locallyApplied="false">
+      <property name="count" type="float" value="2.000000" />
+      <property name="time" type="float" value="0.000000" />
+      <property name="offset" type="vec2" value="0.000000,-50.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+    </effect>
+  </shape>
+</scene>

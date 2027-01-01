@@ -1,0 +1,55 @@
+{
+ "id": "exp-027-group-time",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-10",
+ "purpose": "Compare when a group draws its scene with one frame exported from AM: under timequant, and in repeat copies at other times. NestedSceneElementTypeImpl.render retimes the group from the environment's frame, which RenderEnvironmentTimeQuant holds and RenderEnvironmentAdj moves for each copy.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/34-group-time.xml",
+   "source": "generated/android/5.0.273.1028427/34-group-time-source.xml, written by hand",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "g-plain: a group whose 300x100 scene moves a yellow bar from x 30 to 270 over 3 s, to show where it is at 1500 ms",
+    "g-quant-0.8: the same group with timequant at 0.8 steps a second. Frame 45 has its middle at 1516.7 ms, in the step from 1250 to 2500 ms, so the group shows its scene at 1875 ms",
+    "g-repeat-time: the same group with repeat, 3 copies 10 frames apart and 140 px apart downward, so each copy shows the bar a third of a second earlier"
+   ],
+   "bytes": 4139,
+   "sha256": "377f0f951ca3360f74e14a3374e9f8d62a10080d0170b5ae697cd0a95fe776fa"
+  }
+ ],
+ "steps": [
+  "Send 34-group-time.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/34-group-time [47B6260].png",
+   "compare_with": "am-render 34-group-time.xml --ms 1500; listed in raw/reference-frames.json (84.5 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-133",
+   "status": "confirmed",
+   "text": "RenderEnvironmentTimeQuant overrides getCurrentFrame with the frame at the held time, and NestedSceneElementTypeImpl.render passes timeFromFrameNumber of that frame to retimeNestedScene. So a group under timequant shows its scene at the held time. The bar sits at the same pixels in AM's frame and Motive's."
+  },
+  {
+   "id": "obs-134",
+   "status": "confirmed",
+   "text": "renderWithRepeat draws a copy at another time through RenderEnvironmentAdj, whose overrideFrame is the copy's frame, so each copy of a group shows its scene at that frame. The bar sits at the same pixels in AM's frame and Motive's."
+  },
+  {
+   "id": "obs-135",
+   "status": "observed",
+   "text": "RenderEnvironmentTimeQuant, RenderEnvironmentTimeOffset and RenderEnvironmentAdj all pass textureForVideoTrack to the environment they wrap, and RenderEnvironmentImpl takes the video's media time from its own frame. So a video fill stays at the time as is under timequant and in repeat copies at other times, which is what Motive already drew."
+  },
+  {
+   "id": "obs-136",
+   "status": "observed",
+   "text": "TextElementTypeImpl draws a media fill on text from the glyph outlines, like a stroke or a gradient: the smali computes the text path's bounds when the fill is media or gradient (jadx prints the test wrong), and renderMediaFill clips to the path and paints the image or video over those bounds with the layer's matrix and opacity. Motive now does the same. This part needs media added by hand in AM, so it is not in this fixture."
+  }
+ ]
+}

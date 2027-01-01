@@ -1,0 +1,67 @@
+{
+  "id": "exp-001-baseline",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "export_menu_options_seen": ["Video", "Upload to Cloud", "Project Package", "Image Sequence", "GIF", "XML"],
+  "transfer": "Sent from the phone to the Mac over WhatsApp. Whether WhatsApp renamed or changed the files is not verified.",
+  "steps": [
+    "Create a new project for each sample with the same scene settings (1080x1920, 60 fps, black background).",
+    "01-empty: no layers.",
+    "02-image: one image layer.",
+    "03-video: one video layer.",
+    "04-audio: one audio track.",
+    "05-two-layers: the same image as 02 plus one color rectangle.",
+    "Export each project as XML."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/01-empty.xml", "bytes": 521, "sha256": "3e16994427f357907d0b29aadab0e45dfe0ba99503b10b7e3403a09e7de63860", "anonymized_sha256": "3e16994427f357907d0b29aadab0e45dfe0ba99503b10b7e3403a09e7de63860"},
+    {"file": "raw/android/5.0.273.1028427/02-image.xml", "bytes": 1137, "sha256": "005a3f43863fd446e6aae576d1ed2dfed2ef17e7ce552be4fd423e000e609159", "anonymized_sha256": "8c0b0b3859cfc5a1c014c13b5243d54c0a09bb27e51057e4bcd9c5b71d6b92b4"},
+    {"file": "raw/android/5.0.273.1028427/03-video.xml", "bytes": 1177, "sha256": "d14f495fc9cd01ae9abf2b5c867f823b59feda58888c21de8cb5a7dc57488684", "anonymized_sha256": "2896ca28bfcbb55ca16361b885ac69d6ff0ac0542a2428c7ed91acd819e82ed2"},
+    {"file": "raw/android/5.0.273.1028427/04-audio.xml", "bytes": 960, "sha256": "f5743ea70865dcb5f6c89cdd684bc11381554482ef7cf911b04b70cd1d541858", "anonymized_sha256": "ce186e8583f4a6278e7b2f5f8ceff8dae006ff131f9ecbccaac958c3b21d4ef1"},
+    {"file": "raw/android/5.0.273.1028427/05-two-layers.xml", "bytes": 1484, "sha256": "f420eef549225c67a3940e37ff0bfb432ed511f08365658cf6358909a3b45468", "anonymized_sha256": "99231e6232fadd5715f5bbfee0133a00032847f9f1abeb1cdf02198b15c1f6cb"}
+  ],
+  "anonymization": {
+    "output_dir": "anonymized/android/5.0.273.1028427",
+    "method": "Byte-for-byte string replacement. Every other byte, including line endings, is unchanged.",
+    "replacements": {
+      "02/05 image filename": "image-01.jpg",
+      "03 video filename": "video-01.mp4",
+      "04 audio filename": "audio-01.mp3"
+    }
+  },
+  "observations": [
+    {"id": "obs-001", "status": "observed", "text": "The XML export is a plain UTF-8 XML file. It is not compressed and not wrapped in a container."},
+    {"id": "obs-002", "status": "observed", "text": "The file starts with an XML comment that holds the export time, app version, build hash and build date. Comment lines end in LF and element lines end in CRLF."},
+    {"id": "obs-003", "status": "observed", "text": "The root element is <scene>. Attributes seen: title, width, height, exportWidth, exportHeight, precompose, bgcolor, totalTime, fps, modifiedTime, amver, ffver, am, amplatform, retime, retimeAdaptFPS."},
+    {"id": "obs-004", "status": "observed", "text": "An empty scene is self-closing and has totalTime=\"0\"."},
+    {"id": "obs-005", "status": "observed", "text": "Each media file gets a <media> element that is a direct child of <scene>. It refers to the media by an Android content://media/external/... URI. The XML export does not embed the media itself."},
+    {"id": "obs-006", "status": "observed", "text": "Image, video and solid-color layers are all <shape s=\".rect\">. fillType=\"media\" uses fillImage or fillVideo, and the value equals the <media> uri. fillType=\"color\" uses a <fillColor> child element."},
+    {"id": "obs-007", "status": "observed", "text": "An audio track is an <audio> element with a src attribute. It has no <transform> child."},
+    {"id": "obs-008", "status": "observed", "text": "Layers placed with default settings only have <transform><location value=\"540.000000,960.000000,0.000000\"/></transform>, which is the canvas center. No rotation, scale or opacity element appears."},
+    {"id": "obs-009", "status": "observed", "text": "Layer size is stored as <property name=\"size\" type=\"vec2\">. A 735x587 image became 540x431, a 576x1024 video became 540x960, and the color rectangle is 100x100."},
+    {"id": "obs-010", "status": "observed", "text": "The layer id values in these five projects run 1787713697455 to 1787713697459, one per layer, in creation order."},
+    {"id": "obs-011", "status": "observed", "text": "The video <media> element has fps=\"0.30\" for a 16.875 s clip."}
+  ],
+  "hypotheses": [
+    {"id": "hyp-001", "status": "unverified", "text": "<media> duration is in microseconds, and layer startTime, endTime and outTime are in milliseconds. Based on video 16875000 vs outTime 16875 and audio 1802448 vs outTime 1802.", "next_test": "Trim a clip to a known length and compare."},
+    {"id": "hyp-002", "status": "unverified", "text": "Colors are #AARRGGBB.", "next_test": "Set a background color with partial transparency."},
+    {"id": "hyp-003", "status": "unverified", "text": "Properties that keep their default value are not written.", "next_test": "Change rotation, scale and opacity one at a time."},
+    {"id": "hyp-004", "status": "unverified", "text": "Media placed with default settings is fitted inside a 540x960 box (half the canvas) and keeps its aspect ratio. Holds for the image and the video samples.", "next_test": "Add a landscape video and a square image."},
+    {"id": "hyp-005", "status": "unverified", "text": "Layer ids come from one counter shared across projects on the install. Read as epoch milliseconds, the first id is 2026-08-26.", "next_test": "Export the same project twice and add layers to two projects in alternation."},
+    {"id": "hyp-006", "status": "unverified", "text": "The export comment, modifiedTime, infoUpdated and id are volatile.", "next_test": "Export 01-empty twice without changes."},
+    {"id": "hyp-007", "status": "unverified", "text": "Imported on another device, the project cannot find its media because content:// URIs are local to the device.", "next_test": "Import 02-image on a second device."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "One sample per case.",
+    "Only the XML export option was tested. Project Package was not.",
+    "No import test yet, so the files are L1 (well-formed) only.",
+    "Sample 01 was not exported twice, so no volatility evidence yet."
+  ]
+}

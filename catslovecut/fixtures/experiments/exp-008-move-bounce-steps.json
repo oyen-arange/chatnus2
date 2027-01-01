@@ -1,0 +1,51 @@
+{
+  "id": "exp-008-move-bounce-steps",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "transfer": "Sent from the phone to the Mac over WhatsApp.",
+  "baseline": "exp-007-keyframes-easing (14-transforms-b.xml)",
+  "steps": [
+    "Open 14-transforms again and edit layer kf3 only.",
+    "With the playhead on the middle keyframe (1 s), move the layer on the canvas.",
+    "In the UI, easing is not set on a keyframe. It is set on the stretch between two keyframes, with the playhead placed between them. The options are Easing (a curve), Bounce and Steps.",
+    "Set Bounce on the first stretch (keyframe 1 to 2) and Steps on the second stretch (keyframe 2 to 3). Confirmed by the user after the export.",
+    "Export as XML (14-transforms-c.xml)."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/14-transforms-c.xml", "compare_with": "14-transforms-b.xml", "bytes": 3261, "sha256": "5c4d01d7063d79604f07a7ef8ebec0310d72473034c54fa00bd19beb76111c35", "anonymized_sha256": "5c4d01d7063d79604f07a7ef8ebec0310d72473034c54fa00bd19beb76111c35"}
+  ],
+  "anonymization": {"output_dir": "anonymized/android/5.0.273.1028427", "method": "Copied unchanged. The file names no media."},
+  "diff_tool": "core am-diff (keyframes matched by time order)",
+  "diff_summary": {
+    "b -> c (non-volatile)": [
+      "kf3 location: keyframe document order changed from time order 1,2,3 to 1,3,2",
+      "kf3 location kf time-order 2: v 540.000000,960.000000,0.000000 -> 644.500000,960.000000,0.000000",
+      "kf3 location kf time-order 2: e cubicBezier 0.42 0.0 0.58 1.0 -> bounce 0.3 0.8",
+      "kf3 location kf time-order 3: e added, step 0.25 0.0"
+    ]
+  },
+  "observations": [
+    {"id": "obs-048", "status": "observed", "text": "Keyframe document order is not always time order. After the middle keyframe's position was edited, it was written last: t = 0.119603, 0.839206, 0.500248."},
+    {"id": "obs-049", "status": "observed", "text": "Moving the layer with the playhead on an existing keyframe changes that keyframe's v (540 -> 644.5 on x) and adds no new keyframe."},
+    {"id": "obs-050", "status": "observed", "text": "New e formats: \"bounce 0.3 0.8\" and \"step 0.25 0.0\"."},
+    {"id": "obs-051", "status": "observed", "text": "Both stretches have an easing, yet the first keyframe has no e; the second has bounce and the third has step. The user confirmed Bounce was on stretch 1 to 2 and Steps on stretch 2 to 3, so the easing of the stretch from keyframe n to n+1 is stored on keyframe n+1. exp-007's curve, set on the first stretch, was also stored on the second keyframe, and Bounce on that stretch replaced it."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-021", "status": "deprecated", "note": "Contradicted by obs-051. Replaced by hyp-023."},
+    {"id": "hyp-022", "status": "unverified", "note": "Supported by obs-050."},
+    {"id": "hyp-023", "status": "unverified", "text": "A keyframe's e sets the easing of the stretch that ends at that keyframe. The first keyframe in time never needs e.", "next_test": "Set Steps only on the second stretch of a fresh 3-keyframe layer and expect e only on the third keyframe."},
+    {"id": "hyp-024", "status": "unverified", "text": "The numbers after bounce and step are the parameters shown in the Bounce and Steps editors (defaults 0.3 0.8 and 0.25 0.0).", "next_test": "Change one Bounce or Steps parameter in the UI and note the value shown."},
+    {"id": "hyp-025", "status": "unverified", "text": "The app writes keyframes in its internal list order, and editing a keyframe's value moves it to the end of that list. Alight Motion still reads the file correctly, so readers must sort by t.", "next_test": "Edit the value of the first keyframe and check whether it moves last."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "Which stretch got Bounce and which got Steps was confirmed after the export, not written down during the test.",
+    "One layer with three keyframes."
+  ]
+}

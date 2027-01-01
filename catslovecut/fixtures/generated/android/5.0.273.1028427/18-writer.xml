@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="18-writer" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="108" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <bookmark t="1500" />
+  <shape id="1" label="path-keyed" startTime="0" endTime="3000" fillType="color" mediaFillMode="fill">
+    <transform>
+      <location value="540.000000,450.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1">
+      <size value="8.000000" />
+    </border>
+    <path-stroke direction="centered" cap="square" end="arrow" end-size="1.500000">
+      <color value="#ffffeb3b" />
+      <size value="6.000000" />
+    </path-stroke>
+    <path>
+      <contour d="M -150.0 -150.0L 150.0 -150.0C 150.0 0.0, 150.0 0.0, 150.0 150.0L -150.0 150.0L -150.0 -150.0Z" />
+      <contour exclude="true" closed="true">
+        <knot>
+          <p>
+            <kf t="0.000000" v="-50.000000,-50.000000" e="bounce 0.3 0.5" />
+            <kf t="1.000000" v="-80.000000,-80.000000" />
+          </p>
+        </knot>
+        <knot>
+          <p value="50.000000,-50.000000" />
+          <out value="0.000000,40.000000" />
+        </knot>
+        <knot>
+          <in value="20.000000,0.000000" />
+          <p value="50.000000,50.000000" />
+        </knot>
+        <knot>
+          <p value="-50.000000,50.000000" />
+        </knot>
+      </contour>
+    </path>
+  </shape>
+  <drawing id="2" label="drawing-animator" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="fill">
+    <transform>
+      <location value="540.000000,900.000000,0.000000" />
+      <rotation>
+        <animator type="float.sine.mult" frequency="1.0" high="20.0" low="-20.0" />
+      </rotation>
+    </transform>
+    <stroke color="#ff42a5f5" width="12.000000" type="brush" points="-200.00,0.00,1.00;-100.00,-80.00,1.00;0.00,0.00,0.80;100.00,-80.00,0.60;200.00,0.00,0.40" />
+  </drawing>
+  <shape id="3" label="speedmap-orient" startTime="0" endTime="3000" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="300.000000,1350.000000,0.000000" />
+        <kf t="1.000000" v="780.000000,1350.000000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+      </location>
+    </transform>
+    <fillColor value="#ff66bb6a" />
+    <effect id="com.alightcreative.effects.spherize2" locallyApplied="false">
+      <property name="orient" type="quat" value="0.000000,0.000000,0.258819,0.965926" />
+    </effect>
+    <speedMap>
+      <kf t="0.000000" v="1.000000" />
+      <kf t="1.000000" v="3.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+    </speedMap>
+    <property name="size" type="vec2" value="200.000000,200.000000" />
+  </shape>
+  <camera id="4" label="camera-hidden" hidden="true" startTime="0" endTime="3000" mediaFillMode="fill" type="perspective">
+    <transform>
+      <location value="540.000000,960.000000,-1000.000000" />
+    </transform>
+    <fov value="60.000000" />
+    <fog enabled="false">
+      <near-z value="10.000000" />
+      <far-z value="500.000000" />
+    </fog>
+  </camera>
+</scene>

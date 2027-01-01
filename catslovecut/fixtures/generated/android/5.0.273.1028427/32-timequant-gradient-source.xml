@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-025, made by a script from the effects' defaults in AM's assets. am-rewrite turns it into 32-timequant-gradient.xml, the file imported into AM. All text uses AM's default font, Roboto 400. -->
+<scene title="32-timequant-gradient" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="plain" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location><kf t="0.0" v="100.0,100.0,0.0" /><kf t="1.0" v="440.0,100.0,0.0" /></location><rotation><kf t="0.0" v="0.0" /><kf t="1.0" v="180.0" /></rotation></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,16.0" />
+  </shape>
+  <shape id="2" label="quant-4" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location><kf t="0.0" v="100.0,200.0,0.0" /><kf t="1.0" v="440.0,200.0,0.0" /></location><rotation><kf t="0.0" v="0.0" /><kf t="1.0" v="180.0" /></rotation></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,16.0" />
+    <effect id="com.alightcreative.effects.timequant" locallyApplied="false">
+      <property name="stepsPerSecond" type="float" value="4.000000" />
+    </effect>
+  </shape>
+  <shape id="3" label="quant-2.5-color" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location><kf t="0.0" v="100.0,300.0,0.0" /><kf t="1.0" v="440.0,300.0,0.0" /></location><rotation><kf t="0.0" v="0.0" /><kf t="1.0" v="180.0" /></rotation></transform>
+    <fillColor><kf t="0.0" v="#ffe53935" /><kf t="1.0" v="#ff1e88e5" /></fillColor>
+    <property name="size" type="vec2" value="30.0,16.0" />
+    <effect id="com.alightcreative.effects.timequant" locallyApplied="false">
+      <property name="stepsPerSecond" type="float" value="2.500000" />
+    </effect>
+  </shape>
+  <shape id="4" label="quant-2-late" startTime="200" endTime="3000" fillType="color" s=".rect">
+    <transform><location><kf t="0.0" v="100.0,400.0,0.0" /><kf t="1.0" v="440.0,400.0,0.0" /></location><rotation><kf t="0.0" v="0.0" /><kf t="1.0" v="180.0" /></rotation></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,16.0" />
+    <effect id="com.alightcreative.effects.timequant" locallyApplied="false">
+      <property name="stepsPerSecond" type="float" value="2.000000" />
+    </effect>
+  </shape>
+  <shape id="5" label="parent" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location><kf t="0.0" v="100.0,500.0,0.0" /><kf t="1.0" v="300.0,500.0,0.0" /></location><rotation><kf t="0.0" v="0.0" /><kf t="1.0" v="180.0" /></rotation></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,16.0" />
+  </shape>
+  <shape id="6" label="child-quant-4" parent="5" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="40.0,60.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,16.0" />
+    <effect id="com.alightcreative.effects.timequant" locallyApplied="false">
+      <property name="stepsPerSecond" type="float" value="4.000000" />
+    </effect>
+  </shape>
+  <text id="7" label="progress-quant-2" startTime="0" endTime="3000" fillType="color" size="18.0" font="" wrapWidth="900" align="center">
+    <transform><location value="270.0,690.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <effect id="com.alightcreative.effects.timequant" locallyApplied="false">
+      <property name="stepsPerSecond" type="float" value="2.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.textprogress" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float"><kf t="0.0" v="0.0" /><kf t="1.0" v="1.0" /></property>
+      <property name="cursor" type="int" value="0" />
+      <property name="blink" type="bool" value="false" />
+    </effect>
+    <content>Held text moves</content>
+  </text>
+  <text id="8" label="grad-letter" startTime="0" endTime="3000" fillType="gradient" size="26.0" font="" wrapWidth="900" align="center">
+    <transform><location value="780.0,150.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffffeb3b" endColor="#ffe040fb" start="0.0,0.0" end="1.0,0.0" />
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.200000" />
+      <property name="end" type="float" value="0.800000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="1" />
+      <property name="anchor" type="int" value="1" />
+      <property name="offset" type="vec2" value="0.000000,-30.000000" />
+      <property name="angle" type="float" value="30.000000" />
+      <property name="scale" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.600000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>Gradient</content>
+  </text>
+  <text id="9" label="grad-word-radial" startTime="0" endTime="3000" fillType="gradient" size="22.0" font="" wrapWidth="900" align="center">
+    <transform><location value="780.0,400.0,0.0" /></transform>
+    <gradient type="radial" startColor="#ff00bcd4" endColor="#ff43a047" start="0.5,0.5" end="1.0,0.5" />
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="2" />
+      <property name="anchor" type="int" value="0" />
+      <property name="offset" type="vec2" value="0.000000,50.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="0.400000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>two words</content>
+  </text>
+  <text id="10" label="grad-stroke" startTime="0" endTime="3000" fillType="gradient" size="30.0" font="" wrapWidth="900" align="center">
+    <transform><location value="780.0,650.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffff9800" endColor="#ff1e88e5" start="0.0,0.0" end="0.0,1.0" />
+    <path-stroke direction="centered"><color value="#ffffffff" /><size value="3.0" /></path-stroke>
+    <content>Outline</content>
+  </text>
+</scene>

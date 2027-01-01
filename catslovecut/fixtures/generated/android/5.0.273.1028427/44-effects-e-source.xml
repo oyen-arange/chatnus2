@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-033: effects no AM frame had checked, at their defaults, one per cell of a 6x4 grid on a 100 px square path with a diagonal red to blue gradient (text effects on a text layer). am-rewrite turns it into 44-effects-e.xml, the file imported into AM. -->
+<scene title="44-effects-e" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796900000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="feather" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.feather" locallyApplied="false" />
+  </shape>
+  <shape id="2" label="flicker2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.flicker2" locallyApplied="false" />
+  </shape>
+  <shape id="3" label="pulseopacity2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.pulseopacity2" locallyApplied="false" />
+  </shape>
+  <shape id="4" label="magnifybg" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="630.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.magnifybg" locallyApplied="false" />
+  </shape>
+  <shape id="5" label="blocknoise2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="810.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.blocknoise2" locallyApplied="false" />
+  </shape>
+  <shape id="6" label="checker2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="990.0,135.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.checker2" locallyApplied="false" />
+  </shape>
+  <shape id="7" label="clouds3" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.clouds3" locallyApplied="false" />
+  </shape>
+  <shape id="8" label="contourstrips" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.contourstrips" locallyApplied="false" />
+  </shape>
+  <shape id="9" label="dots2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.dots2" locallyApplied="false" />
+  </shape>
+  <shape id="10" label="energybeam" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="630.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.energybeam" locallyApplied="false" />
+  </shape>
+  <shape id="11" label="grid2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="810.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.grid2" locallyApplied="false" />
+  </shape>
+  <shape id="12" label="hexarray" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="990.0,405.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.hexarray" locallyApplied="false" />
+  </shape>
+  <shape id="13" label="irridescence2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.irridescence2" locallyApplied="false" />
+  </shape>
+  <shape id="14" label="lensflare" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.lensflare" locallyApplied="false" />
+  </shape>
+  <shape id="15" label="lightning" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.lightning" locallyApplied="false" />
+  </shape>
+  <shape id="16" label="noise3" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="630.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.noise3" locallyApplied="false" />
+  </shape>
+  <shape id="17" label="ominodiff" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="810.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.ominodiff" locallyApplied="false" />
+  </shape>
+  <shape id="18" label="radialrays" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="990.0,675.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.radialrays" locallyApplied="false" />
+  </shape>
+  <shape id="19" label="ribbon" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="90.0,945.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.ribbon" locallyApplied="false" />
+  </shape>
+  <shape id="20" label="ridges2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="270.0,945.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.ridges2" locallyApplied="false" />
+  </shape>
+  <shape id="21" label="simplestars2" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="450.0,945.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.simplestars2" locallyApplied="false" />
+  </shape>
+</scene>

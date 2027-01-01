@@ -1,0 +1,58 @@
+{
+ "id": "exp-029-overdraw",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-10",
+ "purpose": "Compare AM's overdraw with one frame exported from AM. When a layer showing now carries an effect with overdraw=\"true\" and its boundsAtTime, grown by 2 px, reach past the frame, renderWithGpu draws the whole scene larger by that fraction of the frame, up to the effect's max-overdraw, so effects such as gaussianblur sample what lies just outside.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/36-overdraw.xml",
+   "source": "generated/android/5.0.273.1028427/36-overdraw-source.xml, written by hand",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "path-right: an orange 140 px square path at x 990 to 1130, past the right edge, with gaussianblur 0.15",
+    "path-off-top: a cyan 300x60 bar from y -70 to -10, all above the frame, with gaussianblur 0.3. Its blur spreads into the top rows only if AM draws above the frame. It reaches 72 px past the frame, more than path-right (52 px), so the margin is at least 72 px on each side",
+    "middle-blur: a magenta circle path in the middle with gaussianblur 0.2, to check that a blur away from the edges looks the same when the scene is drawn larger",
+    "text-bottom: the text OVERDRAW at y 1070, past the bottom edge, with gaussianblur 0.2",
+    "g-live: a 400x200 group with a white live rectangle, 80x120 px as drawn, centered on the group's left edge, with gaussianblur 1.0",
+    "g-path: the same group with the rectangle as a path, to compare with g-live, whose bounds reach 42 px past the left edge, 0.105 of the group's width, so the group's scene gets max-overdraw 0.1: 40 px across and 20 px down, and the blur at the left edge stays white"
+   ],
+   "bytes": 4554,
+   "sha256": "1588bca0d8e5b92a029b41dac28aed0430847f9a1572db9555e69dc07237e2d7"
+  }
+ ],
+ "steps": [
+  "Send 36-overdraw.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/36-overdraw [3467D2E].png",
+   "compare_with": "am-render 36-overdraw.xml --ms 1500; listed in raw/reference-frames.json (56.9 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-139",
+   "status": "confirmed",
+   "text": "renderWithGpu picks the layers showing now that have any effect with hasOverdraw, hidden or not (the smali has no hidden test), and takes the largest maxOverdraw among all their effects. The fraction is the furthest their grown bounds reach past the viewport over its width or height, clamped to 0 and that maximum. Above 1e-6 the scene is drawn into a backing store of the view size plus round(size * fraction) on each side."
+  },
+  {
+   "id": "obs-140",
+   "status": "confirmed",
+   "text": "With overdraw, SceneElementRenderingKt builds the effect matrix from the larger viewport: acTransform takes the backing texture's coordinates to the frame's, from -fraction to 1 + fraction, and acVtoRSpace is its inverse. The vertex prelude sets acScreenNorm from acTransform, and every overdraw effect samples its layer through texture2DCv, which applies acVtoRSpace. acScreenSize, acProjectSize and acPreviewSize keep the frame's size."
+  },
+  {
+   "id": "obs-141",
+   "status": "refuted",
+   "text": "The guess was that boundsAtTime sees an empty outline for a live shape, since it reads SceneElement.getOutline and the file stores no path, so the group would get a 2 px margin only. AM's frame shows g-live and g-path the same at the left edge, and ShapeElementTypeImpl.unserializeElement explains it: after reading a live shape it stores getShapeOutline(element, 0) as the element's outline. So boundsAtTime takes a live shape's outline at time 0."
+  },
+  {
+   "id": "obs-143",
+   "status": "confirmed",
+   "text": "With the scene drawn larger, the blurs at the frame's top and right edges and at the groups' left edges match AM's frame to within 1 level, and the blur in the middle is unchanged. The text blur at the bottom differs by up to 9 levels, as text already does."
+  }
+ ]
+}

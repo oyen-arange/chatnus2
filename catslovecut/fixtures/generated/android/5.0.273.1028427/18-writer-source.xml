@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-012. am-rewrite turns it into 18-writer.xml, the file imported into AM. -->
+<scene title="18-writer" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <bookmark t="1500" />
+  <shape id="1" label="path-keyed" startTime="0" endTime="3000" fillType="color" mediaFillMode="fill">
+    <transform><location value="540.0,450.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1"><color value="#ffffffff" /><size value="8.0" /></border>
+    <path-stroke direction="centered" cap="square" end="arrow"><color value="#ffffeb3b" /><size value="6.0" /></path-stroke>
+    <path>
+      <contour d="M -150.0 -150.0L 150.0 -150.0C 150.0 0.0, 150.0 0.0, 150.0 150.0L -150.0 150.0Z" />
+      <contour exclude="true" closed="true">
+        <knot><p><kf t="0.0" v="-50.0,-50.0" e="bounce 0.3 0.5" /><kf t="1.0" v="-80.0,-80.0" /></p></knot>
+        <knot><p value="50.0,-50.0" /><out value="0.0,40.0" /></knot>
+        <knot><in value="20.0,0.0" /><p value="50.0,50.0" /></knot>
+        <knot><p value="-50.0,50.0" /></knot>
+      </contour>
+    </path>
+  </shape>
+  <drawing id="2" label="drawing-animator" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="fill">
+    <transform>
+      <location value="540.0,900.0,0.0" />
+      <rotation value="0.0"><animator type="float.sine.mult" frequency="1.0" low="-20.0" high="20.0" /></rotation>
+    </transform>
+    <stroke color="#ff42a5f5" width="12.0" type="brush" points="-200.0,0.0,1.0;-100.0,-80.0,1.0;0.0,0.0,0.8;100.0,-80.0,0.6;200.0,0.0,0.4" />
+  </drawing>
+  <shape id="3" label="speedmap-orient" startTime="0" endTime="3000" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location><kf t="0.0" v="300.0,1350.0,0.0" /><kf t="1.0" v="780.0,1350.0,0.0" e="cubicBezier 0.42 0.0 0.58 1.0" /></location>
+    </transform>
+    <fillColor value="#ff66bb6a" />
+    <effect id="com.alightcreative.effects.spherize2" locallyApplied="false"><property name="orient" type="quat" value="0.0,0.0,0.258819,0.965926" /></effect>
+    <speedMap><kf t="0.0" v="1.0" /><kf t="1.0" v="3.0" e="cubicBezier 0.42 0.0 0.58 1.0" /></speedMap>
+    <property name="size" type="vec2" value="200.0,200.0" />
+  </shape>
+  <camera id="4" label="camera-hidden" hidden="true" startTime="0" endTime="3000" mediaFillMode="fill" type="perspective">
+    <transform><location value="540.0,960.0,-1000.0" /></transform>
+    <fov value="60.0" />
+    <fog enabled="false"><near-z value="10.0" /></fog>
+  </camera>
+</scene>

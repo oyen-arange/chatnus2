@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-028: AM's built-in movealongpath scripts. Each moving layer sits right above the shape it follows; movealongpath3 follows its parent instead. am-rewrite turns it into 35-move-along-path.xml, the file imported into AM. -->
+<scene title="35-move-along-path" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="path-circle" startTime="0" endTime="3000" fillType="color" s=".circle">
+    <transform><location value="280.0,290.0,0.0" /></transform>
+    <fillColor value="#ff455a64" />
+    <property name="size" type="vec2" value="160.0,160.0" />
+  </shape>
+  <shape id="2" label="along-circle" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="0.0,0.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="30.0,12.0" />
+    <effect id="com.alightcreative.effect.movealongpath" locallyApplied="false">
+      <property name="progress" type="float" value="0.300000" />
+      <property name="angle" type="float" value="15.000000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="inset" type="float" value="20.000000" />
+      <property name="offset" type="vec2" value="10.000000,-5.000000" />
+    </effect>
+  </shape>
+  <shape id="3" label="path-curve" startTime="0" endTime="3000" fillType="color">
+    <transform><location value="780.0,290.0,0.0" /><rotation value="10.0" /></transform>
+    <fillColor value="#ff37474f" />
+    <path d="M -200.0 0.0C -100.0 -180.0, 100.0 180.0, 200.0 0.0L 200.0 40.0L -200.0 40.0Z" />
+  </shape>
+  <shape id="4" label="along-curve-2" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="500.0,500.0,0.0" /><rotation value="5.0" /></transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="24.0,10.0" />
+    <effect id="com.alightcreative.effect.movealongpath2" locallyApplied="false">
+      <property name="progress" type="float" value="0.150000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="inset" type="float" value="-10.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+    </effect>
+  </shape>
+  <shape id="5" label="along-rect-below" startTime="0" endTime="3000" fillType="color" s=".circle">
+    <transform><location value="0.0,0.0,0.0" /></transform>
+    <fillColor value="#ffffeb3b" />
+    <property name="size" type="vec2" value="10.0,10.0" />
+    <effect id="com.alightcreative.effect.movealongpath" locallyApplied="false">
+      <property name="progress" type="float" value="0.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="tangent" type="bool" value="false" />
+      <property name="inset" type="float" value="0.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+    </effect>
+  </shape>
+  <shape id="6" label="parent-rect" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="540.0,780.0,0.0" /><rotation value="20.0" /></transform>
+    <fillColor value="#ff546e7a" />
+    <property name="size" type="vec2" value="250.0,120.0" />
+  </shape>
+  <shape id="7" label="along-parent-3" parent="6" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="0.0,0.0,0.0" /><pivot value="12.0,6.0" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="28.0,14.0" />
+    <effect id="com.alightcreative.effect.movealongpath3" locallyApplied="false">
+      <property name="progress" type="float" value="0.450000" />
+      <property name="angle" type="float" value="30.000000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="inset" type="float" value="15.000000" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+    </effect>
+  </shape>
+</scene>

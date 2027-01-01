@@ -1,0 +1,79 @@
+{
+ "id": "exp-012-writer-import",
+ "app_version": "5.0.273.1028427",
+ "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+ "platform": "android",
+ "device": "Infinix GT 30 Pro, Android 16",
+ "date": "2026-12-09",
+ "purpose": "Import-test a file written entirely by Motive's XML writer, using parts no AM export in the fixtures has.",
+ "generated_file": {
+  "file": "generated/android/5.0.273.1028427/18-writer.xml",
+  "source": "generated/android/5.0.273.1028427/18-writer-source.xml (hand-written)",
+  "method": "am-rewrite read the source into the model and wrote it with write_project.",
+  "parts": [
+   "freeform path with a keyed contour and an excluded contour",
+   "outside border",
+   "centered path-stroke with cap=square and end=arrow",
+   "drawing with a brush stroke",
+   "float.sine.mult animator on rotation",
+   "speedMap with two keyframes (ffver 108)",
+   "spherize2 effect with a quat property",
+   "hidden perspective camera with a disabled fog block",
+   "bookmark"
+  ],
+  "bytes": 3371,
+  "sha256": "6fbfadf961afef4677220cb499fc61243d7fd385a4805ecd533279e717ac3947"
+ },
+ "steps": [
+  "Send 18-writer.xml to the phone and import it into Alight Motion.",
+  "Check each layer and play the timeline.",
+  "Export the project as XML (18-writer-reexport.xml)."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/18-writer-reexport.xml",
+   "compare_with": "generated/.../18-writer.xml",
+   "bytes": 4714,
+   "sha256": "aabdd5bfb37ae8b8952255734e77013aa69636f6a70af97ed2896fc22d9e4605",
+   "anonymized_sha256": "aabdd5bfb37ae8b8952255734e77013aa69636f6a70af97ed2896fc22d9e4605"
+  }
+ ],
+ "anonymization": {
+  "output_dir": "anonymized/android/5.0.273.1028427",
+  "method": "Copied unchanged. The file names no media."
+ },
+ "diff_summary": {
+  "generated -> reexport": [
+   "header comment (ours says Created by Motive)",
+   "scene modifiedTime (volatile)",
+   "spherize2: AM added its 18 other parameters with their default values"
+  ]
+ },
+ "observations": [
+  {
+   "id": "obs-062",
+   "status": "import_validated",
+   "text": "The writer's file imported with no error and all four layers appeared in the original order."
+  },
+  {
+   "id": "obs-063",
+   "status": "visually_validated",
+   "text": "User report: white outside border and yellow stroke on the red shape, the hole changes shape over time, the green rect is drawn as a sphere and moves right, the camera is hidden."
+  },
+  {
+   "id": "obs-064",
+   "status": "observed",
+   "text": "The zigzag drawing does not move. float.sine.mult multiplies the base value, and the base rotation is 0, so this is expected and matches Motive's evaluator."
+  },
+  {
+   "id": "obs-065",
+   "status": "observed",
+   "text": "Apart from the added effect defaults, AM's re-export is byte for byte our file: animator, border, keyed path, path-stroke, drawing points, quat, speedMap and camera all came back unchanged. Motive's writer reproduces the re-export exactly."
+  },
+  {
+   "id": "obs-066",
+   "status": "observed",
+   "text": "On import AM fills every effect parameter the file leaves out with the effect's default and writes them all on export."
+  }
+ ]
+}

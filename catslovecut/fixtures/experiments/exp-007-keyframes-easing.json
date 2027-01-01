@@ -1,0 +1,62 @@
+{
+  "id": "exp-007-keyframes-easing",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "transfer": "Sent from the phone to the Mac over WhatsApp.",
+  "baseline": "exp-006-transforms",
+  "steps": [
+    "Open the 14-transforms project from exp-006 (same project, so layer ids stay the same).",
+    "A: kf3: drag the first and third keyframes along the timeline. Positions on the canvas were not changed.",
+    "A: rot45: rotate to the right by gesture, aiming for -30 in the UI. The value was not typed.",
+    "A: skewx20: set Y skew to 10, X skew stays 20.",
+    "A: export as XML (14-transforms-a.xml).",
+    "B: kf3: on the keyframe at 1 s, choose Easing (the UI offers Easing, Bounce and Steps; Easing has no preset names) and change its curve by hand.",
+    "B: export as XML (14-transforms-b.xml)."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/14-transforms-a.xml", "compare_with": "14-transforms.xml", "bytes": 3224, "sha256": "24027767e6f170c3b4c3e110bde409a8419fcd0a15e54e7850d58f6f456d4ab8", "anonymized_sha256": "24027767e6f170c3b4c3e110bde409a8419fcd0a15e54e7850d58f6f456d4ab8"},
+    {"file": "raw/android/5.0.273.1028427/14-transforms-b.xml", "compare_with": "14-transforms-a.xml", "bytes": 3258, "sha256": "68cf925e11dc6d9d3098f1834b126be4284ba904fda79a48e18b001715d847af", "anonymized_sha256": "68cf925e11dc6d9d3098f1834b126be4284ba904fda79a48e18b001715d847af"}
+  ],
+  "anonymization": {"output_dir": "anonymized/android/5.0.273.1028427", "method": "Copied unchanged. The files name no media."},
+  "diff_tool": "core am-diff",
+  "diff_summary": {
+    "14-transforms -> a (non-volatile)": [
+      "shape[id=1787713697467] (kf3) location kf #1 t: 0.003970 -> 0.119603",
+      "shape[id=1787713697467] (kf3) location kf #3 t: 0.996526 -> 0.839206",
+      "shape[id=1787713697466] (skewx20) skew value: 0.349066,0.000000 -> 0.349066,0.174533",
+      "shape[id=1787713697464] (rot45) rotation value: -45.000000 -> 29.634148"
+    ],
+    "a -> b (non-volatile)": [
+      "shape[id=1787713697467] (kf3) location kf #2 gains e=\"cubicBezier 0.42 0.0 0.58 1.0\""
+    ],
+    "volatile in both": ["export comment time", "scene modifiedTime"]
+  },
+  "observations": [
+    {"id": "obs-042", "status": "observed", "text": "Editing and re-exporting the same project kept every layer id, so am-diff matched all layers. Only the edited values and the known volatile values changed."},
+    {"id": "obs-043", "status": "observed", "text": "Dragging keyframes on the timeline changes only kf t. Keyframe order in the XML stays by time and v is unchanged."},
+    {"id": "obs-044", "status": "observed", "text": "Every kf t seen in exp-006 and this experiment satisfies t x 2015 = floor(frame x 1000 / 60) + 8 for frames 0, 14, 60, 101 and 120 (8, 241, 1008, 1691, 2008 ms)."},
+    {"id": "obs-045", "status": "observed", "text": "Y skew 10 in the UI is written as the second skew component 0.174533 (10 degrees in radians)."},
+    {"id": "obs-046", "status": "observed", "text": "Rotating right by gesture to about -30 in the UI is written as rotation 29.634148."},
+    {"id": "obs-047", "status": "observed", "text": "Choosing Easing on a keyframe and editing its curve adds e=\"cubicBezier 0.42 0.0 0.58 1.0\" to that kf. Keyframes without an edit have no e attribute."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-015", "status": "unverified", "note": "Supported again by obs-046: a right turn in the UI is positive in the XML. The value was not typed, so the magnitude is not exact."},
+    {"id": "hyp-016", "status": "unverified", "note": "Supported for both components by obs-045."},
+    {"id": "hyp-017", "status": "unverified", "note": "Refined by obs-044: t = (floor(frame x 1000 / fps) + 8) / layer length in ms, with keyframes snapped to frames. Only tested at 60 fps; the constant 8 may depend on fps.", "next_test": "Repeat at 30 fps."},
+    {"id": "hyp-018", "status": "unverified", "note": "Supported: e appears only after an easing edit (obs-047)."},
+    {"id": "hyp-020", "status": "unverified", "text": "The four numbers after cubicBezier are the curve's control points x1 y1 x2 y2, as in CSS cubic-bezier. 0.42 0 0.58 1 is the CSS ease-in-out curve.", "next_test": "Set a clearly asymmetric curve and check that the numbers follow it."},
+    {"id": "hyp-021", "status": "unverified", "text": "e on a keyframe sets the easing of the segment that starts at that keyframe, not the one that ends there.", "next_test": "Compare the motion visually with e on the first vs the last keyframe, using keyframes at different positions."},
+    {"id": "hyp-022", "status": "unverified", "text": "Bounce and Steps easing are written with other e formats.", "next_test": "Set Bounce on one keyframe and Steps on another, then export."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "kf3 positions never moved, so how v changes for a moving keyframe is still untested.",
+    "The easing curve was edited by hand; why it landed on exactly 0.42 0 0.58 1 is not known (a preset or snapping in the editor are both possible)."
+  ]
+}

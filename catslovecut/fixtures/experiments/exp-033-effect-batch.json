@@ -1,0 +1,156 @@
+{
+ "id": "exp-033-effect-batch",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "Infinix X6873, driven over adb",
+ "date": "2026-12-10",
+ "purpose": "Check every regular effect (not deprecated, experimental or internal) that no AM frame had covered, 126 in all, at their default parameters, against frames exported from AM.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/40-effects-a.xml",
+   "source": "generated/android/5.0.273.1028427/40-effects-a-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: cube2, cylinder, ellipsoid, extrude, flip3, heart2, hexprism, hollowbox, octahedron, pagecurl, plus, pyramid, ring, starpoly, starprism, tunnel, innerblur, lensblur2, maskblur, mosaic, streaks.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient (counter and timecode: a white size 30 text layer \"Text\" with wrap width 170) carrying one effect at its defaults."
+   ],
+   "bytes": 10909,
+   "sha256": "cb73a8ff773a66fd710c085fdc8e9d9a9621a697d4709d0c8ab17cd28071372b"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/41-effects-b.xml",
+   "source": "generated/android/5.0.273.1028427/41-effects-b-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: streaks-spin, streaks-zoom, streakstrips, unsharpmask, warpblur, colorbalance, colorhot, colorize, colortemperature, colortune2, darkglow, highlightshadow, longshadow2, palettemap, rays, gradientmap, replacecolor, solidcolor, spectralmap, spotcolor2, glass2.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient (counter and timecode: a white size 30 text layer \"Text\" with wrap width 170) carrying one effect at its defaults."
+   ],
+   "bytes": 10998,
+   "sha256": "cc8444185ba50d44faa5f7f829a3ea342699015dc24fb80ca0a0780ffb329d61"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/42-effects-c.xml",
+   "source": "generated/android/5.0.273.1028427/42-effects-c-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: 360-reorient-sphere, bendwarp, curl, displacemaprad, fractalwarp4, hexrotate, hexshift, mirror, ominoglass, pinchbulgeinside, polar, squeeze, stretchsegment, tilerotate2, tileshift2, turbulentdisplace3, vrplayer, contour, contourgrad, electricedges, findedges.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient (counter and timecode: a white size 30 text layer \"Text\" with wrap width 170) carrying one effect at its defaults."
+   ],
+   "bytes": 11027,
+   "sha256": "21fd31ed82d4014dc5ca41f9b78abefa02769da7de2b953236a957461b92a3cc"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/43-effects-d.xml",
+   "source": "generated/android/5.0.273.1028427/43-effects-d-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: glowscan, halftonedots, halftonedotscmyk, halftonelines, roughenedges, smoothedges, inner-glow, smoothbevel, chromakey, chromakey-adv, lumakey3, lumastamper, mattechoke, mattefringe, radialwipe, spill-cleanup, wipe2, solidmatte, blink2, checkerdissolve2, dissolve.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient (counter and timecode: a white size 30 text layer \"Text\" with wrap width 170) carrying one effect at its defaults."
+   ],
+   "bytes": 11036,
+   "sha256": "0e136bb65fa4799c2615860583750cb3ebfdeba5e9b5f60f6445c7aa28ab5c16"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/44-effects-e.xml",
+   "source": "generated/android/5.0.273.1028427/44-effects-e-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: feather, flicker2, pulseopacity2, magnifybg, blocknoise2, checker2, clouds3, contourstrips, dots2, energybeam, grid2, hexarray, irridescence2, lensflare, lightning, noise3, ominodiff, radialrays, ribbon, ridges2, simplestars2.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient (counter and timecode: a white size 30 text layer \"Text\" with wrap width 170) carrying one effect at its defaults."
+   ],
+   "bytes": 10975,
+   "sha256": "4e4b95a43b59e50f2f01a4741a657e866b2f90887005900c6b35c031473a25e9"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/45-effects-f.xml",
+   "source": "generated/android/5.0.273.1028427/45-effects-f-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: star, starfield3, stripes, turbulence2, voronoi2, counter, timecode, jitter, offset, pulsate2, randomdisplace, scaleassist, shake2, stretch2, channelmap, channelmaphsv, parenthelper.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient (counter and timecode: a white size 30 text layer \"Text\" with wrap width 170) carrying one effect at its defaults."
+   ],
+   "bytes": 8706,
+   "sha256": "030540f8d7f947de734bf9ddb378e00a108a18250eff91496b5dc8923f07711f"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/46-effects-wide.xml",
+   "source": "generated/android/5.0.273.1028427/46-effects-wide-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "Each effect alone on a 100 px gradient square at the centre for one second: radialshadow2 0-1 s, hextile 1-2 s, fillbehind 2-3 s, shapefield 3-4 s."
+   ],
+   "bytes": 2444,
+   "sha256": "a596eba91dac4d3b0987b294bd6202e968b6ba8f16b51fef8294d73e27b1c7c7"
+  }
+ ],
+ "steps": [
+  "Push the seven XML files to /sdcard/Download.",
+  "Import each into Alight Motion (Projects > Upload XML file, Downloads, search by name).",
+  "Drag the timeline until the playhead reads 01:15 (frame 45, 1500 ms); for 46-effects-wide also 00:15, 02:15 and 03:15.",
+  "Export Current Frame as PNG and Save; pull it from /sdcard/Pictures/Alight Motion/."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/40-effects-a [869B8CB].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/41-effects-b [C3BE5F1].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/42-effects-c [6329E4E].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/43-effects-d [0FF7BF9].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/44-effects-e [5ABCAAD].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/45-effects-f [464E197].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/46-effects-wide [A123421].png (500 ms)",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/46-effects-wide [68CA9A2].png (1500 ms)",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/46-effects-wide [A4E1AE1].png (2500 ms)",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/46-effects-wide [2B28919].png (3500 ms)",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-156",
+   "status": "confirmed",
+   "text": "Most effects match at their defaults: fixtures 40 and 41 reach 59.6 and 59.2 dB with every cell within 3 levels except a few facet-edge pixels on starpoly and starprism. radialshadow2 (80.9 dB) and fillbehind (53.8 dB) match alone. hextile matches except pixels on tile-edge rows, where mod() lands on the boundary."
+  },
+  {
+   "id": "obs-157",
+   "status": "observed",
+   "text": "Fourteen effects keep their structure but differ in random detail: fractalwarp4, hexshift, tileshift2, electricedges, checkerdissolve2, dissolve, blocknoise2, clouds3, dots2, irridescence2, noise3, lightning, voronoi2 and shapefield. Each draws its randomness from a GLSL hash (cause inferred from the shaders) such as fract(sin(mod(dot(p, k), 3.14)) * 33758.5453), whose result changes with float precision in sin and mod, so the phone GPU and Metal give different values. Not tested on a second Android GPU."
+  },
+  {
+   "id": "obs-158",
+   "status": "confirmed",
+   "text": "Android's StaticLayout breaks a word wider than the line between letters: at size 30 in a 170 px line AM shows \"Text\" as \"Tex\" / \"t\" and the timecode \"00:01:15\" as \"00:\" / \"01:\" / \"15\". Motive kept such words whole; it now breaks them the same way, and the timecode cell matches. The counter cell is 1 px to the right of AM's."
+  },
+  {
+   "id": "obs-159",
+   "status": "confirmed",
+   "text": "Script effects counter, timecode, jitter, offset, pulsate2, randomdisplace, scaleassist and shake2 place their layers where AM does at their defaults. parenthelper draws the layer unchanged in AM; Motive skips it as an app-code effect and draws the same."
+  }
+ ]
+}

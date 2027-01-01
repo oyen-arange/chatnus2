@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-016. am-rewrite turns it into 22-depth.xml, the file imported into AM. No camera layer: AM uses its default camera. -->
+<scene title="22-depth" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="nearer-blue" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="300.0,300.0,-300.0" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="50.0,50.0" />
+  </shape>
+  <shape id="2" label="near-red" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="300.0,300.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="80.0,80.0" />
+  </shape>
+  <shape id="3" label="far-green" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="300.0,300.0,400.0" /></transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="120.0,120.0" />
+  </shape>
+  <shape id="4" label="behind-camera" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="800.0,300.0,-1000.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <property name="size" type="vec2" value="60.0,60.0" />
+  </shape>
+  <shape id="5" label="z-keyframed" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location><kf t="0.0" v="800.0,300.0,0.0" /><kf t="1.0" v="800.0,300.0,600.0" /></location></transform>
+    <fillColor value="#ffff9800" />
+    <property name="size" type="vec2" value="60.0,60.0" />
+  </shape>
+  <shape id="6" label="parent-z" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="300.0,800.0,200.0" /><rotation value="90.0" /><scale value="1.5,1.5" /></transform>
+    <fillColor value="#ff8e24aa" />
+    <property name="size" type="vec2" value="50.0,50.0" />
+  </shape>
+  <shape id="7" label="child-oscillating" parent="6" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="200.0,0.0,100.0" /></transform>
+    <fillColor value="#ffffeb3b" />
+    <effect id="com.alightcreative.effects.oscillate">
+      <property name="angle" type="float" value="90.0" />
+      <property name="freq" type="float" value="1.0" />
+      <property name="mag" type="float" value="60.0" />
+    </effect>
+    <property name="size" type="vec2" value="30.0,15.0" />
+  </shape>
+  <embedScene id="8" label="group-depth" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="800.0,800.0,0.0" /></transform>
+    <scene title="group-depth" width="300" height="300" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="9" label="inner-near" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="150.0,150.0,0.0" /></transform>
+        <fillColor value="#ffffffff" />
+        <property name="size" type="vec2" value="20.0,20.0" />
+      </shape>
+      <shape id="10" label="inner-far" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="100.0,150.0,300.0" /></transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="80.0,80.0" />
+      </shape>
+    </scene>
+  </embedScene>
+</scene>

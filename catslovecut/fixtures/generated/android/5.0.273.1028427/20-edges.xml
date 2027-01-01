@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="20-edges" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="border-outside" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="180.000000,180.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1">
+      <size value="12.000000" />
+    </border>
+    <property name="size" type="vec2" value="90.000000,90.000000" />
+  </shape>
+  <shape id="2" label="border-inside" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="540.000000,180.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <border direction="inside" id="1">
+      <color value="#ffffeb3b" />
+      <size value="12.000000" />
+    </border>
+    <property name="size" type="vec2" value="90.000000,90.000000" />
+  </shape>
+  <shape id="3" label="border-two" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="900.000000,180.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1">
+      <size value="10.000000" />
+    </border>
+    <border direction="inside" id="2">
+      <color value="#ff1e88e5" />
+      <size value="10.000000" />
+    </border>
+    <property name="size" type="vec2" value="90.000000,90.000000" />
+  </shape>
+  <shape id="4" label="border-three" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="180.000000,540.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1" />
+    <border direction="outside" id="2">
+      <color value="#ff43a047" />
+      <size value="14.000000" />
+    </border>
+    <border direction="inside" id="3">
+      <color value="#ffffeb3b" />
+      <size value="8.000000" />
+    </border>
+    <property name="size" type="vec2" value="90.000000,90.000000" />
+  </shape>
+  <shape id="5" label="shadow" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffeeeeee" />
+    <shadow direction="outside">
+      <opacity value="0.800000" />
+      <size value="10.000000" />
+      <offset value="25.000000,25.000000" />
+    </shadow>
+    <property name="size" type="vec2" value="90.000000,90.000000" />
+  </shape>
+  <embedScene id="6" label="group-border-shadow" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="900.000000,540.000000,0.000000" />
+    </transform>
+    <border direction="centered" id="1">
+      <color value="#ffff9800" />
+      <size value="10.000000" />
+    </border>
+    <shadow direction="outside">
+      <color value="#ff2196f3" />
+      <offset value="-15.000000,15.000000" />
+    </shadow>
+    <scene title="group-border-shadow" width="240" height="240" exportWidth="240" exportHeight="240" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="7" label="circle" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+        <transform>
+          <location value="120.000000,120.000000,0.000000" />
+        </transform>
+        <fillColor value="#ffe53935" />
+        <path d="M 0.0 -80.0C 44.0 -80.0, 80.0 -44.0, 80.0 0.0C 80.0 44.0, 44.0 80.0, 0.0 80.0C -44.0 80.0, -80.0 44.0, -80.0 0.0C -80.0 -44.0, -44.0 -80.0, 0.0 -80.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+  <shape id="8" label="shape-centered-border" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="180.000000,900.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <border direction="centered" id="1">
+      <size value="12.000000" />
+    </border>
+    <property name="size" type="vec2" value="90.000000,90.000000" />
+  </shape>
+  <shape id="9" label="stroke-open-round-arrow" startTime="0" endTime="3000" fillType="none" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,900.000000,0.000000" />
+    </transform>
+    <path-stroke direction="centered" join="round" end="arrow" end-size="1.500000">
+      <color value="#ffffffff" />
+      <size value="14.000000" />
+    </path-stroke>
+    <path d="M -120.0 60.0L -60.0 -60.0L 0.0 60.0L 60.0 -60.0L 110.0 20.0L -120.0 60.0" />
+  </shape>
+  <shape id="10" label="stroke-closed-miter" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="900.000000,900.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <path-stroke direction="centered" cap="butt" join="miter" end-size="1.500000">
+      <color value="#ffffeb3b" />
+      <size value="10.000000" />
+    </path-stroke>
+    <path d="M 0.0 -100.0L 100.0 80.0L -100.0 80.0L 0.0 -100.0Z" />
+  </shape>
+</scene>

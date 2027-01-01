@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-018. am-rewrite turns it into 25-text.xml, the file imported into AM. All text uses AM's default font, Roboto 400. -->
+<scene title="25-text" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <text id="1" label="wrap-left" startTime="0" endTime="3000" fillType="color" size="18.0" font="" wrapWidth="440" align="left">
+    <transform><location value="300.0,180.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <content>The quick brown fox jumps over the lazy dog</content>
+  </text>
+  <text id="2" label="newline-center-kerning" startTime="0" endTime="3000" fillType="color" size="26.0" font="" wrapWidth="500" align="center">
+    <transform><location value="800.0,180.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <content>Hello
+AV Ty Wa</content>
+  </text>
+  <text id="3" label="right-spaced" startTime="0" endTime="3000" fillType="color" size="14.0" font="" wrapWidth="480" align="right">
+    <transform><location value="300.0,520.0,0.0" /></transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effects.textspacing"><property name="letterspacing" type="float" value="0.1" /><property name="linespacing" type="float" value="1.5" /></effect>
+    <content>Right aligned text with extra letter and line spacing</content>
+  </text>
+  <text id="4" label="gradient" startTime="0" endTime="3000" fillType="gradient" size="28.0" font="" wrapWidth="500" align="center">
+    <transform><location value="800.0,440.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffffeb3b" endColor="#ffe040fb" start="0.0,0.0" end="0.0,1.0" />
+    <content>Gradient</content>
+  </text>
+  <text id="5" label="stroke-path" startTime="0" endTime="3000" fillType="color" size="24.0" font="" wrapWidth="500" align="center">
+    <transform><location value="800.0,680.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <path-stroke direction="centered"><color value="#ffe53935" /><size value="6.0" /></path-stroke>
+    <content>Stroke 123</content>
+  </text>
+  <text id="6" label="scaled-path" startTime="0" endTime="3000" fillType="color" size="10.0" font="" wrapWidth="160" align="center">
+    <transform><location value="300.0,880.0,0.0" /><scale value="2.5,2.5" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <content>Big 2.5x</content>
+  </text>
+  <text id="7" label="rotated-half" startTime="0" endTime="3000" fillType="color" size="20.0" font="" wrapWidth="500" align="left">
+    <transform><location value="800.0,920.0,0.0" /><rotation value="10.0" /><opacity value="0.5" /></transform>
+    <fillColor value="#ffffffff" />
+    <content>Rotated, 50% opaque</content>
+  </text>
+</scene>

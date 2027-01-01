@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="21-parenting-mask" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="parent-turning" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="150.000000,150.000000,0.000000" />
+      <scale value="1.300000,1.300000" />
+      <rotation>
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="60.000000" />
+      </rotation>
+    </transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="50.000000,50.000000" />
+  </shape>
+  <shape id="2" label="child" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" parent="1" s=".rect">
+    <transform>
+      <location value="110.000000,0.000000,0.000000" />
+      <rotation value="15.000000" />
+    </transform>
+    <fillColor value="#ffffeb3b" />
+    <property name="size" type="vec2" value="30.000000,12.000000" />
+  </shape>
+  <shape id="3" label="parent-pivot" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="480.000000,130.000000,0.000000" />
+      <pivot value="20.000000,20.000000" />
+      <rotation value="45.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="40.000000,40.000000" />
+  </shape>
+  <shape id="4" label="child-pivot" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" parent="3" s=".rect">
+    <transform>
+      <location value="70.000000,30.000000,0.000000" />
+      <pivot value="-10.000000,0.000000" />
+      <scale value="0.800000,0.800000" />
+      <rotation value="-20.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="25.000000,25.000000" />
+  </shape>
+  <shape id="5" label="grandchild" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" parent="4" s=".rect">
+    <transform>
+      <location value="60.000000,0.000000,0.000000" />
+    </transform>
+    <property name="size" type="vec2" value="15.000000,8.000000" />
+  </shape>
+  <nullobj id="6" label="null-spinning" startTime="0" endTime="3000" mediaFillMode="stretch" type="perspective">
+    <transform>
+      <location value="900.000000,180.000000,0.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.spin" locallyApplied="false">
+      <property name="rpm" type="float" value="10.000000" />
+    </effect>
+  </nullobj>
+  <shape id="7" label="child-of-null" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" parent="6" s=".rect">
+    <transform>
+      <location value="100.000000,0.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffff9800" />
+    <property name="size" type="vec2" value="30.000000,15.000000" />
+  </shape>
+  <embedScene id="8" label="group-mask" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="180.000000,540.000000,0.000000" />
+    </transform>
+    <scene title="group-mask" width="360" height="360" exportWidth="360" exportHeight="360" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="9" label="red" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="120.000000,180.000000,0.000000" />
+        </transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="60.000000,150.000000" />
+      </shape>
+      <shape id="10" label="blue" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="240.000000,180.000000,0.000000" />
+        </transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="60.000000,150.000000" />
+      </shape>
+      <shape id="11" label="mask-circle" startTime="0" endTime="3000" fillType="color" blending="mask" mediaFillMode="stretch" s=".circle">
+        <transform>
+          <location value="180.000000,180.000000,0.000000" />
+          <opacity value="0.600000" />
+        </transform>
+        <property name="size" type="vec2" value="110.000000,110.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="12" label="group-exclude" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+    </transform>
+    <scene title="group-exclude" width="360" height="360" exportWidth="360" exportHeight="360" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="13" label="red" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="120.000000,180.000000,0.000000" />
+        </transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="60.000000,150.000000" />
+      </shape>
+      <shape id="14" label="blue" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="240.000000,180.000000,0.000000" />
+        </transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="60.000000,150.000000" />
+      </shape>
+      <shape id="15" label="exclude-rect" startTime="0" endTime="3000" fillType="color" blending="exclude" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="180.000000,180.000000,0.000000" />
+          <rotation value="20.000000" />
+        </transform>
+        <property name="size" type="vec2" value="50.000000,120.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="16" label="group-mask-with-effect" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="900.000000,540.000000,0.000000" />
+    </transform>
+    <scene title="group-mask-with-effect" width="360" height="360" exportWidth="360" exportHeight="360" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="17" label="red" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="120.000000,180.000000,0.000000" />
+        </transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="60.000000,150.000000" />
+      </shape>
+      <shape id="18" label="blue" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="240.000000,180.000000,0.000000" />
+        </transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="60.000000,150.000000" />
+      </shape>
+      <shape id="19" label="mask-inverted" startTime="0" endTime="3000" fillType="color" blending="mask" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="180.000000,180.000000,0.000000" />
+        </transform>
+        <effect id="com.alightcreative.effects.invert" locallyApplied="false" />
+        <property name="size" type="vec2" value="80.000000,80.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <shape id="20" label="green-band" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="540.000000,940.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="500.000000,60.000000" />
+  </shape>
+  <shape id="21" label="root-mask" startTime="0" endTime="3000" fillType="color" blending="mask" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="540.000000,470.000000,0.000000" />
+    </transform>
+    <property name="size" type="vec2" value="540.000000,470.000000" />
+  </shape>
+</scene>

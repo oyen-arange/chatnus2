@@ -1,0 +1,59 @@
+{
+ "id": "exp-020-repeat-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's repeat, repeat.line, repeat.grid and repeat.radial with a frame exported from AM: copy placement, the range shapes and easing that space them, the color blend, random order, a text layer's copies, and two repeat effects on one layer.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/27-repeat.xml",
+   "source": "generated/android/5.0.273.1028427/27-repeat-source.xml, written by a script that takes every parameter's default from the effect's XML in AM's assets and overrides the ones listed below",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "basic: repeat with count 5, offset (80,0), angle 15, scale 0.85, alpha 0.8",
+    "line-ease: repeat.line with count 6, position (400,0), offset (0,80), angle 90, scale 0.4, alpha 0.6, blend 1 toward yellow, easeIn 0.6 and easeOut -0.4",
+    "grid-smooth-alt: repeat.grid with count 4, position (360,360), stagger 40, angle 30, scale 0.6, blend 0.5 toward orange, colorAltCopies, smooth shape",
+    "radial-triangle: an ellipse with repeat.radial, count 8, radius 140, baseScale 0.7, startAngle 30, sweep 270, angle 45, orientation 20, scale 1.5, alpha 0.5, blend 1 toward cyan, triangle shape",
+    "line-random-square: repeat.line with count 8, position (420,0), scale 2, blend 1 toward indigo, square shape, overlap 2, phase 0.2, randomOrder with seed 1.37, invert",
+    "text-radial: the text AM with repeat.radial, count 6, radius 110, sweep 360, blend 1 toward pink",
+    "line-then-repeat: repeat.line with count 3 and position (200,0), then repeat with count 2 and offset (0,-50)"
+   ],
+   "bytes": 11799,
+   "sha256": "4436351d5de4de4afce13756d82f93694865b384af408eeb09806e457b7c80ec"
+  }
+ ],
+ "steps": [
+  "Send 27-repeat.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/27-repeat [1B24AC3].png",
+   "compare_with": "am-render 27-repeat.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-103",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 48.8 dB as the reference test measures it over RGBA, and 47.6 dB over RGB. By layer, over RGB: basic 52.1, line-ease 49.8, grid-smooth-alt 46.7, radial-triangle 45.3, line-random-square 50.7, text-radial 39.6 and line-then-repeat 43.2 dB. No pixel inside a shape differs by more than 6 levels, so every copy has AM's place, size, turn, color and opacity, including the shuffled order and both easing shapes. What differs is edge antialiasing, and glyph edges on the text."
+  },
+  {
+   "id": "obs-100",
+   "status": "render_validated",
+   "text": "SceneElementRenderingKt.renderWithRepeat runs after the layer's scripts. Each copy is the element with its keyframes moved, scaled, turned and faded, and with its fill color replaced. Each copy then goes through the parent and the camera and is drawn. A later repeat effect repeats every copy of an earlier one. A layer with shader effects, clipping layers or a blend mode draws all its copies into one buffer, then runs its effects once over them."
+  },
+  {
+   "id": "obs-101",
+   "status": "render_validated",
+   "text": "RepeatEasingKt.repeatWithEasing spaces the copies of line, grid, radial, path and scatter. With overlap o (the parameter plus 1) and n copies, copy k sits at (k + o) / (2o + n - 1) + phase. Its shape value (ramp, square, smooth bell or triangle over start to end) goes through a cubic Bezier made from easeIn and easeOut. randomOrder shuffles the positions with java.util.Random seeded with 15234322 + 35432882176 x seed, computed in float."
+  },
+  {
+   "id": "obs-102",
+   "status": "expected",
+   "text": "Not drawn yet: repeat with a time offset, which renders copies at earlier frames; repeat.path, which follows the layer below; repeat.scatter, which uses simplex noise; and repeat.echokf. Motive reports them and draws the layer once."
+  }
+ ]
+}

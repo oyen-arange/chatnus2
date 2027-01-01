@@ -1,0 +1,165 @@
+# Builds CatsLoveCut for Android, iOS, Mac and Windows. A version tag (v0.2.0) also publishes a release
+# with the files; "Run workflow" on GitHub only builds them, as a trial.
+#
+# Before tagging: raise `version` in app/pubspec.yaml (the number after + too) and `appVersion` in
+# app/lib/motive_settings.dart, and add the version to CHANGELOG.md, which becomes the notes.
+#
+# It needs, once:
+# - The secrets ANDROID_KEYSTORE (the .jks in base64) and ANDROID_KEY_PROPERTIES (key.properties).
+# - A pre-release named build-assets holding am-assets.tar.gz, as app/assets/am is not in git.
+#   Upload it again when those files change: tools/upload_assets.sh
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: 3.44.0
+  RUST: 1.97.1
+  NDK: 28.2.13676358
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag, the app and the changelog name the same version
+        id: version
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          grep -qF "const appVersion = '$version';" app/lib/motive_settings.dart ||
+            { echo "::error::appVersion in motive_settings.dart is not $version"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "v$version" ] ||
+              { echo "::error::The tag is $GITHUB_REF_NAME, but pubspec.yaml says $version"; exit 1; }
+            grep -qxF "## $version" CHANGELOG.md ||
+              { echo "::error::CHANGELOG.md has no '## $version'"; exit 1; }
+          fi
+      - name: The uploaded assets have every icon the app names
+        run: |
+          tools/fetch_assets.sh
+          missing=$(grep -rhoE "'((ic|ac|cap|join|gradation)_[a-z0-9_]+|add_layer_button|icon_add_color)'" app/lib |
+            tr -d "'" | sort -u | while read -r n; do
+              compgen -G "app/assets/am/icons/$n.*" > /dev/null || echo "$n"
+            done)
+          [ -z "$missing" ] || { echo "::error::Run tools/upload_assets.sh, these are missing:" $missing; exit 1; }
+
+  android:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/fetch_assets.sh
+      - name: Install Flutter, Rust and the NDK
+        run: |
+          tools/ci_setup.sh aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+          sudo apt-get update -q
+          sudo apt-get install -qy libclang-dev
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - run: tools/build_android_core.sh
+      - name: Build the APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          # Without them the APK would get the debug key, and nobody could update to it.
+          [ -n "$KEYSTORE" ] && [ -n "$KEY_PROPERTIES" ] ||
+            { echo "::error::Set the secrets ANDROID_KEYSTORE and ANDROID_KEY_PROPERTIES"; exit 1; }
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # The last storeFile counts.
+          printf '%s\nstoreFile=%s\n' "$KEY_PROPERTIES" "$RUNNER_TEMP/release.jks" > app/android/key.properties
+          (cd app && flutter build apk --release --target-platform android-arm64)
+          rm app/android/key.properties "$RUNNER_TEMP/release.jks"
+          mkdir dist
+          cp app/build/app/outputs/flutter-apk/app-release.apk "dist/CatsLoveCut-$VERSION-android.apk"
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          certs=$("$signer" verify --print-certs dist/*.apk)
+          echo "$certs"
+          grep -q 'CN=coflyn' <<< "$certs"
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: dist, if-no-files-found: error, retention-days: 1 }
+
+  apple:
+    needs: check
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      # An Xcode whose iOS platform the runner has; without it xcodebuild refuses iPhone builds.
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/fetch_assets.sh
+      - run: tools/ci_setup.sh aarch64-apple-darwin aarch64-apple-ios
+      - name: Build the Mac app
+        run: |
+          sh tools/build_macos.sh
+          mkdir dist
+          tools/make_dmg.sh "dist/CatsLoveCut-$VERSION-mac.dmg"
+      - name: Build the unsigned IPA
+        run: |
+          sh tools/build_ios.sh ipa
+          cp "app/build/ios/CatsLoveCut-$VERSION-unsigned.ipa" "dist/CatsLoveCut-$VERSION-ios-unsigned.ipa"
+      - uses: actions/upload-artifact@v7
+        with: { name: apple, path: dist, if-no-files-found: error, retention-days: 1 }
+
+  windows:
+    needs: check
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - run: tools/fetch_assets.sh
+      - run: tools/ci_setup.sh x86_64-pc-windows-msvc
+      - name: Build the Windows app
+        shell: pwsh
+        run: |
+          tools\build_windows.ps1
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$env:VERSION" tools\windows_installer.iss
+          if ($LASTEXITCODE) { throw "the installer failed" }
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: dist, if-no-files-found: error, retention-days: 1 }
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [check, android, apple, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: dist, merge-multiple: true }
+      - name: Publish the release
+        run: |
+          # The changelog's part for this version, up to the next one.
+          awk -v h="## $VERSION" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          ls -l dist
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "CatsLoveCut $VERSION" --notes-file notes.md

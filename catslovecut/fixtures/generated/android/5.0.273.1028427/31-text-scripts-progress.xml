@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="31-text-scripts-progress" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <text id="1" label="progress-cursor" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="20.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="290.000000,150.000000,0.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.textprogress" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="0.600000" />
+      <property name="cursor" type="int" value="1" />
+      <property name="blink" type="bool" value="false" />
+    </effect>
+    <content>Typing effect</content>
+  </text>
+  <text id="2" label="progress-blink" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="20.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="790.000000,150.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffffeb3b" />
+    <effect id="com.alightcreative.effects.textprogress" locallyApplied="false">
+      <property name="start" type="float" value="0.200000" />
+      <property name="end" type="float" value="0.900000" />
+      <property name="cursor" type="int" value="1" />
+      <property name="blink" type="bool" value="true" />
+    </effect>
+    <content>Blinking cursor</content>
+  </text>
+  <text id="3" label="rand-upper" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="20.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="290.000000,330.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effects.textrand" locallyApplied="false">
+      <property name="amount" type="float" value="0.600000" />
+      <property name="evo" type="float" value="3.200000" />
+      <property name="seed" type="float" value="1.700000" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="charset" type="int" value="0" />
+      <property name="preserveSpace" type="bool" value="true" />
+    </effect>
+    <content>random letters</content>
+  </text>
+  <text id="4" label="rand-digits" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="20.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="790.000000,330.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff00bcd4" />
+    <effect id="com.alightcreative.effects.textrand" locallyApplied="false">
+      <property name="amount" type="float" value="1.000000" />
+      <property name="evo" type="float" value="0.400000" />
+      <property name="seed" type="float" value="4.200000" />
+      <property name="start" type="float" value="0.300000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="charset" type="int" value="3" />
+      <property name="preserveSpace" type="bool" value="true" />
+    </effect>
+    <content>HELLO there</content>
+  </text>
+  <shape id="5" label="rect-stroke" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="200.000000,600.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+      <property name="start" type="float" value="10.000000" />
+      <property name="end" type="float" value="70.000000" />
+    </effect>
+    <path-stroke direction="centered" join="round" end-size="1.500000">
+      <color value="#ffffffff" />
+      <size value="10.000000" />
+    </path-stroke>
+    <property name="size" type="vec2" value="110.000000,80.000000" />
+  </shape>
+  <shape id="6" label="circle-border" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".circle">
+    <transform>
+      <location value="540.000000,600.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="60.000000" />
+    </effect>
+    <border direction="centered" id="1">
+      <color value="#ffff9800" />
+      <size value="12.000000" />
+    </border>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="7" label="two-squares" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="880.000000,600.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff8e24aa" />
+    <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+      <property name="start" type="float" value="30.000000" />
+      <property name="end" type="float" value="80.000000" />
+    </effect>
+    <path-stroke direction="centered" join="round" end-size="1.500000">
+      <color value="#ffffeb3b" />
+      <size value="6.000000" />
+    </path-stroke>
+    <path d="M -90.0 -40.0L -10.0 -40.0L -10.0 40.0L -90.0 40.0L -90.0 -40.0ZM 10.0 -40.0L 90.0 -40.0L 90.0 40.0L 10.0 40.0L 10.0 -40.0Z" />
+  </shape>
+  <text id="8" label="text-trim" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="40.000000" font="" wrapWidth="500" align="center">
+    <transform>
+      <location value="540.000000,880.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="55.000000" />
+    </effect>
+    <path-stroke direction="centered" join="round" end-size="1.500000">
+      <color value="#ffffffff" />
+    </path-stroke>
+    <content>Write</content>
+  </text>
+</scene>

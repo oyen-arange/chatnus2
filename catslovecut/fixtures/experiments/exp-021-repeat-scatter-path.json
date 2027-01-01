@@ -1,0 +1,51 @@
+{
+ "id": "exp-021-repeat-scatter-path",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's repeat.scatter and repeat.path with a frame exported from AM: where simplex noise scatters the copies, and where copies land along the outline of the layer below, turned to its tangent or not.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/28-repeat-scatter-path.xml",
+   "source": "generated/android/5.0.273.1028427/28-repeat-scatter-path-source.xml, written by the same kind of script as exp-020, with every parameter's default taken from the effect's XML in AM's assets",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "scatter: repeat.scatter with count 20, radius 200, evolution 37.5, scatterSeed 1.37, angle 30, scale 0.8, alpha 0.7, blend 1 toward cyan",
+    "scatter-alt: a circle with repeat.scatter, count 12, radius 150, offset (0,60), blend 0.6 toward yellow, colorAltCopies, triangle shape",
+    "path-rect and path-tangent: a 360x240 rect turned 15 degrees, and above it repeat.path with count 16, startPos 0.1, endPos 0.9, pathPhase 0.25, tangent, blend 1 toward purple",
+    "path-circle and path-eased: a circle of radius 150, and above it repeat.path with count 10, angle 90, scale 1.5, alpha 0.5, easeIn 0.8, blend 1 toward orange"
+   ],
+   "bytes": 8127,
+   "sha256": "c91a79e29d60290ca109f39aa111c7bfe63be22b5b801bfc5f7cacfeb38fe0d9"
+  }
+ ],
+ "steps": [
+  "Send 28-repeat-scatter-path.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/28-repeat-scatter-path [C56394F].png",
+   "compare_with": "am-render 28-repeat-scatter-path.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-106",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 53.4 dB as the reference test measures it over RGBA, and 52.2 dB over RGB. By part, over RGB: scatter 50.2, scatter-alt 52.4, path-rect 50.9 and path-circle 54.2 dB. No pixel inside a shape differs by more than 6 levels, so the noise, the path measure and the tangent turn put every copy where AM does. What differs is edge antialiasing."
+  },
+  {
+   "id": "obs-104",
+   "status": "render_validated",
+   "text": "repeat.scatter moves copy k by radius times SimplexNoiseKt.simplexNoise(evolution, 0.31 + 24791.93781 x seed, 231571.93341 x k) in x, and the same with 0.25, 30452.37729 and 733243.74533 in y. The noise is Gustavson's 3D simplex noise, except that the permutation table repeats every 255 entries (rem-int 0xff in smali). jadx decompiles one corner-order branch wrongly: for y > x >= z its Java sets the third corner's z to 1, while the smali keeps it at 0, as Gustavson does. Motive follows the smali, and its noise matches the corrected Java to 1e-12."
+  },
+  {
+   "id": "obs-105",
+   "status": "render_validated",
+   "text": "repeat.path follows the layer right below in the scene's list, and does nothing for the bottom layer. AM takes that layer's outline and transform at the repeated layer's time, measures its first contour with android.graphics.PathMeasure, and places copy k at (startPos + (endPos - startPos) x k / (n - 1) + pathPhase + 1000, in lengths) modulo the length. With tangent on, the copy turns by -atan2(tan.x, tan.y) x 57.2958 degrees. Motive measures a polyline flattened to 0.01 px."
+  }
+ ]
+}

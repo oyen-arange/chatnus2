@@ -1,0 +1,51 @@
+[package]
+name = "am_render"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+# cdylib for the Android app (.so); lib for the CLI and tests.
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+am_core = { path = "../core" }
+bytemuck = { version = "1.25.2", features = ["derive"] }
+# Already in the build through png; reads project packages (zip).
+flate2 = "1.1.11"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+lyon_tessellation = "1.0.23"
+naga = { version = "31.0.1", features = ["glsl-in"] }
+png = "0.18.1"
+pollster = "1.0.3"
+# parallel: the runtime is used from several threads (Dart isolates), so QuickJS must re-read the
+# stack top on each entry or it reports a stack overflow.
+rquickjs = { version = "0.15.0", features = ["parallel"] }
+rustybuzz = "0.20.1"
+serde_json = "1.0.157"
+wgpu = { version = "31.0.1", features = ["naga-ir"] }
+
+# rquickjs ships no prebuilt bindings for Android and iOS; generate them there (needs libclang on
+# the host).
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+rquickjs = { version = "0.15.0", features = ["bindgen"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# MediaExtractor and MediaCodec decode video fills.
+ndk-sys = { version = "0.6.0", features = ["audio", "media"] }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+cpal = "0.18.2"
+
+# Media Foundation. cpal brings the same version.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32_Media_KernelStreaming", "Win32_Media_MediaFoundation", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+
+# Compiles src/os/mac.m; rquickjs brings the same version.
+[build-dependencies]
+cc = "1.13.0"
+
+# Smaller and faster native libraries for the app.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-029: overdraw. Gaussian blur on layers that reach past the frame, so AM draws the scene larger and the blur spreads in what lies outside. Two groups compare a live rectangle with the same rectangle as a path at the group's left edge. am-rewrite turns it into 36-overdraw.xml, the file imported into AM. -->
+<scene title="36-overdraw" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="path-right" startTime="0" endTime="3000" fillType="color">
+    <transform><location value="1060.0,300.0,0.0" /></transform>
+    <fillColor value="#ffff9800" />
+    <path d="M -70.0 -70.0L 70.0 -70.0L 70.0 70.0L -70.0 70.0Z" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false"><property name="strength" type="float" value="0.150000" /></effect>
+  </shape>
+  <shape id="2" label="path-off-top" startTime="0" endTime="3000" fillType="color">
+    <transform><location value="540.0,-40.0,0.0" /></transform>
+    <fillColor value="#ff00bcd4" />
+    <path d="M -150.0 -30.0L 150.0 -30.0L 150.0 30.0L -150.0 30.0Z" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false"><property name="strength" type="float" value="0.300000" /></effect>
+  </shape>
+  <shape id="3" label="middle-blur" startTime="0" endTime="3000" fillType="color">
+    <transform><location value="540.0,420.0,0.0" /></transform>
+    <fillColor value="#ffe040fb" />
+    <path d="M 0.0 -70.0C 40.0 -70.0, 70.0 -40.0, 70.0 0.0C 70.0 40.0, 40.0 70.0, 0.0 70.0C -40.0 70.0, -70.0 40.0, -70.0 0.0C -70.0 -40.0, -40.0 -70.0, 0.0 -70.0Z" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false"><property name="strength" type="float" value="0.200000" /></effect>
+  </shape>
+  <text id="4" label="text-bottom" startTime="0" endTime="3000" fillType="color" size="40.0" font="" wrapWidth="900" align="center">
+    <transform><location value="540.0,1070.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false"><property name="strength" type="float" value="0.200000" /></effect>
+    <content>OVERDRAW</content>
+  </text>
+  <embedScene id="10" label="g-live" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="300.0,720.0,0.0" /></transform>
+    <scene title="g-live" width="400" height="200" precompose="dynamicResolution" bgcolor="#ff37474f" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="11" label="live-rect-left" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="0.0,100.0,0.0" /></transform>
+        <fillColor value="#ffffffff" />
+        <property name="size" type="vec2" value="40.0,60.0" />
+      <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false"><property name="strength" type="float" value="1.000000" /></effect>
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="20" label="g-path" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="780.0,720.0,0.0" /></transform>
+    <scene title="g-path" width="400" height="200" precompose="dynamicResolution" bgcolor="#ff37474f" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="21" label="path-rect-left" startTime="0" endTime="3000" fillType="color">
+        <transform><location value="0.0,100.0,0.0" /></transform>
+        <fillColor value="#ffffffff" />
+        <path d="M -40.0 -60.0L 40.0 -60.0L 40.0 60.0L -40.0 60.0Z" />
+      <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false"><property name="strength" type="float" value="1.000000" /></effect>
+      </shape>
+    </scene>
+  </embedScene>
+</scene>

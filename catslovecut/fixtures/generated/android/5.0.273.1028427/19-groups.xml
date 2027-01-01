@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="19-groups" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <embedScene id="1" label="g-intrinsic" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="300.000000,300.000000,0.000000" />
+      <scale value="1.500000,1.500000" />
+      <rotation value="20.000000" />
+    </transform>
+    <scene title="g-intrinsic" width="300" height="300" exportWidth="300" exportHeight="300" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="2" label="red-rect" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="150.000000,120.000000,0.000000" />
+        </transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="90.000000,50.000000" />
+      </shape>
+      <shape id="3" label="blue-triangle" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+        <transform>
+          <location value="150.000000,210.000000,0.000000" />
+        </transform>
+        <fillColor value="#ff1e88e5" />
+        <path d="M 0.0 -60.0L 80.0 60.0L -80.0 60.0L 0.0 -60.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="4" label="g-color" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="780.000000,300.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffffeb3b" />
+    <scene title="g-color" width="300" height="300" exportWidth="300" exportHeight="300" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="5" label="half-alpha-rect" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="100.000000,100.000000,0.000000" />
+        </transform>
+        <fillColor value="#80e53935" />
+        <property name="size" type="vec2" value="60.000000,60.000000" />
+      </shape>
+      <shape id="6" label="blob" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+        <transform>
+          <location value="200.000000,200.000000,0.000000" />
+        </transform>
+        <fillColor value="#ff1e88e5" />
+        <path d="M 0.0 -70.0C 40.0 -70.0, 70.0 -40.0, 70.0 0.0C 70.0 40.0, 40.0 70.0, 0.0 70.0C -40.0 70.0, -70.0 40.0, -70.0 0.0C -70.0 -40.0, -40.0 -70.0, 0.0 -70.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="7" label="g-gradient" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="300.000000,780.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="0.000000,1.000000" />
+    <scene title="g-gradient" width="300" height="300" exportWidth="300" exportHeight="300" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="8" label="white-rect" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="150.000000,150.000000,0.000000" />
+        </transform>
+        <property name="size" type="vec2" value="130.000000,130.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="9" label="g-stretch" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="780.000000,780.000000,0.000000" />
+    </transform>
+    <scene title="g-stretch" width="300" height="300" exportWidth="300" exportHeight="300" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1500" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="stretch" retimeAdaptFPS="false">
+      <shape id="10" label="moving-rect" startTime="0" endTime="1500" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location>
+            <kf t="0.000000" v="50.000000,150.000000,0.000000" />
+            <kf t="1.000000" v="250.000000,150.000000,0.000000" />
+          </location>
+        </transform>
+        <fillColor value="#ff43a047" />
+        <property name="size" type="vec2" value="40.000000,40.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="11" label="g-half-opacity" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+      <opacity value="0.500000" />
+    </transform>
+    <scene title="g-half-opacity" width="200" height="200" exportWidth="200" exportHeight="200" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <embedScene id="12" label="g-inner" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+        <transform>
+          <location value="100.000000,100.000000,0.000000" />
+          <rotation value="45.000000" />
+        </transform>
+        <scene title="g-inner" width="200" height="200" exportWidth="200" exportHeight="200" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="13" label="white-square" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+            <transform>
+              <location value="100.000000,100.000000,0.000000" />
+            </transform>
+            <property name="size" type="vec2" value="60.000000,60.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+    </scene>
+  </embedScene>
+</scene>

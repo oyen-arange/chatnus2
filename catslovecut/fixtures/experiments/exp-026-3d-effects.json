@@ -1,0 +1,56 @@
+{
+ "id": "exp-026-3d-effects",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-10",
+ "purpose": "Compare effects that carry their own vertex shader (spherize2 and the s3d raymarched shapes) with one frame exported from AM. Every such shader in AM's assets only sets a varying from uniforms (the orientation matrix), so Motive runs it before each fragment instead of at the layer quad's corners.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/33-3d-effects.xml",
+   "source": "generated/android/5.0.273.1028427/33-3d-effects-source.xml, written by hand; parameters not listed keep the defaults in the effects' XML",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "spherize-rotated: a 200 px rect with a yellow to red linear gradient, spherize2 with orient turned 30 degrees about z and rotate 20, 30, 0",
+    "box-text: the text AM at size 60 in cyan, box with directional light (shadingType 2), so the texture has transparent parts",
+    "torus-normals: a 200 px rect with a radial gradient, torus with its default orient, shaded as a normal map (shadingType 4)",
+    "triprism-mirror: a 200 px rect with a diagonal gradient, triprism2 turned 25 degrees with the mirrored texture; its vertex shader passes orient through unchanged"
+   ],
+   "bytes": 2810,
+   "sha256": "a8d4879ded3cc9886828e59dff1364f0af0c098480079196a362d090ee140d8d"
+  }
+ ],
+ "steps": [
+  "Send 33-3d-effects.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/33-3d-effects [B76AD02].png",
+   "compare_with": "am-render 33-3d-effects.xml --ms 1500; listed in raw/reference-frames.json (52.1 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-129",
+   "status": "confirmed",
+   "text": "F.gy builds the vertex program as AM's prelude (vertShaderInit sets gl_Position, acScreenNorm and acLayerNorm from the quad), the parameter uniforms, then the effect's own vertex source, or a main that only calls vertShaderInit. All 21 vertex shaders in the assets compute orient * rz * rx * ry, or orient alone, into one mat4 varying, so the value is the same at every corner and running it per fragment gives the same result. The sphere, the box on text and the torus match AM's frame at 65 to 70 dB per quarter."
+  },
+  {
+   "id": "obs-130",
+   "status": "observed",
+   "text": "The orient parameter's invert attribute is read only by the orientation editor in the UI (wGw.RS), which uses it to pick the order of a quaternion product while dragging. Rendering sends the stored quaternion as a mat4 unchanged."
+  },
+  {
+   "id": "obs-131",
+   "status": "confirmed",
+   "text": "AM also draws the raymarched shapes past the layer's own bounds: the sphere is about 330 px wide on a 200 px layer in both frames."
+  },
+  {
+   "id": "obs-132",
+   "status": "confirmed",
+   "text": "The s3d shapes map their texture through vecToVec, which takes asin(length(w)) of the cross product of two unit vectors. On flat faces that length comes out a hair over 1. Metal returns NaN there, so Motive speckled triprism-mirror with dark pixels; AM's frame has none. Motive now clamps every asin argument to -1..1 in effect shaders. triprism-mirror went from 33.5 to 44.9 dB, and what is left is on its silhouette."
+  }
+ ]
+}

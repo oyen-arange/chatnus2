@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2026-12-08 11:09 AM
+5.0.273.1028427 (1028427)
+de6c745 (Sep 11, 2026 12:58:31 AM)
+-->
+<scene title="01-image-export2" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="2015" fps="60" modifiedTime="1796699346946" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <media uri="content://media/external/images/media/144159" filename="image-01.jpg" title="image-01.jpg" type="image/jpeg" size="39624" orientation="0" infoUpdated="1796699328533" width="735" height="587" />
+  <shape id="1787713697460" label="image-01.jpg" startTime="0" endTime="2015" fillType="media" fillImage="content://media/external/images/media/144159" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+    </transform>
+    <property name="size" type="vec2" value="540.000000,431.000000" />
+  </shape>
+</scene>

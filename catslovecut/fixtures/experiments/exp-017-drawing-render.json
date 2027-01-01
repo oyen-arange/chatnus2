@@ -1,0 +1,66 @@
+{
+ "id": "exp-017-drawing-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's drawing layers with a frame exported from AM: pen, brush, eraser and fill strokes, a scaled layer, layer opacity, and the progress, taper and stroke color effects.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/24-drawing.xml",
+   "source": "generated/android/5.0.273.1028427/24-drawing-source.xml (hand-written)",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "pens: a 24 px sine wave, a 40 px pen at half alpha crossing it, a 3 px circle, a 0.5 px line and an eraser across the first two",
+    "brush-scaled: two brush strokes with changing pressure, the layer rotated 15 and scaled 1.8",
+    "fills-opacity: a fill star drawn as a pentagram with a half-alpha color, a fill square and a pen over both, the layer at opacity 0.6",
+    "effects: three strokes with drawing.progress 15 to 85, stroketaper 0.1 to 1 with squeeze 10, and strokecolor yellow"
+   ],
+   "bytes": 7104,
+   "sha256": "035743d5e0d904f2a8ecad2b73e0a64a8348289619ccb591bf2e25c3c4ec02bd"
+  }
+ ],
+ "steps": [
+  "Send 24-drawing.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/24-drawing [48D07A6].png",
+   "compare_with": "am-render 24-drawing.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-088",
+   "status": "render_validated",
+   "text": "With nonzero filling, the star came out at 26.1 dB in its quarter of the frame. AM fills through native NanoVG, which draws a lone path that turns the same way at every point as a triangle fan from its first point, with no fill rule. The pentagram does that, so AM fills its middle and the space between the top arms. With the fan in Motive's shared path fill, that quarter is at 39.7 dB."
+  },
+  {
+   "id": "obs-089",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 45.2 dB, with 99.16% of pixels identical: pens 48.9, scaled brush 66.7, fills 39.7 and effects 64.1 dB by quarter. The differences are on edges. The largest are on the star's fan edges that are not path edges: NanoVG puts no fringe there, so AM leaves them aliased, where Motive's MSAA smooths them."
+  },
+  {
+   "id": "obs-084",
+   "status": "render_validated",
+   "text": "OT2.x draws a pen, brush or eraser stroke as round dots (assets/shaders/points.frag) every quarter radius along the points. The radius is half the width, times the point's pressure for a brush, or for a pen only when stroketaper is on. A stroke with a single point draws nothing."
+  },
+  {
+   "id": "obs-085",
+   "status": "render_validated",
+   "text": "Each stroke's dots go into a texture over the stroke's bounds at one texel per unit (OT2.drawWithCache), which is then drawn with the layer transform at the stroke color's alpha. So a scaled-up drawing looks soft, and strokes at half alpha do not darken where they overlap themselves. An eraser stroke draws black and clears with blend (0, 1 - src alpha)."
+  },
+  {
+   "id": "obs-086",
+   "status": "render_validated",
+   "text": "A fill stroke is a polygon through its points, painted with the color at full alpha, straight into the layer without the texture step."
+  },
+  {
+   "id": "obs-087",
+   "status": "render_validated",
+   "text": "drawing.progress keeps the points from round(start x total) to round(end x total), counted over all strokes. stroketaper sets each kept point's pressure to mix(start, end, (i / n)^(squeeze / 5 + 1)). Without these effects AM uses 0 and 100 for progress and 100 for both taper ends, which leaves taper off."
+  }
+ ]
+}

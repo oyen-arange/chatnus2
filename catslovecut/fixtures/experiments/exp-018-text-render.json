@@ -1,0 +1,75 @@
+{
+ "id": "exp-018-text-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's text layers with a frame exported from AM: line breaks, alignment, letter and line spacing, a gradient fill, and the outline path AM takes for stroked and scaled text.",
+ "font": {
+  "file": "re/extracted/assets/fonts/Roboto-400.ttf (not in git)",
+  "source": "Google Fonts css2 API, Roboto v51 at weight 400. AM's default font is Google Fonts' Roboto 400 through the Play Services font provider; whether that serves the same file is not known.",
+  "sha256": "dece7c71bbe61710787f0839c722c65e87355dd2eb4a823e6b5488121ff81e4b"
+ },
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/25-text.xml",
+   "source": "generated/android/5.0.273.1028427/25-text-source.xml (hand-written)",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "wrap-left: a 9-word sentence at size 18 wrapped to 440, left aligned",
+    "newline-center-kerning: two lines split by a newline, centered, with the kerning pairs AV, Ty and Wa",
+    "right-spaced: right aligned, with textspacing letterspacing 0.1 and linespacing 1.5",
+    "gradient: a vertical linear gradient fill, yellow at start (0,0) and purple at end (0,1)",
+    "stroke-path: white text with a 6 px red path stroke, which AM draws as outlines",
+    "scaled-path: size 10 scaled by 2.5, past the scale where AM switches to outlines",
+    "rotated-half: rotated 10 degrees at opacity 0.5, drawn from AM's text bitmap"
+   ],
+   "bytes": 3357,
+   "sha256": "3aad17103baa9d19c3da68692d8b84accb61dea1fd43682d97bbec03a0dc7d1c"
+  }
+ ],
+ "steps": [
+  "Send 25-text.xml to the phone and import it into Alight Motion.",
+  "Let AM fetch Roboto if it asks to.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/25-text [38D2B1E].png",
+   "compare_with": "am-render 25-text.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-093",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 33.2 dB, with 97.41% of pixels identical. By region: wrap-left 27.0, center 32.1, right-spaced 38.0, gradient 25.8, stroke 31.4, scaled 42.6, rotated 43.9 dB. White text scores lowest because its edges have the most contrast. Only one pixel inside a shape differs by more than 8, in the stroked text."
+  },
+  {
+   "id": "obs-094",
+   "status": "render_validated",
+   "text": "Glyph positions: each glyph advance is rounded to whole pixels, letter spacing is not rounded, and a line's width leaves out the half spacing after its last letter. Rounding positions instead of advances, or not rounding at all, fits worse (29.1 and 28.7 dB). A few glyphs still sit 1 px off, probably because Android uses hinted advances."
+  },
+  {
+   "id": "obs-095",
+   "status": "render_validated",
+   "text": "A text bitmap's gradient runs top to bottom in st: fillWithBitmap builds its quad with xM.T(left, top, right, bottom), while a group's quad runs bottom to top. Motive flipped it like a group at first (21.6 dB in that region), and 25.8 dB after the fix, with row colors matching."
+  },
+  {
+   "id": "obs-090",
+   "status": "render_validated",
+   "text": "TextElementKt lays text out with Android's StaticLayout: paint size = text size x 3, width = wrapWidth, the alignment, line spacing from textspacing as a multiplier, and includePad. Letter spacing from textspacing goes to Paint.setLetterSpacing in em."
+  },
+  {
+   "id": "obs-091",
+   "status": "render_validated",
+   "text": "TextElementTypeImpl.render draws Android's bitmap of the layout (getTextBitmap, wrapWidth x layout height at one texel per unit), stretched over the bounds with tex2d_solid or tex2d_grad_*. It fills the glyph outlines with NanoVG instead (getTextPath, nonzero, contour directions kept) when the text is stroked, scaled past 2, has texttransform or progress, or has a media fill."
+  },
+  {
+   "id": "obs-092",
+   "status": "render_validated",
+   "text": "Motive's layout follows Android's: HarfBuzz shaping, line metrics from the hhea ascender and descender rounded and the head bounding box floored and ceiled for the padded first and last lines, greedy breaks after spaces, and Layout.drawText's whole-pixel centering. Every line's top and bottom in AM's frame match Motive's to the pixel, and Roboto from the Google Fonts css2 API gives the same glyph shapes. Glyph edges are unhinted in both."
+  }
+ ]
+}

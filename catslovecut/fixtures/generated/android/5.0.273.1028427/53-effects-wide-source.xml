@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-034: layernormtest, which draws over the whole frame, on a 100 px gradient square at the centre. am-rewrite turns it into 53-effects-wide.xml, the file imported into AM. -->
+<scene title="53-effects-wide" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796900000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="layernormtest" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.layernormtest" locallyApplied="false" />
+  </shape>
+</scene>

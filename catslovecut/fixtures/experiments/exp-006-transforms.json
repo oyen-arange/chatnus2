@@ -1,0 +1,58 @@
+{
+  "id": "exp-006-transforms",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "transfer": "Sent from the phone to the Mac over WhatsApp.",
+  "steps": [
+    "New project 14-transforms, 1080x1920, 60 fps, black background.",
+    "Add one Rectangle, rename it control, change nothing. The UI shows its width and height as 200 x 200.",
+    "Duplicate control within the project and change one thing per duplicate:",
+    "size100: width and height 100 x 100 in the UI. The shape UI has no separate scale control.",
+    "rot45: rotate +45 in the UI. The user reports that in the UI plus turns left and minus turns right.",
+    "opa50: opacity 50%.",
+    "skewx20: X skew 20, Y skew unchanged.",
+    "kf3: three position keyframes, meant for 0 s, 1 s and 2 s. The layer length was left at its default; the position was not changed between keyframes.",
+    "fillred: Color & Fill set to red with the color picker. Replaces the planned color label test, which was not done.",
+    "Export as XML."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/14-transforms.xml", "bytes": 3225, "sha256": "ae5b220b2ec306fdf018c71a4672e88db2877fc42266fecccbfa89fb3e6ce3c7", "anonymized_sha256": "ae5b220b2ec306fdf018c71a4672e88db2877fc42266fecccbfa89fb3e6ce3c7"}
+  ],
+  "anonymization": {"output_dir": "anonymized/android/5.0.273.1028427", "method": "Copied unchanged. The file names no media."},
+  "observations": [
+    {"id": "obs-032", "status": "observed", "text": "Each duplicate is identical to control except id, label and the one changed setting."},
+    {"id": "obs-033", "status": "observed", "text": "size100 (UI 100 x 100) keeps <property name=\"size\" value=\"100,100\"> and adds <scale value=\"0.500000,0.500000\"/> to <transform>. control shows 200 x 200 in the UI and has size 100,100 with no scale element."},
+    {"id": "obs-034", "status": "observed", "text": "rot45 (UI +45, turns left) is written as <rotation value=\"-45.000000\"/>."},
+    {"id": "obs-035", "status": "observed", "text": "opa50 (UI 50%) is written as <opacity value=\"0.500000\"/>."},
+    {"id": "obs-036", "status": "observed", "text": "skewx20 (UI X skew 20) is written as <skew value=\"0.349066,0.000000\"/>. 0.349066 rad is 20.00 degrees."},
+    {"id": "obs-037", "status": "observed", "text": "kf3 replaces the location value attribute with three <kf t v/> children: t = 0.003970, 0.500248, 0.996526. With layer length 2015 ms these are 8.0, 1008.0 and 2008.0 ms. No e attribute is written."},
+    {"id": "obs-038", "status": "observed", "text": "fillred is written as <fillColor value=\"#fffd0000\"/>, not #ffff0000. The user picked red from the color picker and did not type FF0000, so this does not contradict hyp-002."},
+    {"id": "obs-039", "status": "observed", "text": "Default fill of a new Rectangle was #ffb2c888 here and #ffe25d3f in exp-001 05-two-layers."},
+    {"id": "obs-040", "status": "observed", "text": "All layers have startTime 0 and endTime 2015, and the scene totalTime is 2015, the same as the image layer default in exp-001."},
+    {"id": "obs-041", "status": "observed", "text": "Ids run 1787713697462 (control) to ...468 (fillred) in creation order. ...461 does not appear. XML order is control, then duplicates newest first: fillred, kf3, skewx20, opa50, rot45, size100."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-003", "status": "unverified", "note": "Supported: rotation, opacity, skew and scale elements appear only when changed (obs-033 to obs-036)."},
+    {"id": "hyp-004", "status": "unverified", "note": "Replaced by hyp-014. The 540x960 box idea is withdrawn."},
+    {"id": "hyp-012", "status": "unverified", "note": "Supported: scale is a multiplier pair (obs-033)."},
+    {"id": "hyp-010", "status": "unverified", "note": "Supported with an offset: t * layer length = keyframe time + 8 ms (obs-037)."},
+    {"id": "hyp-014", "status": "unverified", "text": "The UI width and height equal 2 x size x scale; the size property holds half extents. Also fits exp-001: a 576x1024 video fitted to 1080x1920 gives 540,960, and a 735x587 image fitted to width 1080 gives 540,431.", "next_test": "Set a shape to UI 300 x 150 and check size and scale."},
+    {"id": "hyp-015", "status": "unverified", "text": "Rotation is stored in degrees with the opposite sign to the UI (XML positive = clockwise on screen).", "next_test": "Rotate a shape to UI -30 (right) and expect 30.000000."},
+    {"id": "hyp-016", "status": "unverified", "text": "Skew is stored in radians, x then y.", "next_test": "Set Y skew 10 and expect 0.000000,0.174533."},
+    {"id": "hyp-017", "status": "unverified", "text": "kf t = (keyframe time in ms from layer start + about half a frame) / layer length. At 60 fps half a frame is 8.33 ms; 8.0 was observed.", "next_test": "Repeat at 30 fps and expect an offset near 16.7 ms."},
+    {"id": "hyp-018", "status": "unverified", "text": "A keyframe with no e attribute uses the default easing.", "next_test": "Change the easing on one keyframe and compare."},
+    {"id": "hyp-019", "status": "unverified", "text": "XML child order of <scene> is the layer stacking order, and a duplicate is placed directly above its source.", "next_test": "Reorder two layers in the UI."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "kf3 positions were all the same, so this sample says nothing about how moved positions are written.",
+    "The color label (shape tag) test was not done.",
+    "No scale control exists in the shape UI, so scale was only produced through width and height."
+  ]
+}

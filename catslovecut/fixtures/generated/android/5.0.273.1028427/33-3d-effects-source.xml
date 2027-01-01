@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-026: effects with their own vertex shader (spherize2, box, torus, triprism2). am-rewrite turns it into 33-3d-effects.xml, the file imported into AM. All text uses AM's default font, Roboto 400. -->
+<scene title="33-3d-effects" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796900000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="spherize-rotated" startTime="0" endTime="3000" fillType="gradient" s=".rect">
+    <transform><location value="270.0,270.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffffeb3b" endColor="#ffe53935" start="0.0,0.0" end="1.0,0.0" />
+    <property name="size" type="vec2" value="200.0,200.0" />
+    <effect id="com.alightcreative.effects.spherize2" locallyApplied="false">
+      <property name="orient" type="quat" value="0.0,0.0,0.258819,0.965926" />
+      <property name="rotate" type="vec3" value="20.0,30.0,0.0" />
+    </effect>
+  </shape>
+  <text id="2" label="box-text" startTime="0" endTime="3000" fillType="color" size="60.0" font="" wrapWidth="900" align="center">
+    <transform><location value="810.0,270.0,0.0" /></transform>
+    <fillColor value="#ff00bcd4" />
+    <content>AM</content>
+    <effect id="com.alightcreative.effects.box" locallyApplied="false">
+      <property name="shadingType" type="int" value="2" />
+    </effect>
+  </text>
+  <shape id="3" label="torus-normals" startTime="0" endTime="3000" fillType="gradient" s=".rect">
+    <transform><location value="270.0,810.0,0.0" /></transform>
+    <gradient type="radial" startColor="#ff00bcd4" endColor="#ff43a047" start="0.5,0.5" end="1.0,0.5" />
+    <property name="size" type="vec2" value="200.0,200.0" />
+    <effect id="com.alightcreative.effects.torus" locallyApplied="false">
+      <property name="shadingType" type="int" value="4" />
+    </effect>
+  </shape>
+  <shape id="4" label="triprism-mirror" startTime="0" endTime="3000" fillType="gradient" s=".rect">
+    <transform><location value="810.0,810.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ff1e88e5" endColor="#ffe040fb" start="0.0,0.0" end="1.0,1.0" />
+    <property name="size" type="vec2" value="200.0,200.0" />
+    <effect id="com.alightcreative.effects.triprism2" locallyApplied="false">
+      <property name="angle" type="float" value="25.0" />
+      <property name="mirror" type="bool" value="true" />
+    </effect>
+  </shape>
+</scene>

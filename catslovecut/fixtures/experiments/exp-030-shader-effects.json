@@ -1,0 +1,58 @@
+{
+ "id": "exp-030-shader-effects",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-10",
+ "purpose": "Compare twenty common shader effects that no earlier frame covered with one frame exported from AM, and check softglow and edgeglow, whose passes run another effect.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/37-shader-effects.xml",
+   "source": "generated/android/5.0.273.1028427/37-shader-effects-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 5x4 grid of cells 216 px wide and 270 px high. Each holds a 120 px square path filled with a diagonal linear gradient from red to blue and carries one effect.",
+    "Row 1: dblur (strength 0.1, angle 30), zoomblur3 (strength 0.3), spinblur2 (angle 20), boxblur3 (strength 0.3), chromaticzoomblur (strength 0.1).",
+    "Row 2: lightglow (strength 0.5, threshold 0.3), softglow (strength 0.3), glow (radius 30), edgeglow (strength 0.3 with smoothing 5, threshold 0.7 and invert false written out, as a project made in the app stores them), rgbsep (strength 1, angle 45).",
+    "Row 3: hueshift (hue 120), brightcont2 (brightness 0.3, contrast 0.5), posterize (4 steps), threshold, vignette.",
+    "Row 4: swirl4 (strength 0.3, radius 0.5), wavewarp2, pixelate2, pinchbulge2, kaleidoscope (offset angle 15).",
+    "Parameters not listed keep their defaults. With its defaults pinchbulge2 shrinks the square to a dot."
+   ],
+   "bytes": 12175,
+   "sha256": "a3aaf97fee4e617f7f5b92eaac6d61e6d47adf8476d696cf2ddc4b9c1e9087a3"
+  }
+ ],
+ "steps": [
+  "Send 37-shader-effects.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/37-shader-effects [C6CCB54].png",
+   "compare_with": "am-render 37-shader-effects.xml --ms 1500; listed in raw/reference-frames.json (48.5 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-144",
+   "status": "confirmed",
+   "text": "For a pass with an effect attribute, OT2 calls Ub with the inner effect's id but the outer effect's VisualEffectRef, so the inner effect's shader uses the outer render group and reads the outer parameter values by name; kU0.render falls back to the inner effect's own default for a name the map lacks. The inner passes are drawn blended into the outer pass's target, which was cleared when it was made."
+  },
+  {
+   "id": "obs-145",
+   "status": "observed",
+   "text": "VisualEffectKt.valueAtTime maps only the parameters the effect reference holds (atTimeAccum), so for an effect imported from XML without some parameter, an inner effect sees its own default for it, not the outer effect's. edgeglow's smoothing default is 5 but findedges-edgeglow's is 1, so the fixture writes those values out."
+  },
+  {
+   "id": "obs-146",
+   "status": "confirmed",
+   "text": "Per cell, 19 of the 20 effects match AM's frame to within 3 levels at every pixel (52.0 to 57.5 dB): dblur, zoomblur3, spinblur2, boxblur3, chromaticzoomblur, lightglow, softglow, glow, edgeglow, rgbsep, hueshift, brightcont2, posterize, vignette, swirl4, wavewarp2, pixelate2, pinchbulge2 and kaleidoscope. softglow and edgeglow confirm the inner effect passes. pinchbulge2 at its defaults shrinks the square to a dot in AM too."
+  },
+  {
+   "id": "obs-147",
+   "status": "confirmed",
+   "text": "threshold differs only on its black and white boundary, on two diagonal lines about 1 px wide (168 pixels, up to 174 levels; the cell is 35.2 dB). With feather 0 its smoothstep is 0.00196 wide, about half a level, so a 1 level difference in the gradient under it moves which pixels flip. The rest of the cell matches."
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-013. am-rewrite turns it into 19-groups.xml, the file imported into AM. -->
+<scene title="19-groups" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <embedScene id="1" label="g-intrinsic" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform>
+      <location value="300.0,300.0,0.0" />
+      <scale value="1.5,1.5" />
+      <rotation value="20.0" />
+    </transform>
+    <scene title="g-intrinsic" width="300" height="300" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="2" label="red-rect" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="150.0,120.0,0.0" /></transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="90.0,50.0" />
+      </shape>
+      <shape id="3" label="blue-triangle" startTime="0" endTime="3000" fillType="color">
+        <transform><location value="150.0,210.0,0.0" /></transform>
+        <fillColor value="#ff1e88e5" />
+        <path d="M 0.0 -60.0L 80.0 60.0L -80.0 60.0L 0.0 -60.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="4" label="g-color" startTime="0" endTime="3000" fillType="color">
+    <transform><location value="780.0,300.0,0.0" /></transform>
+    <fillColor value="#ffffeb3b" />
+    <scene title="g-color" width="300" height="300" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="5" label="half-alpha-rect" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="100.0,100.0,0.0" /></transform>
+        <fillColor value="#80e53935" />
+        <property name="size" type="vec2" value="60.0,60.0" />
+      </shape>
+      <shape id="6" label="blob" startTime="0" endTime="3000" fillType="color">
+        <transform><location value="200.0,200.0,0.0" /></transform>
+        <fillColor value="#ff1e88e5" />
+        <path d="M 0.0 -70.0C 40.0 -70.0, 70.0 -40.0, 70.0 0.0C 70.0 40.0, 40.0 70.0, 0.0 70.0C -40.0 70.0, -70.0 40.0, -70.0 0.0C -70.0 -40.0, -40.0 -70.0, 0.0 -70.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="7" label="g-gradient" startTime="0" endTime="3000" fillType="gradient">
+    <transform><location value="300.0,780.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="0.0,1.0" />
+    <scene title="g-gradient" width="300" height="300" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="8" label="white-rect" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="150.0,150.0,0.0" /></transform>
+        <fillColor value="#ffffffff" />
+        <property name="size" type="vec2" value="130.0,130.0" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="9" label="g-stretch" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="780.0,780.0,0.0" /></transform>
+    <scene title="g-stretch" width="300" height="300" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="stretch" retimeAdaptFPS="false">
+      <shape id="10" label="moving-rect" startTime="0" endTime="1500" fillType="color" s=".rect">
+        <transform><location><kf t="0.0" v="50.0,150.0,0.0" /><kf t="1.0" v="250.0,150.0,0.0" /></location></transform>
+        <fillColor value="#ff43a047" />
+        <property name="size" type="vec2" value="40.0,40.0" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="11" label="g-half-opacity" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform>
+      <location value="540.0,540.0,0.0" />
+      <opacity value="0.5" />
+    </transform>
+    <scene title="g-half-opacity" width="200" height="200" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <embedScene id="12" label="g-inner" startTime="0" endTime="3000" fillType="intrinsic">
+        <transform><location value="100.0,100.0,0.0" /><rotation value="45.0" /></transform>
+        <scene title="g-inner" width="200" height="200" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+          <shape id="13" label="white-square" startTime="0" endTime="3000" fillType="color" s=".rect">
+            <transform><location value="100.0,100.0,0.0" /></transform>
+            <fillColor value="#ffffffff" />
+            <property name="size" type="vec2" value="60.0,60.0" />
+          </shape>
+        </scene>
+      </embedScene>
+    </scene>
+  </embedScene>
+</scene>

@@ -1,0 +1,57 @@
+{
+ "id": "exp-015-parenting-mask-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's layer parenting and its mask and exclude blending with a frame exported from AM.",
+ "generated_file": {
+  "file": "generated/android/5.0.273.1028427/21-parenting-mask.xml",
+  "source": "generated/android/5.0.273.1028427/21-parenting-mask-source.xml (hand-written)",
+  "method": "am-rewrite read the source into the model and wrote it with write_project.",
+  "parts": [
+   "child of a rect scaled 1.3 whose rotation runs from 0 to 60 degrees, 30 at 1500 ms",
+   "parent with pivot 20,20 rotated 45, a child with its own pivot, rotation and scale 0.8, and a grandchild",
+   "child of a null object turned by the spin effect, 10 rpm, so the parent's script runs first",
+   "group whose top layer is a circle with blending mask at opacity 0.6",
+   "group whose top layer is a rotated rect with blending exclude",
+   "group whose top layer is a mask rect with the invert effect",
+   "green band at the bottom, then a root-level mask covering y 0 to 940"
+  ],
+  "bytes": 8843,
+  "sha256": "cb8c8da3f3ec0a58ef47d19eeb25e950924aa0b497d0dc3c54007dc0d07d899e"
+ },
+ "steps": [
+  "Send 21-parenting-mask.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/21-parenting-mask [AE7C181].png",
+   "compare_with": "am-render 21-parenting-mask.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-076",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 53.2 dB PSNR over RGBA; 99.78% of pixels are identical. Every difference sits on a shape edge (up to 61 levels), where Motive uses MSAA and AM uses NanoVG's fringe."
+  },
+  {
+   "id": "obs-077",
+   "status": "render_validated",
+   "text": "Parenting matches LayerParentingKt: the child's pivot point goes through the parent's location, pivot, scale and rotation, through a grandchild too, and a null parent's spin script runs before its child follows it. The parent's skew and opacity do not reach the child."
+  },
+  {
+   "id": "obs-078",
+   "status": "render_validated",
+   "text": "Mask multiplies what is below by its alpha and exclude by one minus it, at full opacity, inside groups and at the root. AM's PNG export target has alpha: below the root mask the frame is transparent (0,0,0,0), not the background color."
+  },
+  {
+   "id": "obs-079",
+   "status": "render_validated",
+   "text": "A mask layer with the invert effect still masks. The layer's own effects run into its buffer first; only the blend-mode effect list decides whether endLayer blends normally, and mask has none."
+  }
+ ]
+}

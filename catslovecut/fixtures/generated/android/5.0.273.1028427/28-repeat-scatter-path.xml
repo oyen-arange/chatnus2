@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="28-repeat-scatter-path" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="scatter" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,280.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <effect id="com.alightcreative.effects.repeat.scatter" locallyApplied="false">
+      <property name="count" type="float" value="20.000000" />
+      <property name="radius" type="float" value="200.000000" />
+      <property name="evolution" type="float" value="37.500000" />
+      <property name="scatterSeed" type="float" value="1.370000" />
+      <property name="angle" type="float" value="30.000000" />
+      <property name="scale" type="float" value="0.800000" />
+      <property name="alpha" type="float" value="0.700000" />
+      <property name="fillColor" type="color" value="#ff00bcd4" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="14.000000,14.000000" />
+  </shape>
+  <shape id="2" label="scatter-alt" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".circle">
+    <transform>
+      <location value="800.000000,280.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effects.repeat.scatter" locallyApplied="false">
+      <property name="count" type="float" value="12.000000" />
+      <property name="radius" type="float" value="150.000000" />
+      <property name="evolution" type="float" value="0.000000" />
+      <property name="scatterSeed" type="float" value="0.000000" />
+      <property name="offset" type="vec2" value="0.000000,60.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="fillColor" type="color" value="#ffffeb3b" />
+      <property name="blend" type="float" value="0.600000" />
+      <property name="colorAltCopies" type="bool" value="true" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="3" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="16.000000,16.000000" />
+  </shape>
+  <shape id="3" label="path-rect" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,760.000000,0.000000" />
+      <rotation value="15.000000" />
+    </transform>
+    <fillColor value="#ff424242" />
+    <property name="size" type="vec2" value="180.000000,120.000000" />
+  </shape>
+  <shape id="4" label="path-tangent" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,760.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffff9800" />
+    <effect id="com.alightcreative.effects.repeat.path" locallyApplied="false">
+      <property name="count" type="float" value="16.000000" />
+      <property name="startPos" type="float" value="0.100000" />
+      <property name="endPos" type="float" value="0.900000" />
+      <property name="pathPhase" type="float" value="0.250000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="fillColor" type="color" value="#ff8e24aa" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="12.000000,6.000000" />
+  </shape>
+  <shape id="5" label="path-circle" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".circle">
+    <transform>
+      <location value="800.000000,760.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff37474f" />
+    <property name="size" type="vec2" value="150.000000,150.000000" />
+  </shape>
+  <shape id="6" label="path-eased" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="800.000000,760.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <effect id="com.alightcreative.effects.repeat.path" locallyApplied="false">
+      <property name="count" type="float" value="10.000000" />
+      <property name="startPos" type="float" value="0.000000" />
+      <property name="endPos" type="float" value="1.000000" />
+      <property name="pathPhase" type="float" value="0.000000" />
+      <property name="tangent" type="bool" value="false" />
+      <property name="angle" type="float" value="90.000000" />
+      <property name="scale" type="float" value="1.500000" />
+      <property name="alpha" type="float" value="0.500000" />
+      <property name="fillColor" type="color" value="#fff4511e" />
+      <property name="blend" type="float" value="1.000000" />
+      <property name="colorAltCopies" type="bool" value="false" />
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="easeIn" type="float" value="0.800000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="invert" type="bool" value="false" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="10.000000,10.000000" />
+  </shape>
+</scene>

@@ -1,0 +1,68 @@
+{
+ "id": "exp-019-video-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's video fill with frames exported from AM: which video frame AM shows at a scene time, and how it converts the decoded YUV to RGB.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/26-video.mp4",
+   "method": "ffmpeg 9.0.2: -f lavfi -i testsrc=s=640x360:r=24:d=3 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart -an",
+   "parts": [
+    "640x360 H.264 at 24 fps, 72 frames over 3 s, tagged BT.709 limited range",
+    "testsrc prints each frame's number, so the frame AM picked can be read off the export",
+    "the rainbow bands and gradient give flat colors for checking the YUV to RGB matrix"
+   ],
+   "bytes": 30291,
+   "sha256": "c653b8eaf941822b700ea64b4a67d4c0ee3eac2dfcd06d68219ddaf2bd69ced4"
+  }
+ ],
+ "steps": [
+  "Copy 26-video.mp4 to the phone.",
+  "In Alight Motion, make a new project at 30 fps and add 26-video.mp4 as a layer. Leave its position, size and timing as AM sets them.",
+  "Export the project as XML.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms) and export that frame as PNG.",
+  "Move the playhead to 01:17 (frame 47, about 1567 ms) and export that frame as PNG."
+ ],
+ "expected": [
+  "SceneElementKt.sceneFrameToMediaTimeMillis gives the media time from the middle of the scene frame: 1516 ms at frame 45 and 1583 ms at frame 47, plus inTime (0 here).",
+  "RenderEnvironmentImpl.textureForVideoTrack takes the last frame whose presentation time is at or before that media time. At frame 45 that is video frame 36 (1500 ms). At frame 47 it is video frame 37 (1541.7 ms), while the nearest frame would be 38 (1583.3 ms), so the second export tells the two rules apart."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/26-video.xml",
+   "note": "AM's XML export of the project; 26-video-local.xml is the same file with the media URI pointed at the generated clip"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/26-video [E3E78BE].png",
+   "frame": "01:15 (scene frame 45, 1500 ms), 1920x1080"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/26-video [1C90C4B].png",
+   "frame": "01:17 (scene frame 47), 1920x1080"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-097",
+   "status": "render_validated",
+   "text": "AM picks the last video frame at or before the media time. Matching the moving rainbow strip against every decoded frame, the 01:15 export shows video frame 36 and the 01:17 export shows frame 37. The nearest frame at 01:17 would be 38 (1583.3 ms against a media time of 1583 ms)."
+  },
+  {
+   "id": "obs-098",
+   "status": "render_validated",
+   "text": "AM converts this BT.709 clip the way ffmpeg does: the flat color bars match to within 1 level. AM interpolates chroma bilinearly, as Android's external texture samples it, so color edges ramp over 3 more output pixels than with ffmpeg's default of repeating each chroma sample. With that default Motive scored 32.4 dB. With scale flags bilinear+full_chroma_int+accurate_rnd it scores 69.4 dB at 01:15 and 69.6 dB at 01:17 against AM's XML."
+  },
+  {
+   "id": "obs-099",
+   "status": "render_validated",
+   "text": "AM placed the clip over the whole 1920x1080 canvas: a .rect of size 960x540 at (960,540) with mediaFillMode fill, outTime 3000 and endTime 3032. The comparison renders raw/android/5.0.273.1028427/26-video-local.xml, AM's export with fillVideo changed from its content:// URI to am:26-video.mp4, and both frames are in raw/reference-frames.json. The second frame is rendered at 1567 ms: 1566 ms still falls in scene frame 46."
+  },
+  {
+   "id": "obs-096",
+   "status": "render_validated",
+   "text": "Motive reads the video with ffprobe for packet times and decodes the chosen frame with ffmpeg, rotated as the file says, then draws it like an image fill. The XML export refers to the video by a content:// URI, so the comparison renders a copy of AM's XML whose fillVideo points at am:26-video.mp4 in the generated folder."
+  }
+ ]
+}

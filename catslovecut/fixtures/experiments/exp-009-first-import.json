@@ -1,0 +1,57 @@
+{
+  "id": "exp-009-first-import",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "purpose": "First import of a file we changed: does Alight Motion open it, show the change, and keep it on export?",
+  "generated_file": {
+    "file": "generated/android/5.0.273.1028427/15-import-test.xml",
+    "source": "anonymized/android/5.0.273.1028427/14-transforms.xml (exp-006)",
+    "method": "Byte replacement of two strings, each checked to occur exactly once. No other byte changed.",
+    "edits": [
+      "scene title: 14-transforms -> 15-import-test",
+      "rot45 (shape id 1787713697464) rotation value: -45.000000 -> -90.000000"
+    ],
+    "bytes": 3226,
+    "sha256": "912ed28b19bb1b7d5c17ad538e302d842aedf45493b12305b9c7f1a36894cb69"
+  },
+  "steps": [
+    "Send 15-import-test.xml to the phone over WhatsApp.",
+    "Import it into Alight Motion the same way as the community XML files.",
+    "Check the project and the rot45 layer, and check that the older 14-transforms project is still there.",
+    "Export the imported project: Your Projects > ⋮ > Export > XML (15-import-test-reexport.xml).",
+    "The first file saved under that name was byte-identical to the generated file, so it was not an app export (its Exported line and modifiedTime were unchanged). The user exported again from the app and replaced it."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/15-import-test-reexport.xml", "compare_with": "generated/.../15-import-test.xml", "bytes": 3226, "sha256": "659e2c4c181d0d6ca554589ee7533b5bc23bfd95dcce3b1c2ec532c3cb98f133", "anonymized_sha256": "659e2c4c181d0d6ca554589ee7533b5bc23bfd95dcce3b1c2ec532c3cb98f133"}
+  ],
+  "anonymization": {"output_dir": "anonymized/android/5.0.273.1028427", "method": "Copied unchanged. The file names no media."},
+  "diff_tool": "core am-diff",
+  "diff_summary": {
+    "generated -> reexport": ["export comment time (volatile)", "scene modifiedTime (volatile)"]
+  },
+  "observations": [
+    {"id": "obs-052", "status": "import_validated", "text": "Alight Motion 5.0.273.1028427 on Android imported the generated file with no error."},
+    {"id": "obs-053", "status": "visually_validated", "text": "User report: in the imported project, rot45 is tilted 90 degrees to the left, the project is titled 15-import-test, and the other layers look as in 14-transforms. The UI shows the rotation as +90."},
+    {"id": "obs-054", "status": "observed", "text": "Importing a project whose layer ids equal those of an existing project (14-transforms) left the existing project in place (user report) and kept the ids unchanged in the re-export."},
+    {"id": "obs-055", "status": "observed", "text": "The app's re-export of the imported file differs from the generated file only in the export comment time and scene modifiedTime. Attribute order, number formatting and line endings were kept."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-015", "status": "unverified", "note": "Supported again: XML rotation -90 shows in the UI as +90, a 90 degree turn to the left."}
+  ],
+  "transformation_validated": {
+    "operation": "Change the static rotation value of an existing shape layer",
+    "validation_level": 5,
+    "scope": "One shape layer with a static rotation element, Android 5.0.273.1028427. Not tested: adding a rotation element where none exists, keyframed rotation, other layer types."
+  },
+  "visual_evidence": [],
+  "validation_level": 5,
+  "confidence": "import_validated",
+  "limitations": [
+    "One import of one small project.",
+    "Visual check by the user, no screenshot stored.",
+    "Only tested importing through the same route as the community files; that route itself is not written down."
+  ]
+}

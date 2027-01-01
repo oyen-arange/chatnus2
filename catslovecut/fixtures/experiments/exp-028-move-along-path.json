@@ -1,0 +1,51 @@
+{
+ "id": "exp-028-move-along-path",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-10",
+ "purpose": "Compare AM's built-in movealongpath scripts with one frame exported from AM. MoveAlongPathKt moves a layer to a point on the first contour of the layer right below it (movealongpath, movealongpath2) or of its parent (movealongpath3), and can turn it along the path.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/35-move-along-path.xml",
+   "source": "generated/android/5.0.273.1028427/35-move-along-path-source.xml, written by hand",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "along-circle: movealongpath at progress 0.3 on the circle below, turned along the path, with angle 15, inset 20 and offset (10, -5)",
+    "along-curve-2: movealongpath2 at progress 0.15 on the curved shape below, which is turned 10 degrees. It is turned along the path's normal, with inset -10. Its own location (500, 500) and rotation 5 are replaced and added to",
+    "along-rect-below: movealongpath at progress 0 with tangent off. The layer below is along-curve-2, so the dot sits at the start of that small rectangle's outline, taken from its transform before its own script moves it",
+    "along-parent-3: movealongpath3 at progress 0.45 on its parent, a rectangle turned 20 degrees. The layer has pivot (12, 6), which the script takes off, angle 30 and inset 15"
+   ],
+   "bytes": 4219,
+   "sha256": "22b3bf5dcab09d15934d554bae529b5ee56b8027c0d7d82157209d7b011c3f6b"
+  }
+ ],
+ "steps": [
+  "Send 35-move-along-path.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/35-move-along-path [31FB8FF].png",
+   "compare_with": "am-render 35-move-along-path.xml --ms 1500; listed in raw/reference-frames.json (59.5 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-137",
+   "status": "observed",
+   "text": "ScriptExecutorKt runs effects whose script is external (com.alightcreative.script.*) as Kotlin functions in scripting/builtin, in their place among the JavaScript scripts. Each takes the element, the effect and the script environment and returns the element with a new transform."
+  },
+  {
+   "id": "obs-138",
+   "status": "observed",
+   "text": "movealongpath and movealongpath2 are deprecated, so AM's effect browser hides them, but old projects still run them. shakeparts, growparts and morphpath are experimental: the effect browser lists them only with the experimentalEffects setting, which only dev_preferences.xml sets. Motive leaves those three out and reports them."
+  },
+  {
+   "id": "obs-142",
+   "status": "confirmed",
+   "text": "MoveAlongPathKt as Motive now runs it puts every moved layer where AM does: the centroids of the four moved layers in AM's frame and Motive's differ by 0.1 px at most, including the dot that follows the layer below it at that layer's transform before its own script moves it."
+  }
+ ]
+}

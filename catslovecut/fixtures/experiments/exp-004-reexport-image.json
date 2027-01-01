@@ -1,0 +1,43 @@
+{
+  "id": "exp-004-reexport-image",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "transfer": "Sent from the phone to the Mac over WhatsApp.",
+  "baseline": "exp-001-baseline",
+  "steps": [
+    "In Your Projects, take the original 02-image project from exp-001.",
+    "Without opening, editing or renaming it, export it as XML again."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/02-image-reexport.xml", "compare_with": "02-image.xml", "bytes": 1137, "sha256": "52e15b6ceb82dee97da99be618f95fe3e37f5175456fac44ad7efe3d86e9c291", "anonymized_sha256": "534d83a509ea139cb3b18249968086bd7de490dc663515a86b8fddb2829d5cc9"}
+  ],
+  "anonymization": {
+    "output_dir": "anonymized/android/5.0.273.1028427",
+    "method": "Same as exp-001.",
+    "replacements": {"image filename": "image-01.jpg"}
+  },
+  "diff_summary": {
+    "02-image-reexport vs 02-image": ["export comment time (10:54 AM to 11:17 AM)", "scene modifiedTime (1796698461009 to 1796699872588)", "media infoUpdated (1796698451365 to 1796699328533)"]
+  },
+  "observations": [
+    {"id": "obs-019", "status": "observed", "text": "Exporting the unchanged 02-image project again keeps the layer id (1787713697455), title, URI, location and size. Only the export comment time, scene modifiedTime and media infoUpdated change."},
+    {"id": "obs-020", "status": "observed", "text": "The new scene modifiedTime (11:17:52 WITA) matches the second export time. Same pattern as exp-003 obs-017."},
+    {"id": "obs-021", "status": "observed", "text": "The new media infoUpdated (1796699328533, 11:08:48 WITA) is exactly the infoUpdated in 01-image-export2.xml (exp-002), where the same image was added to a different project. 02-image itself was not touched between the two exports."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-005", "status": "unverified", "note": "Layer id is stable across re-exports of one project (obs-019). It changes only for a newly created layer (exp-002 obs-014)."},
+    {"id": "hyp-006", "status": "unverified", "note": "Volatile on re-export: export comment, modifiedTime, infoUpdated. Layer id is not volatile."},
+    {"id": "hyp-008", "status": "unverified", "note": "Supported a second time by obs-020."},
+    {"id": "hyp-009", "status": "unverified", "text": "The app keeps media info per media file (per URI) across all projects. infoUpdated is the last time that info was refreshed anywhere in the app, so it can change in a project nobody edited.", "next_test": "Add the same video to a new project, then re-export 03-video without changes and check its infoUpdated."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "One re-export of one image project."
+  ]
+}

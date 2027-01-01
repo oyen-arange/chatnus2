@@ -1,0 +1,61 @@
+{
+ "id": "exp-025-timequant-gradient",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-10",
+ "purpose": "Compare two features with one frame exported from AM: timequant, which holds a layer's time at the middle of each step, and texttransform on text with a gradient fill.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/32-timequant-gradient.xml",
+   "source": "generated/android/5.0.273.1028427/32-timequant-gradient-source.xml, written by a script that takes every parameter's default from the effects' XML in AM's assets",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "plain: a rect moving right and turning, without timequant, to show where it is at 1500 ms",
+    "quant-4: the same motion with timequant at 4 steps a second, held at 1625 ms",
+    "quant-2.5-color: 2.5 steps a second and a keyframed fill color, held at 1400 ms",
+    "quant-2-late: starts at 200 ms, 2 steps a second. Its own time 1300 ms is held at 1250 ms, so the steps count from the layer's start",
+    "parent and child-quant-4: the child has timequant at 4 steps a second, so it sees its parent at the held time",
+    "progress-quant-2: textprogress with end keyed from 0 to 1, plus timequant at 2 steps a second. AM runs the script at the time as is, so it shows 8 of 15 letters, not 9",
+    "grad-letter: a linear gradient with texttransform by letter around each letter, turning, rising and fading",
+    "grad-word-radial: a radial gradient with texttransform by word around the layer, moved and scaled up",
+    "grad-stroke: a linear gradient on text drawn from its outlines because of a path stroke, without texttransform"
+   ],
+   "bytes": 9111,
+   "sha256": "c372eea3ecc16cce8bf4f696c9b4437fdb94e500ce40dcf1341dfdcda303271e"
+  }
+ ],
+ "steps": [
+  "Send 32-timequant-gradient.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/32-timequant-gradient [E08FEB8].png",
+   "compare_with": "am-render 32-timequant-gradient.xml --ms 1500; listed in raw/reference-frames.json (37.1 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-125",
+   "status": "confirmed",
+   "text": "renderWithEffectsInternal wraps the environment in RenderEnvironmentTimeQuant when timequant is shown, with stepsPerSecond taken at the time as is. The layer's own time in seconds becomes t - t mod step + step/2 with step = 1/stepsPerSecond, counted from the layer's start, and so does the previous frame's time. The frame number goes through the same formula on the middle of the frame in scene seconds. Parenting, the camera, the transform, the fill, the effects and the repeats all take the held time."
+  },
+  {
+   "id": "obs-126",
+   "status": "confirmed",
+   "text": "renderWithEffectsNoReverseInterpolation runs the BeforeRepeat and ShaderCoop scripts and takes the previous frame's transform before that wrapper, so those see the time as is."
+  },
+  {
+   "id": "obs-127",
+   "status": "confirmed",
+   "text": "With texttransform on a gradient fill, TextElementTypeImpl clips to each group's moved outline and paints the gradient with the layer's matrix and opacity over the bounds of the whole text path, taken before any trim. The groups' own alpha does not fade the gradient. Text drawn from outlines uses those path bounds for a gradient in any case, not the layout box. The quad is the catch: OT2.dO draws the gradient over that rectangle only, inside the stencil BIh makes from the group's outline, so any part of a group moved outside the text's own bounds is not drawn. grad-word-radial moved its words below the bounds and AM drew nothing of them. Motive's fill shader now drops gradient fragments outside the bounds, and the two match there exactly."
+  },
+  {
+   "id": "obs-128",
+   "status": "confirmed",
+   "text": "All six timequant rects, including the child that sees its parent at the held time, sit where AM draws them (53.7 dB over that area). progress-quant-2 shows 8 letters in both, so AM's scripts run at the time as is. The rest of the difference is glyph edges."
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2026-12-08 12:22 PM
+5.0.273.1028427 (1028427)
+de6c745 (Sep 11, 2026 12:58:31 AM)
+-->
+<scene title="14-transforms" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="2015" fps="60" modifiedTime="1796703728639" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1787713697462" label="control" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffb2c888" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="1787713697468" label="fillred" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+    </transform>
+    <fillColor value="#fffd0000" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="1787713697467" label="kf3" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.119603" v="540.000000,960.000000,0.000000" />
+        <kf t="0.839206" v="540.000000,960.000000,0.000000" e="step 0.25 0.0" />
+        <kf t="0.500248" v="644.500000,960.000000,0.000000" e="bounce 0.3 0.8" />
+      </location>
+    </transform>
+    <fillColor value="#ffb2c888" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="1787713697466" label="skewx20" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <skew value="0.349066,0.174533" />
+    </transform>
+    <fillColor value="#ffb2c888" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="1787713697465" label="opa50" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <opacity value="0.500000" />
+    </transform>
+    <fillColor value="#ffb2c888" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="1787713697464" label="rot45" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <rotation value="29.634148" />
+    </transform>
+    <fillColor value="#ffb2c888" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="1787713697463" label="size100" startTime="0" endTime="2015" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="0.500000,0.500000" />
+    </transform>
+    <fillColor value="#ffb2c888" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+</scene>

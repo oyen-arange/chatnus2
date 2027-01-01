@@ -1,0 +1,61 @@
+{
+ "id": "exp-022-repeat-time",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's repeat.echokf and repeat with a time offset against a frame exported from AM. Both draw the layer as it was, or will be, at another time.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/29-repeat-time.xml",
+   "source": "generated/android/5.0.273.1028427/29-repeat-time-source.xml, written by the same kind of script as exp-021, with every parameter's default taken from the effect's XML in AM's assets",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "echo-behind: a rect moving from x 140 to 940 over 3 s, turning 0 to 360 degrees and changing fill from red to yellow, with repeat.echokf count 5, seconds 1.0, alpha 0.2 and mode 1 (behind)",
+    "echo-atop: a circle on the same path with an ease-in-out location, with repeat.echokf count 3, seconds -0.6 and alpha 0 in mode 0 (atop), so its echoes come from later times",
+    "repeat-time: a 40x80 rect on the same path, turning 0 to 180 degrees and changing fill from blue to orange, with repeat count 6, time 4 frames and alpha 0.85",
+    "repeat-then-line: a white square that lives from 500 to 2500 ms, with repeat count 3 and time 7.5 frames, then repeat.line count 3 whose position is keyframed from (0,60) to (0,200), blending to purple"
+   ],
+   "bytes": 5406,
+   "sha256": "32701837b254aff7b3a626705ed58d8931e063cc1e5317440e0191dae106bfae"
+  }
+ ],
+ "steps": [
+  "Send 29-repeat-time.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/29-repeat-time [DD751A8].png",
+   "compare_with": "am-render 29-repeat-time.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-111",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 57.7 dB as the reference test measures it over RGBA, and 56.5 dB over RGB. By row, over RGB: echo-behind 55.0, echo-atop 55.6, repeat-time 59.2 and repeat-then-line 54.1 dB. No pixel inside a shape differs by more than 6 levels. Every copy sits at the place, turn, color and opacity of its own time, and the keyframed repeat.line position is taken at each copy's time too. What differs is edge antialiasing."
+  },
+  {
+   "id": "obs-107",
+   "status": "render_validated",
+   "text": "Both effects draw the layer under a RenderEnvironmentAdj, which replaces only the time, the previous frame time and the frame number. Everything the layer evaluates there follows the new time: its keyframes, its shape, its fill and the parameters of the repeat effects after this one. The changes made by the earlier repeats (translatedBy, scaledBy, rotatedBy, multOpacityBy, a new fill color) apply to every keyframe, so they carry over to the new time."
+  },
+  {
+   "id": "obs-108",
+   "status": "render_validated",
+   "text": "repeat steps its delay by `time` frames for each copy. For delay d, copy k is drawn at frame (now - roundToInt(d)), at that frame's middle (timeFromFrameNumber) minus roundToInt(frac(d) x fps), in ms. A delay under 1e-5 keeps the current time. With 7.5 frames at 30 fps, the second copy goes back 8 frames and 15 ms more."
+  },
+  {
+   "id": "obs-109",
+   "status": "render_validated",
+   "text": "repeat.echokf draws n echoes. For echo k, f = k/n in mode 1 and (n-1-k)/n in mode 0. The echo's time is (int)((sceneTimeSeconds(now) - (1 - f) x seconds) x 1000) ms, and its opacity is multiplied by mix(alpha, 1, f). An echo with a factor of 0 or less is skipped. Mode 0 draws the layer itself before the echoes, and mode 1 draws it after them. Its previous frame time is one frame of the layer's duration earlier."
+  },
+  {
+   "id": "obs-110",
+   "status": "expected",
+   "text": "Motive does not yet follow AM in three cases, and reports each when it happens. A copy at another time of a layer with scripts, of a group, or of a video fill uses the script results, the group frame or the video frame of the current time."
+  }
+ ]
+}

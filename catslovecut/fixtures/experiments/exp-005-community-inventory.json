@@ -1,0 +1,49 @@
+{
+  "id": "exp-005-community-inventory",
+  "app_version": "5.0.273.1028427",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "source": "12 XML projects shared by TikTok creators, then exported again by the user's own app (every header says Exported 2026-12-08 11:24 to 11:27 AM, 5.0.273.1028427). Original creator files and the import route are not recorded.",
+  "rights": "Creator work. Local analysis only: do not commit, redistribute or ship as templates without permission.",
+  "tool": "tools/am_inventory.py",
+  "inventory_file": "exp-005-community-inventory.data.json",
+  "inputs_sha256": [
+    "29b509cc2ea7234811cfdf3043bfa59e1136ece47e4734fc28c7ccd23294f029",
+    "669ff293f525d5452dbbee2dc4225abfdc1d85398c21887e0c4be1e86dc6cd2d",
+    "89d34eef5e2c62fa425188591072297baab4759d352021986b80f78c6f8b0782",
+    "ac1c0f3d17626287986e131a883bc396025e1fdbed306b1300fb0289da0cdc91",
+    "b73b423ec10323205f196b9352552b755d318686fe978039a743bfc5bfa3ae4a",
+    "52725f97a0cfd8d299d7ea405e50edfa09000d1b8cd688b6f00a775d676a4e6f",
+    "7b573b374d1661dee6ba8283add4858d0f920c9d302f8e4e807f0085637f3e12",
+    "c665a7a71907ac2adc11e6b9bdec0426546ae906e0b2f0ed4bfabe653739e095",
+    "13df279eac7a887f7a00553912925d6bfa220944b6f702d5e262cf7dbb7a62c4",
+    "38af1f73884d92967621e7d5157dacb596c783802ecfae40fa066712cb424fdd",
+    "0ee309e63321b1657faff3f0e54bb9743184b83a5a59675457b889dcde98a409",
+    "f8fd986af2f1f07e3d724cb9cbc2bac381661011f5f7963ec6b0f4214c38e07b"
+  ],
+  "observations": [
+    {"id": "obs-022", "status": "observed", "text": "All 12 files parse. None has a DOCTYPE or ENTITY. 28 distinct element names appear; our own baseline has 8 of them."},
+    {"id": "obs-023", "status": "observed", "text": "Layer elements that are direct children of <scene>: shape, text, audio, nullobj, embedScene. <shape s=...> uses .rect, .roundrect or .circle; <path d=...> also appears inside shape."},
+    {"id": "obs-024", "status": "observed", "text": "<embedScene fillType=\"intrinsic\"> holds a nested <scene>. Its label values look like UI group names (Group 1, Group 2)."},
+    {"id": "obs-025", "status": "observed", "text": "<nullobj type=\"perspective\"> appears. shape, text, nullobj and embedScene can carry parent=\"<id>\"; the values match ids of other layers."},
+    {"id": "obs-026", "status": "observed", "text": "Effects are <effect id=... locallyApplied=\"false\"> children of a layer, sometimes hidden=\"true\". Parameters are <property name type value> children. 64 distinct effect ids appear, all starting with com.alightcreative. Most are com.alightcreative.effects.<name>; some names carry a number (motionblur, motionblur2, motionblur3, motionblur4)."},
+    {"id": "obs-027", "status": "observed", "text": "Transform children: location, scale, rotation, opacity, pivot, skew. A static value is a value attribute; an animated value has <kf t v e> children instead. location has value on 280 of 448 elements."},
+    {"id": "obs-028", "status": "observed", "text": "<kf> e values look like \"cubicBezier x1 y1 x2 y2\". t values seen include fractions between 0 and 1 and negative numbers such as -14.193133."},
+    {"id": "obs-029", "status": "observed", "text": "Most media references have the form am:<40 hex characters>.<ext> (fillImage, fillVideo, src). Only 3 <media> elements exist across the 12 files."},
+    {"id": "obs-030", "status": "observed", "text": "shape blending values: color-dodge, linear-dodge, mask, multiply, overlay, screen, subtract. shape tag values: +black, +gray, +green, +magenta, +orange, +ruby. shape fillType: color, gradient, media. mediaFillMode: fill, stretch."},
+    {"id": "obs-031", "status": "observed", "text": "<bookmark t=...> children of <scene> appear in all 12 files. Other new elements: gradient, text/content, shadow, path-stroke, gain, color, offset, size."}
+  ],
+  "hypotheses": [
+    {"id": "hyp-010", "status": "unverified", "text": "kf t is a fraction of the layer's duration; values outside 0..1 lie outside the layer's span.", "next_test": "One layer, 2 s long, keyframes at 0 s, 1 s and 2 s on position."},
+    {"id": "hyp-011", "status": "unverified", "text": "am:<hash> is app-managed media stored inside Alight Motion, and the hash is a content hash (40 hex characters fits SHA-1).", "next_test": "Import one community XML, export it again, and check whether the am: values stay the same."},
+    {"id": "hyp-012", "status": "unverified", "text": "scale value is a multiplier pair (x,y), not a percent.", "next_test": "Set scale to 50% on one layer of our own project."},
+    {"id": "hyp-013", "status": "unverified", "text": "shape tag is the layer color label shown in the timeline.", "next_test": "Change one layer's color label."}
+  ],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "Not made under controlled conditions; meanings of attributes need our own one-variable tests before status goes above observed.",
+    "Files may have been edited by hand or made with a modified app before the user re-exported them."
+  ]
+}

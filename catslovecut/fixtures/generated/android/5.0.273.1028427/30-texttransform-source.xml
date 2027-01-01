@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-023, made by a script from texttransform's defaults in AM's assets. am-rewrite turns it into 30-texttransform.xml, the file imported into AM. All text uses AM's default font, Roboto 400. -->
+<scene title="30-texttransform" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <text id="1" label="letter-layer" startTime="0" endTime="3000" fillType="color" size="30.0" font="" wrapWidth="900" align="center">
+    <transform><location value="540.0,150.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.300000" />
+      <property name="end" type="float" value="0.700000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="1" />
+      <property name="anchor" type="int" value="0" />
+      <property name="offset" type="vec2" value="0.000000,-60.000000" />
+      <property name="angle" type="float" value="15.000000" />
+      <property name="scale" type="float" value="0.300000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.500000" />
+      <property name="useFillColor" type="bool" value="true" />
+      <property name="fillColor" type="color" value="#ff00bcd4" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="1" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>Letters move</content>
+  </text>
+  <text id="2" label="letter-anchor" startTime="0" endTime="3000" fillType="color" size="30.0" font="" wrapWidth="900" align="center">
+    <transform><location value="540.0,350.0,0.0" /></transform>
+    <fillColor value="#ffffeb3b" />
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="1" />
+      <property name="anchor" type="int" value="1" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="45.000000" />
+      <property name="scale" type="float" value="0.500000" />
+      <property name="stretch" type="float" value="0.500000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.600000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="2.000000" />
+      <property name="shape" type="int" value="2" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>Spin each</content>
+  </text>
+  <text id="3" label="word-random" startTime="0" endTime="3000" fillType="color" size="22.0" font="" wrapWidth="900" align="center">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="-0.300000" />
+      <property name="component" type="int" value="2" />
+      <property name="anchor" type="int" value="1" />
+      <property name="offset" type="vec2" value="0.000000,40.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="-0.600000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="true" />
+      <property name="seed" type="float" value="1.500000" />
+    </effect>
+    <content>one two three four</content>
+  </text>
+  <text id="4" label="line-stroke" startTime="0" endTime="3000" fillType="color" size="20.0" font="" wrapWidth="900" align="center">
+    <transform><location value="540.0,740.0,0.0" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <path-stroke direction="centered"><color value="#ffff9800" /><size value="4.0" /></path-stroke>
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.500000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="3" />
+      <property name="anchor" type="int" value="0" />
+      <property name="offset" type="vec2" value="80.000000,0.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>First line
+Second line</content>
+  </text>
+  <text id="5" label="contour" startTime="0" endTime="3000" fillType="color" size="30.0" font="" wrapWidth="900" align="center">
+    <transform><location value="540.0,940.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="0" />
+      <property name="anchor" type="int" value="1" />
+      <property name="offset" type="vec2" value="0.000000,0.000000" />
+      <property name="angle" type="float" value="-30.000000" />
+      <property name="scale" type="float" value="-0.400000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="-0.500000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>Bob 80%</content>
+  </text>
+</scene>

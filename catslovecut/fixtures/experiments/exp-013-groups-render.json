@@ -1,0 +1,55 @@
+{
+ "id": "exp-013-groups-render",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare Motive's group rendering with a frame exported from AM, using groups no fixture with full media has.",
+ "generated_file": {
+  "file": "generated/android/5.0.273.1028427/19-groups.xml",
+  "source": "generated/android/5.0.273.1028427/19-groups-source.xml (hand-written)",
+  "method": "am-rewrite read the source into the model and wrote it with write_project.",
+  "parts": [
+   "intrinsic group, scaled 1.5 and rotated 20 degrees",
+   "color-filled group over a half-transparent shape",
+   "group with a vertical linear gradient fill",
+   "group with retime stretch whose scene is half as long, at 1500 ms",
+   "group at opacity 0.5 holding a rotated group"
+  ],
+  "bytes": 6768,
+  "sha256": "21ab0b5d79078963b15f58ddf160f120c6da039636544ee406a21af9ff9d86a9"
+ },
+ "steps": [
+  "Send 19-groups.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/19-groups [F05F971].png",
+   "compare_with": "am-render 19-groups.xml --ms 1500; listed in raw/reference-frames.json"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-067",
+   "status": "render_validated",
+   "text": "Motive's render matches AM's frame at 50.0 dB PSNR over RGBA; 98.9% of pixels are identical and the inside of every shape matches."
+  },
+  {
+   "id": "obs-068",
+   "status": "render_validated",
+   "text": "A group's gradient fill runs st up from the bottom edge: start 0,0 to end 0,1 is red at the bottom and blue at the top, the reverse of a shape's gradient. Pixels match within 1."
+  },
+  {
+   "id": "obs-069",
+   "status": "render_validated",
+   "text": "retime stretch, the color fill over a half-transparent shape (tex2d_solid), group opacity and a group inside a group match AM inside the shapes."
+  },
+  {
+   "id": "obs-070",
+   "status": "observed",
+   "text": "The remaining differences sit on shape edges, up to 64 levels on the scaled and rotated group and up to 45 on an unscaled one. Antialiasing differs in general, and AM draws a group's scene at its on-screen size while Motive draws it at the scene's own size."
+  }
+ ]
+}

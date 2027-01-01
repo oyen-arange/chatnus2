@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-014. am-rewrite turns it into 20-edges.xml, the file imported into AM. -->
+<scene title="20-edges" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="border-outside" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="180.0,180.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1"><color value="#ffffffff" /><size value="12.0" /></border>
+    <property name="size" type="vec2" value="90.0,90.0" />
+  </shape>
+  <shape id="2" label="border-inside" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="540.0,180.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <border direction="inside" id="1"><color value="#ffffeb3b" /><size value="12.0" /></border>
+    <property name="size" type="vec2" value="90.0,90.0" />
+  </shape>
+  <shape id="3" label="border-two" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="900.0,180.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1"><color value="#ffffffff" /><size value="10.0" /></border>
+    <border direction="inside" id="2"><color value="#ff1e88e5" /><size value="10.0" /></border>
+    <property name="size" type="vec2" value="90.0,90.0" />
+  </shape>
+  <shape id="4" label="border-three" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="180.0,540.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <border direction="outside" id="1"><color value="#ffffffff" /><size value="6.0" /></border>
+    <border direction="outside" id="2"><color value="#ff43a047" /><size value="14.0" /></border>
+    <border direction="inside" id="3"><color value="#ffffeb3b" /><size value="8.0" /></border>
+    <property name="size" type="vec2" value="90.0,90.0" />
+  </shape>
+  <shape id="5" label="shadow" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <fillColor value="#ffeeeeee" />
+    <shadow direction="outside"><color value="#ff000000" /><size value="10.0" /><offset value="25.0,25.0" /><opacity value="0.8" /></shadow>
+    <property name="size" type="vec2" value="90.0,90.0" />
+  </shape>
+  <embedScene id="6" label="group-border-shadow" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="900.0,540.0,0.0" /></transform>
+    <border direction="centered" id="1"><color value="#ffff9800" /><size value="10.0" /></border>
+    <shadow direction="outside"><color value="#ff2196f3" /><size value="4.0" /><offset value="-15.0,15.0" /><opacity value="1.0" /></shadow>
+    <scene title="group-border-shadow" width="240" height="240" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="7" label="circle" startTime="0" endTime="3000" fillType="color">
+        <transform><location value="120.0,120.0,0.0" /></transform>
+        <fillColor value="#ffe53935" />
+        <path d="M 0.0 -80.0C 44.0 -80.0, 80.0 -44.0, 80.0 0.0C 80.0 44.0, 44.0 80.0, 0.0 80.0C -44.0 80.0, -80.0 44.0, -80.0 0.0C -80.0 -44.0, -44.0 -80.0, 0.0 -80.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+  <shape id="8" label="shape-centered-border" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="180.0,900.0,0.0" /></transform>
+    <fillColor value="#ffe53935" />
+    <border direction="centered" id="1"><color value="#ffffffff" /><size value="12.0" /></border>
+    <property name="size" type="vec2" value="90.0,90.0" />
+  </shape>
+  <shape id="9" label="stroke-open-round-arrow" startTime="0" endTime="3000" fillType="none">
+    <transform><location value="540.0,900.0,0.0" /></transform>
+    <path-stroke direction="centered" cap="round" join="round" end="arrow"><color value="#ffffffff" /><size value="14.0" /></path-stroke>
+    <path d="M -120.0 60.0L -60.0 -60.0L 0.0 60.0L 60.0 -60.0L 110.0 20.0" />
+  </shape>
+  <shape id="10" label="stroke-closed-miter" startTime="0" endTime="3000" fillType="color">
+    <transform><location value="900.0,900.0,0.0" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <path-stroke direction="centered" cap="butt" join="miter"><color value="#ffffeb3b" /><size value="10.0" /></path-stroke>
+    <path d="M 0.0 -100.0L 100.0 80.0L -100.0 80.0L 0.0 -100.0Z" />
+  </shape>
+</scene>

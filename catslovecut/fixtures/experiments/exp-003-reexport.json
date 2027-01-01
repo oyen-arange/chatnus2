@@ -1,0 +1,40 @@
+{
+  "id": "exp-003-reexport",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "transfer": "Sent from the phone to the Mac over WhatsApp.",
+  "baseline": "exp-001-baseline",
+  "steps": [
+    "In Your Projects, take the original 01-empty project from exp-001.",
+    "Without opening, editing or renaming it, export it as XML again."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/01-empty-reexport.xml", "compare_with": "01-empty.xml", "bytes": 521, "sha256": "3f43c28ae33e36a0065c6760f069f472dab070ebe048bde71d712a52d819c67a", "anonymized_sha256": "3f43c28ae33e36a0065c6760f069f472dab070ebe048bde71d712a52d819c67a"}
+  ],
+  "anonymization": {
+    "output_dir": "anonymized/android/5.0.273.1028427",
+    "method": "Copied unchanged. The file names no media."
+  },
+  "diff_summary": {
+    "01-empty-reexport vs 01-empty": ["export comment time (10:53 AM to 11:13 AM)", "scene modifiedTime (1796698383750 to 1796699617988)"]
+  },
+  "observations": [
+    {"id": "obs-016", "status": "observed", "text": "Exporting the same unchanged project again changes only the export comment time and scene modifiedTime. Every other byte is identical, including the title."},
+    {"id": "obs-017", "status": "observed", "text": "modifiedTime changed although the user did not open or edit the project. The new value (2026-12-08 11:13 WITA) matches the second export time."},
+    {"id": "obs-018", "status": "observed", "source": "user report, no file", "text": "Export > Project Package does not save a file. It uploads the project and shows a share link and a QR code. Not tested further: reading the package would mean fetching it from the Alight Motion server."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-006", "status": "unverified", "note": "Supported for the export comment and modifiedTime (obs-016). infoUpdated and layer id were not covered, because 01-empty has no layers."},
+    {"id": "hyp-008", "status": "unverified", "text": "Export sets scene modifiedTime to the export time.", "next_test": "Re-export 02-image without changes and check modifiedTime, infoUpdated and id."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "One re-export of one empty project."
+  ]
+}

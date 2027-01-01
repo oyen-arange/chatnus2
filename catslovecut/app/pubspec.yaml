@@ -1,0 +1,54 @@
+name: catslovecut
+description: "CatsLoveCut - motion graphics and video editor."
+publish_to: 'none'
+version: 0.1.1+2
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  ffi: ^2.2.0
+  file_picker: ^13.5.0
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.5.1
+  path_provider: ^2.1.6
+  video_player: ^2.14.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  config:
+    enable-swift-package-manager: false
+  # Alight Motion's effect and shape XML and text fonts, copied by tools/build_android_core.sh
+  # (git-ignored).
+  assets:
+    - assets/images/
+    - assets/am/effects/
+    # Images effects sample; Flutter lists each folder on its own.
+    - assets/am/effects/resource/
+    - assets/am/effects/textures/
+    - assets/am/shapes/
+    - assets/am/thumb/
+    - assets/am/fontdb.json
+    - assets/am/fontthumb/
+    - assets/am/fonts/
+    # AM's own icons, converted by tools/am_icons.py (git-ignored).
+    - assets/am/icons/
+  # Space Grotesk from AM's APK, for the start screen (copied by tools/build_android_core.sh).
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/am/ui-fonts/spacegrotesk_regular.ttf
+        - asset: assets/am/ui-fonts/spacegrotesk_medium.ttf
+          weight: 500
+        - asset: assets/am/ui-fonts/spacegrotesk_semibold.ttf
+          weight: 600
+        - asset: assets/am/ui-fonts/spacegrotesk_bold.ttf
+          weight: 700

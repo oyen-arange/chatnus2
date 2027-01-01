@@ -1,0 +1,203 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="37-shader-effects" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="dblur" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="108.000000,135.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.100000" />
+      <property name="angle" type="float" value="30.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="2" label="zoomblur3" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="324.000000,135.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.zoomblur3" locallyApplied="false">
+      <property name="strength" type="float" value="0.300000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="3" label="spinblur2" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,135.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.spinblur2" locallyApplied="false">
+      <property name="angle" type="float" value="20.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="4" label="boxblur3" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="756.000000,135.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.boxblur3" locallyApplied="false">
+      <property name="strength" type="float" value="0.300000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="5" label="chromaticzoomblur" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="972.000000,135.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.chromaticzoomblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.100000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="6" label="lightglow" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="108.000000,405.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.lightglow" locallyApplied="false">
+      <property name="strength" type="float" value="0.500000" />
+      <property name="threshold" type="float" value="0.300000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="7" label="softglow" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="324.000000,405.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.softglow" locallyApplied="false">
+      <property name="strength" type="float" value="0.300000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="8" label="glow" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,405.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.glow" locallyApplied="false">
+      <property name="radius" type="float" value="30.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="9" label="edgeglow" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="756.000000,405.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.edgeglow" locallyApplied="false">
+      <property name="strength" type="float" value="0.300000" />
+      <property name="smoothing" type="float" value="5.000000" />
+      <property name="threshold" type="float" value="0.700000" />
+      <property name="invert" type="bool" value="false" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="10" label="rgbsep" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="972.000000,405.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.rgbsep" locallyApplied="false">
+      <property name="strength" type="float" value="1.000000" />
+      <property name="angle" type="float" value="45.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="11" label="hueshift" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="108.000000,675.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.hueshift" locallyApplied="false">
+      <property name="hue" type="float" value="120.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="12" label="brightcont2" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="324.000000,675.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.brightcont2" locallyApplied="false">
+      <property name="brightness" type="float" value="0.300000" />
+      <property name="contrast" type="float" value="0.500000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="13" label="posterize" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,675.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.posterize" locallyApplied="false">
+      <property name="stepCount" type="float" value="4.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="14" label="threshold" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="756.000000,675.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.threshold" locallyApplied="false" />
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="15" label="vignette" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="972.000000,675.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.vignette" locallyApplied="false" />
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="16" label="swirl4" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="108.000000,945.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.swirl4" locallyApplied="false">
+      <property name="strength" type="float" value="0.300000" />
+      <property name="radius" type="float" value="0.500000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="17" label="wavewarp2" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="324.000000,945.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false" />
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="18" label="pixelate2" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,945.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.pixelate2" locallyApplied="false" />
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="19" label="pinchbulge2" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="756.000000,945.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.pinchbulge2" locallyApplied="false" />
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+  <shape id="20" label="kaleidoscope" startTime="0" endTime="3000" fillType="gradient" mediaFillMode="stretch">
+    <transform>
+      <location value="972.000000,945.000000,0.000000" />
+    </transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.000000,0.000000" end="1.000000,1.000000" />
+    <effect id="com.alightcreative.effects.kaleidoscope" locallyApplied="false">
+      <property name="offsetAngle" type="float" value="15.000000" />
+    </effect>
+    <path d="M -60.0 -60.0L 60.0 -60.0L 60.0 60.0L -60.0 60.0L -60.0 -60.0Z" />
+  </shape>
+</scene>

@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="36-overdraw" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="path-right" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="1060.000000,300.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffff9800" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.150000" />
+    </effect>
+    <path d="M -70.0 -70.0L 70.0 -70.0L 70.0 70.0L -70.0 70.0L -70.0 -70.0Z" />
+  </shape>
+  <shape id="2" label="path-off-top" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,-40.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff00bcd4" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.300000" />
+    </effect>
+    <path d="M -150.0 -30.0L 150.0 -30.0L 150.0 30.0L -150.0 30.0L -150.0 -30.0Z" />
+  </shape>
+  <shape id="3" label="middle-blur" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="540.000000,420.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe040fb" />
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.200000" />
+    </effect>
+    <path d="M 0.0 -70.0C 40.0 -70.0, 70.0 -40.0, 70.0 0.0C 70.0 40.0, 40.0 70.0, 0.0 70.0C -40.0 70.0, -70.0 40.0, -70.0 0.0C -70.0 -40.0, -40.0 -70.0, 0.0 -70.0Z" />
+  </shape>
+  <text id="4" label="text-bottom" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" size="40.000000" font="" wrapWidth="900" align="center">
+    <transform>
+      <location value="540.000000,1070.000000,0.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.200000" />
+    </effect>
+    <content>OVERDRAW</content>
+  </text>
+  <embedScene id="10" label="g-live" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="300.000000,720.000000,0.000000" />
+    </transform>
+    <scene title="g-live" width="400" height="200" exportWidth="400" exportHeight="200" precompose="dynamicResolution" bgcolor="#ff37474f" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="11" label="live-rect-left" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="0.000000,100.000000,0.000000" />
+        </transform>
+        <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+          <property name="strength" type="float" value="1.000000" />
+        </effect>
+        <property name="size" type="vec2" value="40.000000,60.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="20" label="g-path" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="780.000000,720.000000,0.000000" />
+    </transform>
+    <scene title="g-path" width="400" height="200" exportWidth="400" exportHeight="200" precompose="dynamicResolution" bgcolor="#ff37474f" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="21" label="path-rect-left" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+        <transform>
+          <location value="0.000000,100.000000,0.000000" />
+        </transform>
+        <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+          <property name="strength" type="float" value="1.000000" />
+        </effect>
+        <path d="M -40.0 -60.0L 40.0 -60.0L 40.0 60.0L -40.0 60.0L -40.0 -60.0Z" />
+      </shape>
+    </scene>
+  </embedScene>
+</scene>

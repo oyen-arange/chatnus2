@@ -1,0 +1,59 @@
+{
+  "id": "exp-011-import-add",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "purpose": "Import-test adding transform elements a layer does not have yet.",
+  "transform_child_order": {
+    "status": "observed",
+    "text": "Across 532 <transform> elements in our exports and the community files, children always follow this order: location, pivot, scale, skew, rotation, opacity. Any of them can be absent. No exception was seen."
+  },
+  "generated_file": {
+    "file": "generated/android/5.0.273.1028427/17-import-add.xml",
+    "source": "anonymized/android/5.0.273.1028427/14-transforms.xml (exp-006)",
+    "method": "Each new element is one line with the same indent and CRLF as its siblings, inserted at its place in the observed child order. am-diff showed the title change and six ElementAdded, nothing else.",
+    "edits": [
+      "scene title: 14-transforms -> 17-import-add",
+      "control (1787713697462): add <rotation value=\"-30.000000\" /> after location",
+      "fillred (1787713697468): add <opacity value=\"0.300000\" /> after location",
+      "rot45 (1787713697464): add <scale value=\"0.500000,0.500000\" /> between location and rotation",
+      "opa50 (1787713697465): add <skew value=\"0.261799,0.000000\" /> between location and opacity",
+      "skewx20 (1787713697466): add <opacity value=\"0.700000\" /> after skew",
+      "size100 (1787713697463): add <rotation value=\"-60.000000\" /> after scale"
+    ],
+    "bytes": 3460,
+    "sha256": "1077017ebf613e82b807a3d4b97d32a2652d2f74e05c880907707ad4c8764f8c"
+  },
+  "steps": [
+    "Send 17-import-add.xml to the phone over WhatsApp and import it into Alight Motion.",
+    "Check each edited layer, including that its existing values did not change.",
+    "Export the imported project as XML (17-import-add-reexport.xml). Its Exported line shows 01:01 PM, so it is an app export."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/17-import-add-reexport.xml", "compare_with": "generated/.../17-import-add.xml", "bytes": 3460, "sha256": "d8f7d2be0891e82c98ac1e9391995600bf6a41ae1bd8b84e64692a60eacf5dcc", "anonymized_sha256": "d8f7d2be0891e82c98ac1e9391995600bf6a41ae1bd8b84e64692a60eacf5dcc"}
+  ],
+  "anonymization": {"output_dir": "anonymized/android/5.0.273.1028427", "method": "Copied unchanged. The file names no media."},
+  "diff_summary": {
+    "generated -> reexport": ["export comment time (volatile)", "scene modifiedTime (volatile)"]
+  },
+  "observations": [
+    {"id": "obs-059", "status": "import_validated", "text": "The file with six added transform elements imported with no error."},
+    {"id": "obs-060", "status": "visually_validated", "text": "User report: control rotation +30, fillred opacity 30%, opa50 X skew 15 with opacity still 50%, skewx20 opacity 70% with skew still 20, rot45 rotation still +45, size100 rotation +60."},
+    {"id": "obs-061", "status": "observed", "text": "rot45 (100 x 100 after the added scale, rotated 45) shows width and height 141.4 x 141.4; size100 (100 x 100, rotated 60) shows 136.6 x 136.6. Both equal the bounding box of the rotated square: 100 x (|cos| + |sin|)."},
+    {"id": "obs-062", "status": "observed", "text": "The app's re-export kept the added elements in the same place and format: it differs from the generated file only in the export comment time and scene modifiedTime."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-014", "status": "unverified", "note": "Refined by obs-061: shape size is 2 x size x scale; the UI width and height show the bounding box after rotation, w|cos| + h|sin| by w|sin| + h|cos|."}
+  ],
+  "transformations_validated": [
+    {"operation": "Add a static rotation, opacity, scale or skew element to a top-level shape's transform", "validation_level": 5, "scope": "Transform already had location (and in some cases another element); the new element was placed by the observed child order with the siblings' indent. Not tested: adding location or pivot, adding to an empty or missing transform."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 5,
+  "confidence": "import_validated",
+  "limitations": [
+    "One import of one small project, visual check by the user without screenshots."
+  ]
+}

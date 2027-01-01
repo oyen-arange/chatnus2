@@ -1,0 +1,68 @@
+{
+  "id": "exp-010-import-multi",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "purpose": "Import-test five more kinds of value edits at once, one per layer.",
+  "generated_file": {
+    "file": "generated/android/5.0.273.1028427/16-import-multi.xml",
+    "source": "anonymized/android/5.0.273.1028427/14-transforms.xml (exp-006)",
+    "method": "Byte replacement scoped to one <shape> block per edit, each checked to occur exactly once. am-diff showed exactly the six planned changes.",
+    "edits": [
+      "scene title: 14-transforms -> 16-import-multi",
+      "control (1787713697462) location value: 540,960,0 -> 300,500,0",
+      "opa50 (1787713697465) opacity value: 0.5 -> 0.2",
+      "fillred (1787713697468) fillColor value: #fffd0000 -> #ff0000ff",
+      "size100 (1787713697463) scale value: 0.5,0.5 -> 1.5,0.5",
+      "skewx20 (1787713697466) skew value: 0.349066,0 -> 0.523599,0 (30 degrees on x)"
+    ],
+    "bytes": 3227,
+    "sha256": "2bd7ef117d4624666747d853e784b903f199e383f863764b5c70df918ae915ab"
+  },
+  "steps": [
+    "Send 16-import-multi.xml to the phone over WhatsApp and import it into Alight Motion.",
+    "Check each edited layer against the expected result.",
+    "Export the imported project as XML (16-import-multi-reexport.xml).",
+    "As in exp-009, the first file saved under that name was byte-identical to the generated file. The user exported again from the app and replaced it."
+  ],
+  "expected_in_app": {
+    "control": "moved up and to the left of center",
+    "opa50": "opacity 20%",
+    "fillred": "pure blue",
+    "size100": "width 300, height 100",
+    "skewx20": "X skew 30"
+  },
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/16-import-multi-reexport.xml", "compare_with": "generated/.../16-import-multi.xml", "bytes": 3227, "sha256": "b607c579239a2916fc5d1a2ed21974afa408b450db716247dc0c19e5ffef9041", "anonymized_sha256": "b607c579239a2916fc5d1a2ed21974afa408b450db716247dc0c19e5ffef9041"}
+  ],
+  "anonymization": {"output_dir": "anonymized/android/5.0.273.1028427", "method": "Copied unchanged. The file names no media."},
+  "diff_summary": {
+    "generated -> reexport": ["export comment time (volatile)", "scene modifiedTime (volatile)"]
+  },
+  "observations": [
+    {"id": "obs-056", "status": "import_validated", "text": "The file with five value edits imported with no error."},
+    {"id": "obs-057", "status": "visually_validated", "text": "User report: every layer matched the expected result: control moved up-left, opa50 at 20%, fillred pure blue, size100 300 x 100, skewx20 X skew 30."},
+    {"id": "obs-058", "status": "observed", "text": "The app's re-export differs from the generated file only in the export comment time and scene modifiedTime."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-002", "status": "unverified", "note": "Supported for opaque colors: #ff0000ff shows as pure blue, so the last six digits are RRGGBB. The alpha byte was ff and was not varied."},
+    {"id": "hyp-014", "status": "unverified", "note": "Supported: size 100,100 with scale 1.5,0.5 shows as width 300, height 100."},
+    {"id": "hyp-016", "status": "unverified", "note": "Supported: skew 0.523599 rad shows as X skew 30."}
+  ],
+  "transformations_validated": [
+    {"operation": "Set the static location of a top-level shape", "validation_level": 5, "scope": "x and y changed, z kept 0. The coordinates the UI shows were not recorded."},
+    {"operation": "Set the static opacity of a top-level shape that already has an opacity element", "validation_level": 5, "scope": "0.2 tested; values come from 0 to 1 in all samples."},
+    {"operation": "Set the fill color of a color-filled top-level shape", "validation_level": 5, "scope": "Opaque colors only (alpha ff)."},
+    {"operation": "Set the static scale of a top-level shape that already has a scale element", "validation_level": 5, "scope": "Positive, non-uniform values tested. Negative scale (seen in community files) not tested."},
+    {"operation": "Set the static skew of a top-level shape that already has a skew element", "validation_level": 5, "scope": "Radians; x 30 degrees tested, y 0."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 5,
+  "confidence": "import_validated",
+  "limitations": [
+    "One import of one small project, visual check by the user without screenshots.",
+    "Adding transform elements a layer does not have yet is still untested."
+  ]
+}

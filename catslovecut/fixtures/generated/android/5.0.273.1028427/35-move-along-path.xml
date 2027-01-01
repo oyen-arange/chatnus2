@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="35-move-along-path" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="path-circle" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".circle">
+    <transform>
+      <location value="280.000000,290.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff455a64" />
+    <property name="size" type="vec2" value="160.000000,160.000000" />
+  </shape>
+  <shape id="2" label="along-circle" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform />
+    <fillColor value="#ffe53935" />
+    <effect id="com.alightcreative.effect.movealongpath" locallyApplied="false">
+      <property name="progress" type="float" value="0.300000" />
+      <property name="angle" type="float" value="15.000000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="inset" type="float" value="20.000000" />
+      <property name="offset" type="vec2" value="10.000000,-5.000000" />
+    </effect>
+    <property name="size" type="vec2" value="30.000000,12.000000" />
+  </shape>
+  <shape id="3" label="path-curve" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch">
+    <transform>
+      <location value="780.000000,290.000000,0.000000" />
+      <rotation value="10.000000" />
+    </transform>
+    <fillColor value="#ff37474f" />
+    <path d="M -200.0 0.0C -100.0 -180.0, 100.0 180.0, 200.0 0.0L 200.0 40.0L -200.0 40.0L -200.0 0.0Z" />
+  </shape>
+  <shape id="4" label="along-curve-2" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="500.000000,500.000000,0.000000" />
+      <rotation value="5.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <effect id="com.alightcreative.effect.movealongpath2" locallyApplied="false">
+      <property name="progress" type="float" value="0.150000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="inset" type="float" value="-10.000000" />
+    </effect>
+    <property name="size" type="vec2" value="24.000000,10.000000" />
+  </shape>
+  <shape id="5" label="along-rect-below" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".circle">
+    <transform />
+    <fillColor value="#ffffeb3b" />
+    <effect id="com.alightcreative.effect.movealongpath" locallyApplied="false">
+      <property name="progress" type="float" value="0.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="tangent" type="bool" value="false" />
+      <property name="inset" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="10.000000,10.000000" />
+  </shape>
+  <shape id="6" label="parent-rect" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="540.000000,780.000000,0.000000" />
+      <rotation value="20.000000" />
+    </transform>
+    <fillColor value="#ff546e7a" />
+    <property name="size" type="vec2" value="250.000000,120.000000" />
+  </shape>
+  <shape id="7" label="along-parent-3" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" parent="6" s=".rect">
+    <transform>
+      <pivot value="12.000000,6.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <effect id="com.alightcreative.effect.movealongpath3" locallyApplied="false">
+      <property name="progress" type="float" value="0.450000" />
+      <property name="angle" type="float" value="30.000000" />
+      <property name="tangent" type="bool" value="true" />
+      <property name="inset" type="float" value="15.000000" />
+    </effect>
+    <property name="size" type="vec2" value="28.000000,14.000000" />
+  </shape>
+</scene>

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-033: four effects that draw over most of the frame, each on a 100 px gradient square at the centre for one second of its own (0-1, 1-2, 2-3, 3-4 s). am-rewrite turns it into 46-effects-wide.xml, the file imported into AM. -->
+<scene title="46-effects-wide" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796900000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="radialshadow2" startTime="0" endTime="1000" fillType="gradient">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.radialshadow2" locallyApplied="false" />
+  </shape>
+  <shape id="2" label="hextile" startTime="1000" endTime="2000" fillType="gradient">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.hextile" locallyApplied="false" />
+  </shape>
+  <shape id="3" label="fillbehind" startTime="2000" endTime="3000" fillType="gradient">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.fillbehind" locallyApplied="false" />
+  </shape>
+  <shape id="4" label="shapefield" startTime="3000" endTime="4000" fillType="gradient">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <gradient type="linear" startColor="#ffe53935" endColor="#ff1e88e5" start="0.0,0.0" end="1.0,1.0" />
+    <path d="M -50.0 -50.0L 50.0 -50.0L 50.0 50.0L -50.0 50.0Z" />
+    <effect id="com.alightcreative.effects.shapefield" locallyApplied="false" />
+  </shape>
+</scene>

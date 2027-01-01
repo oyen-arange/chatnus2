@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="39-audio" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="4000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <media uri="content://media/external/audio/media/144783" filename="motive-39-sweep.wav" title="motive-39-sweep.wav" type="audio/x-wav" duration="4000000" />
+  <media uri="content://media/external/video/media/144784" filename="motive-39-tone.mp4" title="motive-39-tone.mp4" type="video/mp4" duration="2500000" width="640" height="360" />
+  <audio id="3900000001" label="sweep" startTime="0" endTime="4000" src="content://media/external/audio/media/144783" outTime="4000" mediaFillMode="fill">
+    <gain>
+      <kf t="0.000000" v="0.000000" />
+      <kf t="0.500000" v="1.000000" />
+    </gain>
+  </audio>
+  <shape id="3900000002" label="tone" startTime="1000" endTime="3000" fillType="media" fillVideo="content://media/external/video/media/144784" inTime="250" outTime="2250" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+    </transform>
+    <gain value="0.500000" />
+    <property name="size" type="vec2" value="640.000000,360.000000" />
+  </shape>
+</scene>

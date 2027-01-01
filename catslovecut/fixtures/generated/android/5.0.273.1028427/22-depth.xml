@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Motive
+-->
+<scene title="22-depth" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" totalTime="3000" fps="30" modifiedTime="1796800000000" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="nearer-blue" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,300.000000,-300.000000" />
+    </transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="50.000000,50.000000" />
+  </shape>
+  <shape id="2" label="near-red" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,300.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="80.000000,80.000000" />
+  </shape>
+  <shape id="3" label="far-green" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,300.000000,400.000000" />
+    </transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="120.000000,120.000000" />
+  </shape>
+  <shape id="4" label="behind-camera" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="800.000000,300.000000,-1000.000000" />
+    </transform>
+    <property name="size" type="vec2" value="60.000000,60.000000" />
+  </shape>
+  <shape id="5" label="z-keyframed" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="800.000000,300.000000,0.000000" />
+        <kf t="1.000000" v="800.000000,300.000000,600.000000" />
+      </location>
+    </transform>
+    <fillColor value="#ffff9800" />
+    <property name="size" type="vec2" value="60.000000,60.000000" />
+  </shape>
+  <shape id="6" label="parent-z" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+    <transform>
+      <location value="300.000000,800.000000,200.000000" />
+      <scale value="1.500000,1.500000" />
+      <rotation value="90.000000" />
+    </transform>
+    <fillColor value="#ff8e24aa" />
+    <property name="size" type="vec2" value="50.000000,50.000000" />
+  </shape>
+  <shape id="7" label="child-oscillating" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" parent="6" s=".rect">
+    <transform>
+      <location value="200.000000,0.000000,100.000000" />
+    </transform>
+    <fillColor value="#ffffeb3b" />
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="90.000000" />
+      <property name="freq" type="float" value="1.000000" />
+      <property name="mag" type="float" value="60.000000" />
+    </effect>
+    <property name="size" type="vec2" value="30.000000,15.000000" />
+  </shape>
+  <embedScene id="8" label="group-depth" startTime="0" endTime="3000" fillType="intrinsic" mediaFillMode="stretch">
+    <transform>
+      <location value="800.000000,800.000000,0.000000" />
+    </transform>
+    <scene title="group-depth" width="300" height="300" exportWidth="300" exportHeight="300" precompose="dynamicResolution" bgcolor="#00000000" totalTime="3000" fps="30" modifiedTime="0" amver="1028427" ffver="106" am="com.alightcreative.motion/5.0.273.1028427" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="9" label="inner-near" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="150.000000,150.000000,0.000000" />
+        </transform>
+        <property name="size" type="vec2" value="20.000000,20.000000" />
+      </shape>
+      <shape id="10" label="inner-far" startTime="0" endTime="3000" fillType="color" mediaFillMode="stretch" s=".rect">
+        <transform>
+          <location value="100.000000,150.000000,300.000000" />
+        </transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="80.000000,80.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+</scene>

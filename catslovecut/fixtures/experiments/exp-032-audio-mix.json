@@ -1,0 +1,79 @@
+{
+ "id": "exp-032-audio-mix",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "Infinix X6873, driven over adb",
+ "date": "2026-12-10",
+ "purpose": "Compare Motive's audio mix with the sound of an MP4 exported from AM. Code reading (kDk.h.j from smali, mg9, mCs, Kl2, sf, be5) says AM decodes each clip to 16-bit at its own rate, applies the element's gain in 50 ms steps with a linear ramp, resamples with libsamplerate's SRC_LINEAR, copies mono to both channels and adds tracks with 16-bit clipping, at 48 kHz stereo.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/39-audio.xml",
+   "source": "generated/android/5.0.273.1028427/39-audio-source.xml, written by hand",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "An audio layer 'sweep' from 0 to 4000 ms playing 39-sweep.wav, gain keyframes 0 at t=0 and 1 at t=0.5 (a linear ramp over the first 2 s).",
+    "A video layer 'tone' from 1000 to 3000 ms playing 39-tone.mp4 from inTime 250 to outTime 2250, gain 0.5.",
+    "Media are named by the phone's content URIs: audio 144783 and video 144784."
+   ],
+   "bytes": 1423,
+   "sha256": "4e080d7d1e527aef90e1bb98b036ea99aa8520c773104ab5a5a760af708c94c4"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/39-sweep.wav",
+   "source": "ffmpeg aevalsrc",
+   "method": "4 s, 44.1 kHz stereo 16-bit PCM. Left: 0.4 x exponential sine sweep from 200 to 4000 Hz. Right: 0.3 x 440 Hz sine.",
+   "bytes": 705678,
+   "sha256": "a499594ecde996f18a1617387aadeb1c30a8d57209b90def83d3977f5b5ced1a"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/39-tone.mp4",
+   "source": "ffmpeg lavfi color + sine",
+   "method": "2.5 s, 640x360 24 fps H.264 with mono 48 kHz AAC at 192 kb/s: a 1000 Hz sine of amplitude 0.125 x 0.6 = 0.075.",
+   "bytes": 49002,
+   "sha256": "c160c8ac79ef56a92b95f66f73cccc129d41130095b9e693b59951c4645dc628"
+  }
+ ],
+ "steps": [
+  "Push 39-sweep.wav to /sdcard/Music and 39-tone.mp4 to /sdcard/Movies and scan them, which gave content ids 144783 and 144784.",
+  "Import 39-audio.xml into Alight Motion (Projects > Upload XML file). AM opens it in the template editor; continue to the timeline without replacing media.",
+  "Export the project as Video (MP4 1080p 30 fps) and save it.",
+  "Export the project as XML from the project list's menu, to check what AM kept."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/39-audio [01B3499].mp4",
+   "compare_with": "am-render 39-audio.xml --wav, mapping the content URIs with --media-file; render/tests/render.rs am_audio_export_matches_when_present"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/39-audio-am.xml",
+   "compare_with": "39-audio.xml"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-151",
+   "status": "confirmed",
+   "text": "AM's export audio is AAC at 48 kHz, stereo, about 192 kb/s, and the MP4 keeps the encoder's 2048 priming samples: AM's sound lags the timeline by exactly 2048 frames when decoded with ffmpeg."
+  },
+  {
+   "id": "obs-152",
+   "status": "confirmed",
+   "text": "Gain is linear amplitude and the keyframed ramp is followed: the sweep's level rises linearly to 2 s, then holds at 0.283 (left) and 0.212 (right) RMS. Applying the gain in 50 ms steps with a linear ramp inside each step matches slightly better (47.5 dB) than per-millisecond steps (47.0 dB)."
+  },
+  {
+   "id": "obs-153",
+   "status": "confirmed",
+   "text": "A video fill's own sound plays with its element's gain, trimmed by inTime and placed at startTime: the tone is at amplitude 0.0375 (0.075 x 0.5) from 1 to 3 s, in phase with the model."
+  },
+  {
+   "id": "obs-154",
+   "status": "confirmed",
+   "text": "Resampling lags one source sample: libsamplerate's SRC_LINEAR starts from a copy of the first input sample. Without the lag the 44.1 kHz sweep was 1.088 frames off and the left channel fell to 28 dB at 4 kHz; with it the lag is exactly 2048 and the high end matches at 50 dB. A source already at 48 kHz is not resampled: the 48 kHz tone has no such lag."
+  },
+  {
+   "id": "obs-155",
+   "status": "confirmed",
+   "text": "With all of the above, Motive's mix matches AM's export at 47.6 dB (left) and 44.5 dB (right), about what AAC at 192 kb/s allows. AM's XML export of the project was unchanged except that it left out the <media> elements."
+  }
+ ]
+}

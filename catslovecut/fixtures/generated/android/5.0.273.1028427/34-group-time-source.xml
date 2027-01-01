@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-027: when a group draws its scene under timequant and in repeat copies at other times. am-rewrite turns it into 34-group-time.xml, the file imported into AM. Each group holds a 300x100 scene in which a yellow bar moves from x 30 to 270 over its 3 s. -->
+<scene title="34-group-time" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1797000000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <embedScene id="1" label="g-plain" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="540.0,150.0,0.0" /></transform>
+    <scene title="g-plain" width="300" height="100" precompose="dynamicResolution" bgcolor="#ff37474f" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="2" label="mover" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location><kf t="0.0" v="30.0,50.0,0.0" /><kf t="1.0" v="270.0,50.0,0.0" /></location></transform>
+        <fillColor value="#ffffeb3b" />
+        <property name="size" type="vec2" value="30.0,60.0" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="3" label="g-quant-0.8" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="540.0,300.0,0.0" /></transform>
+    <scene title="g-quant" width="300" height="100" precompose="dynamicResolution" bgcolor="#ff37474f" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="4" label="mover" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location><kf t="0.0" v="30.0,50.0,0.0" /><kf t="1.0" v="270.0,50.0,0.0" /></location></transform>
+        <fillColor value="#ffffeb3b" />
+        <property name="size" type="vec2" value="30.0,60.0" />
+      </shape>
+    </scene>
+    <effect id="com.alightcreative.effects.timequant" locallyApplied="false">
+      <property name="stepsPerSecond" type="float" value="0.800000" />
+    </effect>
+  </embedScene>
+  <embedScene id="5" label="g-repeat-time" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="540.0,500.0,0.0" /></transform>
+    <scene title="g-repeat" width="300" height="100" precompose="dynamicResolution" bgcolor="#ff37474f" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="6" label="mover" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location><kf t="0.0" v="30.0,50.0,0.0" /><kf t="1.0" v="270.0,50.0,0.0" /></location></transform>
+        <fillColor value="#ffffeb3b" />
+        <property name="size" type="vec2" value="30.0,60.0" />
+      </shape>
+    </scene>
+    <effect id="com.alightcreative.effects.repeat" locallyApplied="false">
+      <property name="count" type="float" value="3.000000" />
+      <property name="time" type="float" value="10.000000" />
+      <property name="offset" type="vec2" value="0.000000,140.000000" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+    </effect>
+  </embedScene>
+</scene>

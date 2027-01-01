@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- Hand-written input for exp-015. am-rewrite turns it into 21-parenting-mask.xml, the file imported into AM. -->
+<scene title="21-parenting-mask" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff202020" fps="30" modifiedTime="1796800000000" ffver="106" retime="freeze" retimeAdaptFPS="false">
+  <shape id="1" label="parent-turning" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform>
+      <location value="150.0,150.0,0.0" />
+      <rotation><kf t="0.0" v="0.0" /><kf t="1.0" v="60.0" /></rotation>
+      <scale value="1.3,1.3" />
+    </transform>
+    <fillColor value="#ffe53935" />
+    <property name="size" type="vec2" value="50.0,50.0" />
+  </shape>
+  <shape id="2" label="child" parent="1" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="110.0,0.0,0.0" /><rotation value="15.0" /></transform>
+    <fillColor value="#ffffeb3b" />
+    <property name="size" type="vec2" value="30.0,12.0" />
+  </shape>
+  <shape id="3" label="parent-pivot" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="480.0,130.0,0.0" /><pivot value="20.0,20.0" /><rotation value="45.0" /></transform>
+    <fillColor value="#ff1e88e5" />
+    <property name="size" type="vec2" value="40.0,40.0" />
+  </shape>
+  <shape id="4" label="child-pivot" parent="3" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="70.0,30.0,0.0" /><pivot value="-10.0,0.0" /><rotation value="-20.0" /><scale value="0.8,0.8" /></transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="25.0,25.0" />
+  </shape>
+  <shape id="5" label="grandchild" parent="4" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="60.0,0.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <property name="size" type="vec2" value="15.0,8.0" />
+  </shape>
+  <nullobj id="6" label="null-spinning" startTime="0" endTime="3000" type="perspective">
+    <transform><location value="900.0,180.0,0.0" /></transform>
+    <effect id="com.alightcreative.effects.spin"><property name="rpm" type="float" value="10.0" /></effect>
+  </nullobj>
+  <shape id="7" label="child-of-null" parent="6" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="100.0,0.0,0.0" /></transform>
+    <fillColor value="#ffff9800" />
+    <property name="size" type="vec2" value="30.0,15.0" />
+  </shape>
+  <embedScene id="8" label="group-mask" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="180.0,540.0,0.0" /></transform>
+    <scene title="group-mask" width="360" height="360" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="9" label="red" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="120.0,180.0,0.0" /></transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="60.0,150.0" />
+      </shape>
+      <shape id="10" label="blue" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="240.0,180.0,0.0" /></transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="60.0,150.0" />
+      </shape>
+      <shape id="11" label="mask-circle" blending="mask" startTime="0" endTime="3000" fillType="color" s=".circle">
+        <transform><location value="180.0,180.0,0.0" /><opacity value="0.6" /></transform>
+        <fillColor value="#ffffffff" />
+        <property name="size" type="vec2" value="110.0,110.0" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="12" label="group-exclude" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="540.0,540.0,0.0" /></transform>
+    <scene title="group-exclude" width="360" height="360" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="13" label="red" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="120.0,180.0,0.0" /></transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="60.0,150.0" />
+      </shape>
+      <shape id="14" label="blue" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="240.0,180.0,0.0" /></transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="60.0,150.0" />
+      </shape>
+      <shape id="15" label="exclude-rect" blending="exclude" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="180.0,180.0,0.0" /><rotation value="20.0" /></transform>
+        <fillColor value="#ffffffff" />
+        <property name="size" type="vec2" value="50.0,120.0" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="16" label="group-mask-with-effect" startTime="0" endTime="3000" fillType="intrinsic">
+    <transform><location value="900.0,540.0,0.0" /></transform>
+    <scene title="group-mask-with-effect" width="360" height="360" precompose="dynamicResolution" bgcolor="#00000000" fps="30" retime="off" retimeAdaptFPS="false">
+      <shape id="17" label="red" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="120.0,180.0,0.0" /></transform>
+        <fillColor value="#ffe53935" />
+        <property name="size" type="vec2" value="60.0,150.0" />
+      </shape>
+      <shape id="18" label="blue" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="240.0,180.0,0.0" /></transform>
+        <fillColor value="#ff1e88e5" />
+        <property name="size" type="vec2" value="60.0,150.0" />
+      </shape>
+      <shape id="19" label="mask-inverted" blending="mask" startTime="0" endTime="3000" fillType="color" s=".rect">
+        <transform><location value="180.0,180.0,0.0" /></transform>
+        <fillColor value="#ffffffff" />
+        <effect id="com.alightcreative.effects.invert" />
+        <property name="size" type="vec2" value="80.0,80.0" />
+      </shape>
+    </scene>
+  </embedScene>
+  <shape id="20" label="green-band" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="540.0,940.0,0.0" /></transform>
+    <fillColor value="#ff43a047" />
+    <property name="size" type="vec2" value="500.0,60.0" />
+  </shape>
+  <shape id="21" label="root-mask" blending="mask" startTime="0" endTime="3000" fillType="color" s=".rect">
+    <transform><location value="540.0,470.0,0.0" /></transform>
+    <fillColor value="#ffffffff" />
+    <property name="size" type="vec2" value="540.0,470.0" />
+  </shape>
+</scene>

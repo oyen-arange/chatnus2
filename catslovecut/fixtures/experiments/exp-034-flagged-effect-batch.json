@@ -1,0 +1,144 @@
+{
+ "id": "exp-034-flagged-effect-batch",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "Infinix X6873, driven over adb",
+ "date": "2026-12-10",
+ "purpose": "Check the deprecated, experimental and internal effects that no AM frame had covered, 121 in all (growparts, morphpath and shakeparts are scripts left out on purpose), at their default parameters, against frames exported from AM. AM only uses these flags to hide effects from its effect browser and to label them on a layer; it renders them like any other effect.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/47-effects-a.xml",
+   "source": "generated/android/5.0.273.1028427/47-effects-a-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: cube, flip, flip2, heart, spherize, triprism, boxblur, boxblur2, chromaticvortexblur, fastboxblur, lensblur, motionblur, motionblur2, motionblur3, spinblur, vortexblur, zoomblur, zoomblur2, brightcont, cartoon, coloradj.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient carrying one effect at its defaults."
+   ],
+   "bytes": 10963,
+   "sha256": "9acb0c4a90ea066db0ad7579ff858e1f32c2d19a2c0c2ce9ea1a4085bef4ac0c"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/48-effects-b.xml",
+   "source": "generated/android/5.0.273.1028427/48-effects-b-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: colorhot2, colortint, colortune, diff, longshadow, radialshadow, rgb-gamma, rgb-mixer, gradientoverlay, spotcolor, glass, circularripple, displacemap, displacemap2, fractalwarp, fractalwarp2, fractalwarp3, gradientdisplace, pinchbulge, pixelate, swirl.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient carrying one effect at its defaults."
+   ],
+   "bytes": 11010,
+   "sha256": "d0c19d11a37a4268e200883c56feecb38775954e386f2bdf4a94b9e855fa1bd5"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/49-effects-c.xml",
+   "source": "generated/android/5.0.273.1028427/49-effects-c-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: swirl2, swirl3, tilerotate, tileshift, turbulentdisplace, turbulentdisplace2, vrcombined, wavewarp, findedges-edgeglow, differencematte, lumakey, lumakey2, wipe, mattechoke, blink, checkerdissolve, flicker, pulseopacity, blocknoise, checker, clouds.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient carrying one effect at its defaults."
+   ],
+   "bytes": 11013,
+   "sha256": "193b39e083e0494cb01869714585e1287464262047a7d63c195d6d88bcff70ad"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/50-effects-d.xml",
+   "source": "generated/android/5.0.273.1028427/50-effects-d-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: clouds2, dots, grid, irridescence, noise, noise2, ridges, simplestars, starfield, starfield2, turbulence, voronoi, facemotion, oscillate2, perlindisplace, pulsate, shake, stretch, swing, color, colorburn.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient carrying one effect at its defaults."
+   ],
+   "bytes": 10927,
+   "sha256": "13dad3d25490a49df2c51b3b4a36977155818ae517a2d188c30ccc040a41286b"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/51-effects-e.xml",
+   "source": "generated/android/5.0.273.1028427/51-effects-e-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: colordodge, colormultiply, darken, darkercolor, diff, divide, exclusion, hardlight, hue, lighten, lightercolor, linearburn, lineardodge, linearlight, luminance, overlay, pinlight, saturation, softlight, softoverlay, subtract.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient carrying one effect at its defaults."
+   ],
+   "bytes": 10931,
+   "sha256": "a57524d275d9b904eca936b0d1372d40c45df60364a2be58931d4d272a61bc4b"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/52-effects-f.xml",
+   "source": "generated/android/5.0.273.1028427/52-effects-f-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 6x4 grid of cells 180 px wide and 270 px high, filled row by row: vividlight, outline, outlinebad, outlinebasic, shadow, test, test3, testblur, border, border-center, border-inside, border-outside, border-three, border-two, shadow.",
+    "Each cell holds a 100 px square path with a diagonal red to blue gradient carrying one effect at its defaults."
+   ],
+   "bytes": 7967,
+   "sha256": "1ed498acdc18b154cb534c6af19f25d1189a579f37b8fab495b5e16cb593f659"
+  },
+  {
+   "file": "generated/android/5.0.273.1028427/53-effects-wide.xml",
+   "source": "generated/android/5.0.273.1028427/53-effects-wide-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "One 100 px square path with a diagonal red to blue gradient at the centre, from 0 to 3 s, carrying layernormtest at its defaults. It draws over the whole frame, so it has a file of its own."
+   ],
+   "bytes": 926,
+   "sha256": "8cea2814704d47b5219be23d9b4618c033e0940811ef56dd538060e8420d5228"
+  }
+ ],
+ "steps": [
+  "Push the seven XML files to /sdcard/Download.",
+  "Import each into Alight Motion (Projects > Upload XML file, Downloads, search by name).",
+  "Drag the timeline until the playhead reads 01:15 (frame 45, 1500 ms).",
+  "Export Current Frame as PNG and Save; pull it from /sdcard/Pictures/Alight Motion/."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/47-effects-a [7D3CFC2].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/48-effects-b [637AA82].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/49-effects-c [43EAD04].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/50-effects-d [7CFF454].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/51-effects-e [F4902DA].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/52-effects-f [439ED34].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  },
+  {
+   "file": "raw/android/5.0.273.1028427/53-effects-wide [CD30619].png",
+   "compare_with": "render/tests/render.rs am_reference_frames_match_when_present (fixtures/raw/reference-frames.json), and per-cell PSNR"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-160",
+   "status": "confirmed",
+   "text": "Of the 121 effects, 107 match AM at their defaults with every pixel within 9 levels, most within 1 or 2: fixtures 47 (62.0 dB), 51 (69.6 dB, all 21 internal blend effects), 52 (70.1 dB, internal borders, outlines and test effects) and 53 (60.1 dB, layernormtest). findedges-edgeglow is the loosest, with 9 levels on 0.08% of its cell."
+  },
+  {
+   "id": "obs-161",
+   "status": "observed",
+   "text": "Fourteen effects keep their structure but differ in random detail: fractalwarp, fractalwarp2, fractalwarp3, tileshift, checkerdissolve, blocknoise, clouds, clouds2, dots, irridescence, noise, noise2, simplestars and voronoi (fractalwarp and simplestars only on 0.07% and 0.05% of their cells). Each draws its randomness from a fract(sin()) GLSL hash, the same cause as obs-157 (inferred from the shaders)."
+  },
+  {
+   "id": "obs-162",
+   "status": "confirmed",
+   "text": "The border effects scale with the scene: internal.border-outside at size 40 draws a 21 px border in a 1080 scene and a 41 px border in a 2160 scene, in AM's exports and in Motive. AM's editor preview, larger or smaller than the scene, shows the same border at its scale (23 px of view for both probes). Motive's half-size render draws it at 11 px."
+  },
+  {
+   "id": "obs-163",
+   "status": "observed",
+   "text": "At half size, the default 5 px borders and outlines in fixture 52 come out thicker than the full frame scaled down (cells at 16 to 27 dB). The shaders keep at least one sample and a 1.5 px antialias ramp, so lines this thin cannot shrink in step (cause inferred, not checked against an AM preview at reduced resolution). The half-size bar for fixture 52 is 25 dB."
+  }
+ ]
+}

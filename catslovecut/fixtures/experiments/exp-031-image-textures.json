@@ -1,0 +1,52 @@
+{
+ "id": "exp-031-image-textures",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "Infinix X6873, driven over adb",
+ "date": "2026-12-10",
+ "purpose": "Compare the shader effects that sample an image from AM's effects folder (bumpmap, bumpmap2, grunge, volumetricclouds, test2) with one frame exported from AM. AM loads each image with loadImageFromUri(..., true), which mirrors it left to right, and uploads it with linear filtering and GL_REPEAT.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/38-image-textures.xml",
+   "source": "generated/android/5.0.273.1028427/38-image-textures-source.xml, written by a script",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "A 4x3 grid of cells 270 px wide and 360 px high. Each holds a 200 px square path filled with a diagonal linear gradient from red to blue.",
+    "Row 1: bumpmap2 with imgNo 2 (canvas), 3 (leather), 4 (mud), 5 (parchment).",
+    "Row 2: bumpmap2 with imgNo 6 (wood), 7 (weave); bumpmap (deprecated) with imgNo 2; grunge at its defaults.",
+    "Row 3: grunge with strength 1; volumetricclouds (experimental) with density 0.5; test2 (deprecated test effect); no effect.",
+    "Parameters not listed keep their defaults."
+   ],
+   "bytes": 7154,
+   "sha256": "bc94560465199e5c1d1b575539267e43487b3fbbd83cd739f4a2977dfe4e6a8d"
+  }
+ ],
+ "steps": [
+  "Send 38-image-textures.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/38-image-textures [214C0C4].png",
+   "compare_with": "am-render 38-image-textures.xml --ms 1500; listed in raw/reference-frames.json (59.2 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-148",
+   "status": "confirmed",
+   "text": "AM samples an effect's src image turned 180 degrees from the file as Motive's effect shaders read textures: loadImageFromUri(..., true) mirrors it left to right, and GL takes the bitmap's top row as row 0, which Motive's shaders read as the bottom row, as they read render targets. Unflipped or flipped one way, the cells are 18 to 30 dB; turned 180 degrees, 61 to 69 dB."
+  },
+  {
+   "id": "obs-149",
+   "status": "confirmed",
+   "text": "A pass effect sees the outer effect's default for a parameter the XML leaves out, not its own: grunge without a strength property blurs with grunge's 0.35, not gaussianblur's 0.15 (27.3 dB with the inner default, 61.5 dB with the outer one). This corrects obs-145, which was read from VisualEffectKt.valueAtTime; AM probably fills in every parameter when it imports the XML."
+  },
+  {
+   "id": "obs-150",
+   "status": "confirmed",
+   "text": "Every cell matches AM's frame within 3 levels at every pixel: bumpmap2 with six presets, bumpmap, grunge at its defaults and at strength 1, test2 (61.3 to 69.3 dB), and volumetricclouds (50.6 dB, max 3 levels)."
+  }
+ ]
+}

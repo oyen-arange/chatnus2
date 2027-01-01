@@ -1,0 +1,75 @@
+{
+ "id": "exp-024-text-scripts-progress",
+ "app_version": "5.0.273.1028427",
+ "platform": "android",
+ "device": "not recorded",
+ "date": "2026-12-09",
+ "purpose": "Compare two features with one frame exported from AM. The textprogress and textrand scripts replace a text layer's text. drawing.progress cuts a shape's or text's outline to part of its length.",
+ "generated_files": [
+  {
+   "file": "generated/android/5.0.273.1028427/31-text-scripts-progress.xml",
+   "source": "generated/android/5.0.273.1028427/31-text-scripts-progress-source.xml, written by a script that takes every parameter's default from the effects' XML in AM's assets",
+   "method": "am-rewrite read the source into the model and wrote it with write_project.",
+   "parts": [
+    "progress-cursor: textprogress to 0.6 with the _ cursor",
+    "progress-blink: textprogress from 0.2 to 0.9 with a blinking _ cursor. At 1500 ms the blink test (time x duration x 2) mod 2 is exactly 1 if AM's layer time is 0.5, so the frame also shows which time AM gives the script",
+    "rand-upper: textrand at amount 0.6, evolution 3.2, seed 1.7, uppercase letters",
+    "rand-digits: textrand at amount 1 over 0.3 to 1 of the text, digits",
+    "rect-stroke: a rect with a 10 px round path stroke, drawing.progress from 10 to 70",
+    "circle-border: a circle with a 12 px centered border, drawing.progress to 60",
+    "two-squares: one path of two squares with a 6 px path stroke, drawing.progress from 30 to 80",
+    "text-trim: text with a 4 px path stroke, drawing.progress to 55"
+   ],
+   "bytes": 6365,
+   "sha256": "cd7a362ab2e5e6389027f95ffd31711b688da32d6db91fc1bfe86afd68503b09"
+  }
+ ],
+ "steps": [
+  "Send 31-text-scripts-progress.xml to the phone and import it into Alight Motion.",
+  "Move the playhead to 01:15 (frame 45, 1500 ms at 30 fps).",
+  "Export that frame as PNG."
+ ],
+ "outputs": [
+  {
+   "file": "raw/android/5.0.273.1028427/31-text-scripts-progress [7723E5F].png",
+   "compare_with": "am-render 31-text-scripts-progress.xml --ms 1500; listed in raw/reference-frames.json (35.2 dB)"
+  }
+ ],
+ "observations": [
+  {
+   "id": "obs-118",
+   "status": "confirmed",
+   "text": "ScriptExecutorKt passes the layer's text to animate as el.text and reads text back from the result. When it differs, the layer takes a copy of its StyledText with the new text, so later scripts and the renderer see it. Motive keeps the text in the script state and lays the text out again when a script changed it. Text that becomes blank draws nothing, as blank text does."
+  },
+  {
+   "id": "obs-119",
+   "status": "confirmed",
+   "text": "textrand calls AM.simplexNoise with two arguments. Motive's 2D noise matches AM's decompiled SimplexNoiseKt.simplexNoise(x, y) run on OpenJDK to 1e-12."
+  },
+  {
+   "id": "obs-120",
+   "status": "confirmed",
+   "text": "With drawing.progress at start > 1e-5 or end < 0.99999 (as fractions), ShapeElementTypeImpl and TextElementTypeImpl cut the outline with X4r.cC. They measure the length of every contour in local units, keep the part from start x total to end x total in contour order, and fill and stroke what is left. A closed contour stays closed only when all of it is kept. Text with progress is drawn from its outlines, not the bitmap."
+  },
+  {
+   "id": "obs-121",
+   "status": "confirmed",
+   "text": "renderOutline cuts a centered border differently. It takes only the first contour, puts a point at start x length, then one at each multiple of 5 px after it while short of end x length, and joins them with straight lines. The point at the end itself is left out."
+  },
+  {
+   "id": "obs-122",
+   "status": "confirmed",
+   "text": "AM's path reader takes ZM as one token. The smali builds the contour before it as CubicBSpline(knots, closed=false), and AM's own writer joins contours with no separator, so every closed contour but the last reads back open. In two-squares the first square measured 240 px (three sides) and the trim fell where that length puts it. Motive now reads ZM the same way. The writer round trip settles after one more pass."
+  },
+  {
+   "id": "obs-123",
+   "status": "confirmed",
+   "text": "Text replaced by textprogress and textrand matches AM letter for letter, including the blinking cursor at 1500 ms. Each text layer scores 33 to 41 dB; progress-cursor sits 1 px to the left of AM's."
+  },
+  {
+   "id": "obs-124",
+   "status": "confirmed",
+   "text": "drawing.progress on a rect stroke, a circle border, two contours and text outlines matches AM's cut points. One difference is left: where the cut leaves a perfectly straight open piece, AM's stroke has a 1 px line of background along its middle. Motive draws it solid. The cause is in AM's stroker and was not traced."
+  }
+ ]
+}

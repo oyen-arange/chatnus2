@@ -1,0 +1,47 @@
+{
+  "id": "exp-002-recreate",
+  "app_version": "5.0.273.1028427",
+  "app_build": "de6c745 (Sep 11, 2026 12:58:31 AM)",
+  "platform": "android",
+  "device": "Infinix GT 30 Pro, Android 16",
+  "date": "2026-12-08",
+  "export_method": "Your Projects > ⋮ > Export > XML",
+  "transfer": "Sent from the phone to the Mac over WhatsApp. Whether it was sent as a document is not recorded.",
+  "baseline": "exp-001-baseline",
+  "steps": [
+    "Create two new projects from scratch with the same scene settings as exp-001.",
+    "01-empty-export2: no layers. Repeats exp-001 sample 01.",
+    "01-image-export2: one image layer, same image as exp-001. Repeats exp-001 sample 02. The name starts with 01 by mistake.",
+    "Export each project as XML."
+  ],
+  "outputs": [
+    {"file": "raw/android/5.0.273.1028427/01-empty-export2.xml", "compare_with": "01-empty.xml", "bytes": 529, "sha256": "604116c3e5f7a753a84e587ba10c0dcad375608ec5cbd058e7771e651182b3b8", "anonymized_sha256": "604116c3e5f7a753a84e587ba10c0dcad375608ec5cbd058e7771e651182b3b8"},
+    {"file": "raw/android/5.0.273.1028427/01-image-export2.xml", "compare_with": "02-image.xml", "bytes": 1145, "sha256": "24a44e9ef93f48e81314a4f461c27af7ca4812c0aaf177e20be7011a670f9776", "anonymized_sha256": "f561b46e4b9a675913aef3157b1f770e73eabac6d834e5aace0694b41c28410e"}
+  ],
+  "anonymization": {
+    "output_dir": "anonymized/android/5.0.273.1028427",
+    "method": "Same as exp-001.",
+    "replacements": {"image filename": "image-01.jpg"}
+  },
+  "diff_summary": {
+    "01-empty-export2 vs 01-empty": ["export comment time", "scene title", "scene modifiedTime"],
+    "01-image-export2 vs 02-image": ["export comment time", "scene title", "scene modifiedTime", "media infoUpdated", "shape id"]
+  },
+  "observations": [
+    {"id": "obs-012", "status": "observed", "text": "A project rebuilt from scratch with the same settings and media exports the same XML as the original, except for the export comment time, scene title, scene modifiedTime, media infoUpdated and layer id."},
+    {"id": "obs-013", "status": "observed", "text": "The image layer again got location 540,960,0 and size 540x431. This reproduces exp-001 obs-008 and obs-009 for this image."},
+    {"id": "obs-014", "status": "observed", "text": "The new image layer got id 1787713697460. The last id in exp-001 was 1787713697459 (05-two-layers)."},
+    {"id": "obs-015", "status": "observed", "text": "media infoUpdated changed when the same image was added again to a new project."}
+  ],
+  "hypothesis_updates": [
+    {"id": "hyp-005", "status": "unverified", "note": "Supported by obs-014: the id counter continued across projects."},
+    {"id": "hyp-006", "status": "unverified", "note": "Not tested here. These were new projects, not a second export of an unchanged project."}
+  ],
+  "visual_evidence": [],
+  "validation_level": 1,
+  "confidence": "observed",
+  "limitations": [
+    "One repeat per case.",
+    "The project titles differ from the originals, so title is changed on purpose and says nothing about volatility."
+  ]
+}
