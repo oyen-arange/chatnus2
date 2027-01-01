@@ -74,6 +74,87 @@ function clcFindExe(): string | null {
   return clcCandidates().find((f) => { try { return fs.existsSync(f) && fs.statSync(f).isFile(); } catch { return false; } }) || null;
 }
 
+// ---- Android/Termux: paket yang mungkin dipakai CatsLoveCut ----
+const CLC_ANDROID_PKGS = ['com.catslovecut.editor', 'app.absentmotion', 'com.coflyn.motive'];
+function clcTermuxEnv(): NodeJS.ProcessEnv {
+  const prefix = process.env.PREFIX || '/data/data/com.termux/files/usr';
+  return {
+    ...process.env,
+    PATH: [path.join(prefix, 'bin'), '/system/bin', '/system/xbin', process.env.PATH || ''].filter(Boolean).join(path.delimiter),
+    ANDROID_ROOT: process.env.ANDROID_ROOT || '/system',
+    ANDROID_DATA: process.env.ANDROID_DATA || '/data',
+  };
+}
+function clcRun(cmd: string, args: string[], timeoutMs = 20000): Promise<{ code: number | null; out: string }> {
+  return new Promise((resolve) => {
+    let out = '';
+    let done = false;
+    let child: ReturnType<typeof spawn>;
+    try { child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env: clcTermuxEnv() }); }
+    catch (e) { return resolve({ code: -1, out: errMsg(e) }); }
+    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* noop */ } }, timeoutMs);
+    child.stdout?.on('data', (b) => { out += String(b); });
+    child.stderr?.on('data', (b) => { out += String(b); });
+    child.on('error', (e) => { if (!done) { done = true; clearTimeout(timer); resolve({ code: -1, out: errMsg(e) }); } });
+    child.on('close', (code) => { if (!done) { done = true; clearTimeout(timer); resolve({ code, out: out.slice(-1200) }); } });
+  });
+}
+async function clcAndroidInstalledPkg(): Promise<string | null> {
+  for (const pkg of CLC_ANDROID_PKGS) {
+    const r = await clcRun('pm', ['list', 'packages', pkg]);
+    if (r.code === 0 && r.out.split(/\r?\n/).some((l) => l.trim() === 'package:' + pkg)) return pkg;
+  }
+  return null;
+}
+async function clcAndroidLaunch(pkg: string): Promise<boolean> {
+  const activity =
+    pkg === 'com.catslovecut.editor' ? 'com.catslovecut.editor/.MainActivity'
+    : pkg === 'app.absentmotion' ? 'app.absentmotion/app.absentmotion.MainActivity'
+    : null;
+  if (activity) {
+    const a = await clcRun('am', ['start', '-n', activity]);
+    if (a.code === 0 && /Starting|Status:\s*ok|completed/i.test(a.out)) return true;
+  }
+  const m = await clcRun('monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1']);
+  return m.code === 0 && (/Events injected/i.test(m.out) || /Events:\s*1\b/.test(m.out));
+}
+function clcFindApk(): string | null {
+  const home = os.homedir();
+  const dirs = [
+    path.join(home, 'storage', 'downloads'),
+    path.join(home, 'Download'),
+    path.join(home, 'downloads'),
+    '/sdcard/Download',
+    '/storage/emulated/0/Download',
+    home,
+  ];
+  const re = /cats?love|catlover|motive|absent/i;
+  const apks: string[] = [];
+  for (const d of dirs) {
+    let names: string[] = [];
+    try { names = fs.readdirSync(d); } catch { continue; }
+    for (const n of names) {
+      if (!/\.apk$/i.test(n)) continue;
+      const full = path.join(d, n);
+      try { if (!fs.statSync(full).isFile()) continue; } catch { continue; }
+      if (re.test(n)) apks.unshift(full); else apks.push(full);
+    }
+  }
+  return apks[0] || null;
+}
+async function clcOpenInstaller(apk: string): Promise<boolean> {
+  // Termux:API -> membuka package installer dengan content URI (paling andal).
+  let r = await clcRun('termux-open', [apk]);
+  if (r.code === 0) return true;
+  r = await clcRun('termux-open', ['--content-type', 'application/vnd.android.package-archive', apk]);
+  if (r.code === 0) return true;
+  r = await clcRun('xdg-open', [apk]);
+  if (r.code === 0) return true;
+  const uri = apk.startsWith('/') ? 'file://' + apk : apk;
+  r = await clcRun('am', ['start', '-a', 'android.intent.action.VIEW', '-d', uri, '-t', 'application/vnd.android.package-archive']);
+  return r.code === 0;
+}
+
 async function api(req: Req, res: Res, url: string): Promise<void> {
   const m = req.method || 'GET', env = detectEnv();
   const J = (o: unknown, c = 200) => send(res, c, o);
@@ -135,29 +216,31 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
     });
   }
   if (url === '/api/catslovecut/launch' && m === 'POST') {
-    // ---- Android/Termux: buka aplikasi CatsLoveCut yang terpasang via intent ----
+    // ---- Android/Termux: buka app terpasang, atau pasang APK yang ada di Download ----
     if (process.platform === 'android') {
-      const pkg = 'com.catslovecut.editor';
-      const activity = pkg + '/.MainActivity';
-      const tryLaunch = (cmd: string, args: string[]): Promise<{ code: number | null; out: string }> =>
-        new Promise((resolve) => {
-          let out = '';
-          let child;
-          try { child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }); }
-          catch (e) { return resolve({ code: -1, out: errMsg(e) }); }
-          child.stdout?.on('data', (b) => { out += String(b); });
-          child.stderr?.on('data', (b) => { out += String(b); });
-          child.on('error', (e) => resolve({ code: -1, out: errMsg(e) }));
-          child.on('close', (code) => resolve({ code, out: out.slice(-800) }));
-        });
-      // am start lebih dulu; sebagian lingkungan Termux membatasi am -> monkey fallback.
-      let r = await tryLaunch('/system/bin/am', ['start', '-n', activity]);
-      if (r.code !== 0) r = await tryLaunch('/system/bin/monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1']);
-      if (r.code !== 0) {
-        return J({ ok: false, platform: 'android', error: 'CatsLoveCut untuk Android belum terpasang atau intent tidak diizinkan. Pasang APK CatsLoveCut (package ' + pkg + '), lalu coba lagi. ' + r.out.trim() }, 404);
+      const installed = await clcAndroidInstalledPkg();
+      if (installed) {
+        const launched = await clcAndroidLaunch(installed);
+        if (launched) {
+          logs.clog('I', 'catslovecut', 'android launch ' + installed);
+          return J({ ok: true, platform: 'android', stage: 'opened', package: installed });
+        }
+        // Paket terdeteksi tapi intent dibatasi: minta user buka dari ikon.
+        return J({ ok: false, platform: 'android', code: 'launch-blocked', package: installed, error: 'CatsLoveCut terpasang, tetapi Android/termux membatasi pembukaan otomatis. Buka CatsLoveCut dari ikon di layar HP.' }, 403);
       }
-      logs.clog('I', 'catslovecut', 'android intent ' + pkg);
-      return J({ ok: true, platform: 'android', package: pkg });
+      const apk = clcFindApk();
+      if (apk) {
+        const opened = await clcOpenInstaller(apk);
+        logs.clog('I', 'catslovecut', 'android installer ' + apk + ' opened=' + opened);
+        if (opened) {
+          return J({ ok: true, platform: 'android', stage: 'installer', apk, error: undefined, message: 'Installer APK dibuka. Ketuk "Pasang/Install", lalu tekan tombol Buka lagi.' });
+        }
+        return J({ ok: false, platform: 'android', code: 'installer-blocked', apk, error: 'APK ditemukan, tetapi installer tidak bisa dibuka otomatis. Buka file APK ini dari aplikasi File Manager, lalu pasang: ' + apk }, 409);
+      }
+      return J({
+        ok: false, platform: 'android', code: 'apk-missing',
+        error: 'CatsLoveCut belum terpasang dan file APK belum ditemukan. Taruh file APK CatsLoveCut (mis. CatloversEditing-arm64-debug.apk) di folder Download HP, lalu tekan tombol ini lagi.',
+      }, 404);
     }
     if (process.platform !== 'win32') {
       return J({ ok: false, platform: process.platform, error: 'Peluncuran langsung saat ini didukung di Windows (aplikasi desktop) dan Android/Termux (APK). Di OS ini, buka CatsLoveCut secara manual.' }, 400);
