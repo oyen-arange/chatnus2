@@ -80,7 +80,7 @@ npm start
 Tips Termux: jalankan `termux-wake-lock` agar proses tidak dimatikan saat layar padam, dan buka `http://localhost:8787` di browser HP.
 
 ### 3.4 Apa yang terjadi saat `npm start`
-1. `npm start` mengompilasi TypeScript (`tsc`) ke folder `dist/`, lalu menjalankan `node dist/server.js`.
+1. `npm start` mengompilasi TypeScript (`tsc`) ke folder `dist/`, lalu menjalankan `node dist/server.js`. Saat server menyala, `multi-account-museai.js` (pool Muse AI multi-akun) langsung aktif di dalam server yang sama — tidak perlu proses atau perintah tambahan, termasuk setelah `git clone` di laptop maupun Termux.
 2. Terminal menampilkan, kurang lebih:
    ```
    ChatNUS aktif di http://127.0.0.1:8787
@@ -225,7 +225,54 @@ Catatan per lingkungan:
 
 **Memakai agent:** dari chat / halaman AI Agent, atau jadikan anggota **Combo** supaya bisa dipanggil lewat `/v1`.
 
-### 5.8 Fitur lain di sidebar
+### 5.8 Muse AI Pool (multi-akun & berbagi token)
+
+Pool akun Muse AI berbasis **session cookie / auth token dari bridge, bukan API key resmi**. Satu akun Muse sering kena limit; dengan pool, permintaan otomatis berpindah ke akun lain.
+
+**Membuka:** menu **Plugin → Muse AI Pool**, atau API di bawah.
+
+- **Data akun** tersimpan di `data/muse-pool.json` (izin 0600): `id`, `label`, `sessionCookie` / `authToken`, `status`, `tokenUsed`, `cooldownUntil`, statistik permintaan. Rahasia tidak dikirim utuh ke browser (hanya bentuk samaran).
+- **Strategi rotasi:**
+  | Strategi | Perilaku |
+  |---|---|
+  | `round-robin` | Bergiliran antar akun aktif |
+  | `least-used` | Pilih akun aktif dengan pemakaian token paling sedikit |
+  | `auto-fallback` | Utamakan akun yang menangani sesi (`x-mmuse-session`); bila kena limit, ganti akun aktif lain dan lanjutkan permintaan yang sama |
+- **Cooldown otomatis:** balasan `429` / limit mengistirahatkan akun sementara (`Retry-After` dihormati; limit harian lebih lama), lalu router otomatis mencoba akun aktif lain. `401/402/403` (sesi kedaluwarsa/kredit habis) juga diistirahatkan. Bila **semua akun sedang cooldown**, permintaan dijawab `HTTP 429` dengan kode `all_cooldown` + header `Retry-After` dan pesan yang jelas.
+- **Konteks tidak hilang:** header `x-mmuse-session` (dari klien) atau ID sesi turunan selalu diteruskan ke upstream, sehingga percakapan berlanjut meski pindah akun. Akun yang sukses menangani sesi diingat.
+- **Log:** semua kegiatan berawalan `[muse-pool]` di Console Log (pemilihan akun, cooldown, perpindahan akun, ringkasan permintaan).
+- **Berbagi token antar perangkat:** tombol **Ekspor JSON** (berisi rahasia) lalu **Salin**, pindahkan ke perangkat lain dan klik **Impor JSON (gabung)**. Akun dengan `id` sama diperbarui, bukan diduplikasi.
+- **Transparan di combo & `/v1`:** provider `muse` otomatis memakai pool bila pool punya akun aktif; entri combo dengan provider `muse-pool` selalu memakai pool. Combo yang memuat pool otomatis dijalankan di jalur Node. Header `X-Nus-Pool-Account` menunjukkan akun yang melayani.
+- **Bridge mandiri (opsional):** `npm run muse` (`node multi-account-museai.js`) menjalankan bridge di `127.0.0.1:8790` dengan endpoint yang sama (`/health`, `/v1/chat/completions`, `/api/muse/pool*`). Ini hanya perlu bila ingin memakai pool tanpa server ChatNUS utama.
+
+Contoh API (ganti `<TOKEN>` dengan token admin):
+```bash
+# Lihat pool
+curl http://localhost:8787/api/muse/pool -H "Authorization: Bearer <TOKEN>"
+# Tambah akun
+curl -X POST http://localhost:8787/api/muse/pool -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" \
+  -d '{"action":"add","account":{"label":"Akun 1","sessionCookie":"session=...","authToken":""}}'
+# Ubah strategi
+curl -X POST http://localhost:8787/api/muse/pool -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" \
+  -d '{"strategy":"auto-fallback"}'
+# Reset cooldown satu akun / semua akun
+curl -X POST http://localhost:8787/api/muse/pool/<id>/reset -H "Authorization: Bearer <TOKEN>"
+curl -X POST http://localhost:8787/api/muse/pool/reset-all -H "Authorization: Bearer <TOKEN>"
+```
+
+### 5.9 Alight Motion (editor video & foto bertenaga AI)
+
+Menu **Plugin → Alight Motion** membuka editor layar penuh di dalam ChatNUS. Detail lengkap ada di [`alight-motion/README.md`](alight-motion/README.md).
+
+- **Impor** video, foto, audio (atau proyek `.alight.json`); media diproses di browser, tidak diunggah ke server.
+- **Edit manual:** kanvas 9:16 / 1:1 / 16:9 (drag, skala, rotasi), timeline multi-track (trim, kecepatan, volume), layer teks/bentuk/emoji/judul, efek (vignette, grain, blur, glow, chromatic, shake, ...), animasi masuk/keluar, filter + keyframe.
+- **AI edit dengan log terlihat:** tulis instruksi di panel **AI** (mis. *"buat sinematik atau tambahkan judul keren"*), lalu klik **Edit dengan AI**. Setiap langkah — pengiriman ke `/api/alight/ai`, jawaban AI, penguraian rencana, tiap operasi yang diterapkan, dan pembaruan XML — muncul di log. Bila AI belum tersedia (belum ada combo/key), editor memakai perencana lokal dan mencatatnya di log.
+- **Render video:** Canvas 2D + `captureStream` + `MediaRecorder` (MP4/WebM sesuai browser).
+- **Preset 5MB:** bitrate dihitung otomatis dari durasi agar ukuran hasil ≤ 5 MB.
+- **Konversi XML preset + salin:** setelah render (atau lewat tombol **XML 5MB**), proyek dikonversi menjadi XML preset 5MB lalu otomatis disalin ke clipboard (best-effort) dan ditampilkan di kotak pratinjau untuk disalin/diunduh manual.
+- **Engine:** TypeScript (`src/alightxml.ts`) dipakai secara bawaan; bila biner **Rust native** di `alight-motion/native` sudah dibangun (`cargo build --release`), server otomatis memakainya. Tanpa Rust/FFmpeg semuanya tetap berjalan.
+
+### 5.10 Fitur lain di sidebar
 **Usage** (ringkasan pemakaian), **Plugin**, **Platform AI** (menyimpan key platform), **Artefak**, **Audio**, dan **Riwayat** adalah bagian dari antarmuka ChatNUS dan memakai backend yang sama untuk hal-hal yang butuh akses sistem.
 
 ---
@@ -294,6 +341,14 @@ Salin `.env.example` menjadi `.env`, ubah seperlunya. Semua opsional.
 | `GITHUB_TOKEN` | kosong | Token GitHub untuk Skill Hub (batas pencarian lebih longgar) |
 | `MUSE_API_KEY` | kosong | API key Muse AI (Meta) bila tidak diisi lewat antarmuka |
 | `MUSE_BASE_URL` | `https://api.meta.ai/v1` | Base URL Muse AI alternatif (gateway/proxy kompatibel OpenAI) |
+| `MUSE_POOL_MODEL` | `muse-spark-1.3` | Model bawaan pool Muse (bisa diubah dari UI/API) |
+| `MUSE_POOL_DEFAULT_COOLDOWN` | `60` | Lama cooldown bawaan (detik) saat akun kena limit |
+| `MUSE_POOL_BASE_URL` | kosong | Base URL upstream pool (kosong = pakai `MUSE_BASE_URL`, lalu `https://api.meta.ai/v1`) |
+| `MUSE_POOL_DIR` / `MUSE_POOL_FILE` | `./data` / `data/muse-pool.json` | Lokasi penyimpanan data pool akun |
+| `MUSE_POOL_PORT` / `MUSE_POOL_HOST` | `8790` / `127.0.0.1` | Alamat bridge mandiri `node multi-account-museai.js` |
+| `MUSE_POOL_TOKEN` | kosong | Bila diisi, bridge mandiri mewajibkan `Authorization: Bearer <token>` |
+| `ALIGHT_AI_KEY` / `OPENAI_API_KEY` | kosong | Cadangan AI editor Alight Motion bila combo ChatNUS belum ada |
+| `ALIGHT_AI_BASE` / `ALIGHT_AI_MODEL` | `https://api.openai.com/v1` / `gpt-4o-mini` | Base URL & model cadangan editor Alight Motion |
 | `NUS_SIDECAR` | aktif | `0` = jangan jalankan sidecar Go |
 | `SIDECAR_PORT` / `SIDECAR_HOST` | `PORT+1` / `127.0.0.1` | Alamat sidecar Go |
 | `HERMES_HOME` | otomatis | Folder konfigurasi Hermes bila bukan lokasi bawaan |
@@ -306,6 +361,10 @@ Salin `.env.example` menjadi `.env`, ubah seperlunya. Semua opsional.
 chatnus2/
 ├─ package.json  tsconfig.json  .env.example  README.md
 ├─ public/index.html          # antarmuka web
+├─ public/alight-motion/      # editor Alight Motion (index.html, app.js, renderer.js, ai.js, nus-bridge.js)
+├─ alight-motion/             # README, native/ (Rust opsional), ts/ (klien TypeScript)
+├─ muse-pool.js               # penyimpanan & pemilihan akun Muse AI Pool (CommonJS)
+├─ multi-account-museai.js    # router fallback/cooldown + bridge mandiri pool Muse
 ├─ src/                       # backend TypeScript
 │  ├─ server.ts               # HTTP, auth, router, SSE
 │  ├─ gateway.ts              # provider, key, combo, /v1, rencana untuk Go
@@ -313,6 +372,8 @@ chatnus2/
 │  ├─ agents.ts  agentcfg.ts  catalog.ts   # install agent, konfigurasi, katalog provider
 │  ├─ quota.ts  meter.ts  tokensaver.ts    # kuota, token realtime, hemat token
 │  ├─ skills.ts  hub.ts       # skill lokal, GitHub Hub, MCP
+│  ├─ muse.ts                 # jembatan pool Muse (require multi-account-museai.js)
+│  ├─ alightxml.ts  alightnative.ts   # XML preset 5MB & pemanggil engine Rust opsional
 │  └─ platform.ts  sidecar.ts store.ts util.ts config.ts
 ├─ sidecar/                   # sidecar Go (opsional)
 ├─ scripts/                   # dev.js, build-go.js
@@ -321,7 +382,7 @@ chatnus2/
 ├─ bin/                       # biner sidecar Go (hasil build, tidak di-commit)
 └─ data/                      # dibuat otomatis, tidak di-commit
 ```
-Isi `data/`: `config.json` (token), `gateway.json` (provider, key, combo), `usage.json` (kuota), `tokensaver.json`, `skills.json`, `mcp.json`, `logs.ndjson`, `scripts/install-hermes.ps1`.
+Isi `data/`: `config.json` (token), `gateway.json` (provider, key, combo), `usage.json` (kuota), `tokensaver.json`, `skills.json`, `mcp.json`, `logs.ndjson`, `muse-pool.json` (akun pool Muse + sesi + cooldown), `scripts/install-hermes.ps1`.
 
 ## 10. Keamanan
 
@@ -366,6 +427,11 @@ Lalu tekan `Ctrl+F5` di browser.
 | `npm run build:go` gagal | Go belum terpasang atau versi lama. ChatNUS tetap bisa dipakai tanpa sidecar. |
 | Provider mengembalikan 401/403 | API key salah/kedaluwarsa. Key tersebut diistirahatkan sementara; perbaiki key di Endpoint & Key. |
 | Perintah diblokir *mode aman* | Pola perintah terlihat merusak. Ubah perintahnya, atau (hati-hati) `IB_SAFE_MODE=0`. |
+| Muse pool: `429 all_cooldown` | Semua akun Muse sedang diistirahatkan karena limit. Tunggu sesuai `Retry-After`, tambah akun lain, atau klik **Reset** di Plugin → Muse AI Pool. Cek log `[muse-pool]` untuk akun penyebabnya. |
+| Muse pool: `Belum ada akun` / semua nonaktif | Tambahkan akun berisi session cookie atau auth token Muse lewat **Plugin → Muse AI Pool**, lalu pastikan statusnya aktif. |
+| Alight Motion: AI memakai "mode lokal" | Belum ada combo ChatNUS yang bisa dipanggil atau key cadangan kosong. Buat combo di menu Combo, atau isi `ALIGHT_AI_KEY` / `OPENAI_API_KEY`. Editor tetap berjalan dengan perencana lokal. |
+| Alight Motion: tombol Render gagal / hasil kosong | Browser tidak mendukung `MediaRecorder`/`captureStream` atau codec tidak tersedia. Gunakan Chrome/Edge/Firefox terbaru; hasil otomatis memakai WebM bila MP4 tidak didukung. |
+| Alight Motion: engine Rust tidak terdeteksi | `cargo` belum ada atau biner belum dibangun. Jalankan `cargo build --release` di `alight-motion/native`; tanpa itu XML dibuat oleh engine TypeScript. |
 
 ## 13. Referensi API ringkas
 
@@ -384,5 +450,7 @@ Semua endpoint (kecuali halaman statis dan `/v1`) memakai header `Authorization:
 | Skill Hub | `GET /api/hub/search`, `/api/hub/skills`, `POST /api/hub/install`, `GET /api/hub/updates`, `POST /api/hub/update/:nama` |
 | MCP | `GET /api/hub/mcp/search`, `GET /api/hub/mcp`, `POST /api/hub/mcp/install`, `PUT/DELETE /api/hub/mcp/:nama` |
 | AI Agent | `GET /api/agents`, `POST /api/agents/:id/install`, `GET/POST /api/agents/:id/config`, `GET /api/catalog`, `POST /api/provider-models` |
+| Muse AI Pool | `GET/POST /api/muse/pool`, `DELETE /api/muse/pool/:id`, `POST /api/muse/pool/:id/reset`, `POST /api/muse/pool/:id/toggle`, `POST /api/muse/pool/reset-all`, `POST /api/muse/pool/export`, `POST /api/muse/pool/import` |
+| Alight Motion | `GET /api/alight/status`, `POST /api/alight/bitrate`, `POST /api/alight/xml`, `POST /api/alight/ai` |
 | Sidecar | `GET /api/sidecar` |
-| Gateway | `GET /v1/models`, `POST /v1/chat/completions` |
+| Gateway | `GET /v1/models`, `POST /v1/chat/completions` (header opsional `x-mmuse-session` untuk konteks pool Muse) |

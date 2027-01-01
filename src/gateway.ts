@@ -9,6 +9,7 @@ import { agentRun } from './terminal';
 import { which, winBash, wslHas } from './platform';
 import { stripAnsi } from './util';
 import * as meter from './meter';
+import { museChat, museHasUsableAccounts, museErrorInfo, museDefaultModel } from './muse';
 
 export interface Provider { base: string; keys: string[]; managed?: boolean }
 export interface Entry { p?: string; m?: string; a?: string }
@@ -99,6 +100,29 @@ function museTune(body: any): any {
 }
 const tune = (p: string, body: any): any => (p === 'muse' ? museTune(body) : body);
 
+/** Entry combo yang harus lewat pool multi-akun Muse AI (bukan key resmi). */
+export function usesMusePool(e: Entry): boolean {
+  if (!e || e.a || e.p === 'agent') return false;
+  if (e.p === 'muse-pool') return true;
+  // Transparan: provider "muse" otomatis memakai pool bila pool punya akun aktif/non-disabled.
+  return e.p === 'muse' && museHasUsableAccounts();
+}
+export interface CallCtx { sessionId?: string; headers?: Record<string, string | string[] | undefined> }
+
+async function callMusePool(e: Entry, body: any, stream: boolean, ctx?: CallCtx): Promise<Response> {
+  const model = e.m && e.m !== '*' ? e.m : museDefaultModel();
+  try {
+    return await museChat({ ...body, stream }, { model, stream, sessionId: ctx?.sessionId, headers: ctx?.headers });
+  } catch (er) {
+    const info = museErrorInfo(er);
+    const err: any = new Error(info.code === 'all_cooldown'
+      ? 'muse-pool: ' + info.message + ' (coba lagi dalam ' + info.retryAfterSec + ' dtk)'
+      : 'muse-pool: ' + info.message);
+    err.code = info.code; err.status = info.status; err.retryAfterSec = info.retryAfterSec; err.until = info.until;
+    throw err;
+  }
+}
+
 async function callAgent(e: Entry, body: any, stream: boolean): Promise<Response> {
   const id0 = e.a || e.m || '', ag = S().agents[id0];
   if (!ag || !ag.cmd) throw new Error('agent ' + id0 + ': belum disinkronkan (buka menu Combo, lalu simpan)');
@@ -119,8 +143,16 @@ async function callAgent(e: Entry, body: any, stream: boolean): Promise<Response
   return new Response(ch({ role: 'assistant', content: out }, null) + ch({}, 'stop') + 'data: [DONE]\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
 }
 
-async function callOne(e: Entry, body: any, stream: boolean): Promise<{ r: Response; p: string; m: string; kid: string }> {
+async function callOne(e: Entry, body: any, stream: boolean, ctx?: CallCtx): Promise<{ r: Response; p: string; m: string; kid: string }> {
   if (e.a || e.p === 'agent') return { r: await callAgent(e, body, stream), p: 'agent', m: e.a || e.m || '', kid: 'cli' };
+  if (usesMusePool(e)) {
+    const mp = e.p === 'muse-pool' ? 'muse-pool' : 'muse';
+    const mm = e.m && e.m !== '*' ? e.m : museDefaultModel();
+    const r = await callMusePool(e, body, stream, ctx);
+    const accId = r.headers.get('x-muse-account-id') || 'pool';
+    quota.clearCool(mp, 'pool:' + accId);
+    return { r, p: mp, m: mm, kid: 'pool:' + accId };
+  }
   const p = e.p || '', m = e.m || '', pv = S().providers[p];
   if (!pv || !pv.keys.length) throw new Error(p + ': key belum diisi (menu Endpoint & Key)');
   if (quota.overLimit(p)) throw new Error(p + ': batas harian terlampaui (Quota Tracker)');
@@ -178,7 +210,7 @@ export function plan(auth: string, body: any): Record<string, unknown> {
   const pr = prep(body);
   if ('error' in pr) return { status: pr.status, error: { message: pr.error } };
   const { c } = pr; let pool = pr.pool;
-  if (c.strategy === 'fusion' || pool.some(e => e.a || e.p === 'agent')) return { status: 200, mode: 'node' };
+  if (c.strategy === 'fusion' || pool.some(e => e.a || e.p === 'agent' || usesMusePool(e))) return { status: 200, mode: 'node' };
   if (c.strategy === 'round') { const k = (RR[c.name] = ((RR[c.name] ?? -1) + 1) % pool.length); pool = pool.slice(k).concat(pool.slice(0, k)); }
   const targets: { provider: string; model: string; base: string; keys: { key: string; kid: string }[] }[] = [];
   for (const e of pool) {
@@ -194,6 +226,42 @@ export function plan(auth: string, body: any): Record<string, unknown> {
   return { status: 200, mode: 'relay', stream: !!body.stream, pt: est(body.messages), body: targets.some(t => t.provider === 'muse') ? museTune(rest) : rest, targets };
 }
 
+/** Panggil model teks lewat combo pertama (atau combo yang diminta), untuk fitur internal seperti AI editor. */
+export async function askChat(messages: any[], opts: { model?: string; maxTokens?: number } = {}): Promise<{ text: string; model: string; provider: string }> {
+  const s = S(), comboName = String(opts.model || '').trim();
+  const combo = (comboName ? s.combos.find(c => c.name === comboName) : null) || (!comboName ? s.combos[0] : null);
+  const body: any = { messages, stream: false, ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}) };
+  if (combo) {
+    const pr = prep({ ...body, model: combo.name });
+    if ('error' in pr) throw new Error(pr.error);
+    let last: unknown = null;
+    for (const e of pr.pool) {
+      try {
+        const x = await callOne(e, { ...body, model: combo.name }, false);
+        const j: any = await x.r.json();
+        const out = String(j?.choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
+        if (out) return { text: out, model: x.m, provider: x.p };
+        last = new Error('jawaban model kosong');
+      } catch (er) { last = er; }
+    }
+    throw last instanceof Error ? last : new Error('Semua model combo gagal');
+  }
+  // Fallback: OpenAI-compatible lewat environment (OPENAI_API_KEY / ALIGHT_AI_*).
+  const key = String(process.env.ALIGHT_AI_KEY || process.env.OPENAI_API_KEY || '');
+  const base = String(process.env.ALIGHT_AI_BASE || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  const model = String(process.env.ALIGHT_AI_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini');
+  if (!key) throw new Error('Belum ada combo/model AI. Buat combo di menu Combo, atau atur OPENAI_API_KEY / ALIGHT_AI_KEY.');
+  const r = await fetch(base + '/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    body: JSON.stringify({ model, messages, stream: false, ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}) })
+  });
+  if (!r.ok) throw new Error('AI HTTP ' + r.status + ': ' + (await r.text()).slice(0, 240));
+  const j: any = await r.json();
+  const out = String(j?.choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
+  if (!out) throw new Error('Jawaban AI kosong');
+  return { text: out, model, provider: 'openai-env' };
+}
+
 export async function v1(req: Req, res: Res, url: string): Promise<void> {
   const key = bearer(req), s = S();
   if (!s.keys.some(k => safeEq(k, key))) return send(res, 401, { error: { message: 'API key salah. Pakai key nus-… dari menu Endpoint & Key.' } });
@@ -203,6 +271,11 @@ export async function v1(req: Req, res: Res, url: string): Promise<void> {
   if ('error' in pr) return send(res, pr.status, { error: { message: pr.error } });
   const c = pr.c; let pool = pr.pool;
   const stream = !!body.stream, pt = est(body.messages);
+  const mmHeader = req.headers['x-mmuse-session'];
+  const ctx: CallCtx = {
+    sessionId: (Array.isArray(mmHeader) ? String(mmHeader[0] || '') : String(mmHeader || '')).trim() || undefined,
+    headers: req.headers as Record<string, string | string[] | undefined>
+  };
 
   const out = async (x: { r: Response; p: string; m: string; kid: string }) => {
     if (!stream) {
@@ -211,7 +284,7 @@ export async function v1(req: Req, res: Res, url: string): Promise<void> {
       meter.begin({ id: mid0, model: x.m, provider: x.p, pt: u.prompt_tokens ?? pt }); meter.end(mid0, u.prompt_tokens ?? pt, ct0, true);
       return send(res, 200, j);
     }
-    res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Nus-Model': x.p + '/' + x.m });
+    res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Nus-Model': x.p + '/' + x.m, ...(x.kid.startsWith('pool:') ? { 'X-Nus-Pool-Account': x.kid.slice(5) } : {}) });
     let buf = '', u: any = null; const tcn = new meter.TokCounter(), mid = meter.newId();
     meter.begin({ id: mid, model: x.m, provider: x.p, pt });
     for await (const ch of x.r.body as any) {
@@ -229,17 +302,32 @@ export async function v1(req: Req, res: Res, url: string): Promise<void> {
   try {
     if (c.strategy === 'round') { const k = (RR[c.name] = ((RR[c.name] ?? -1) + 1) % pool.length); pool = pool.slice(k).concat(pool.slice(0, k)); }
     if (c.strategy === 'fusion' && pool.length > 1) {
-      const rs = (await Promise.allSettled(pool.map(async e => { const x = await callOne(e, body, false), j: any = await x.r.json(), u = j.usage || {}; quota.record(x.p, x.m, x.kid, u.prompt_tokens ?? pt, u.completion_tokens ?? 0, true); return { e, t: j.choices[0].message.content }; })))
+      const rs = (await Promise.allSettled(pool.map(async e => { const x = await callOne(e, body, false, ctx), j: any = await x.r.json(), u = j.usage || {}; quota.record(x.p, x.m, x.kid, u.prompt_tokens ?? pt, u.completion_tokens ?? 0, true); return { e, t: j.choices[0].message.content }; })))
         .filter((x): x is PromiseFulfilledResult<{ e: Entry; t: string }> => x.status === 'fulfilled').map(x => x.value);
       if (!rs.length) throw new Error('semua model panel gagal');
       const jd = c.judge || pool[0], note = 'Kamu hakim. Gabungkan jawaban panel berikut menjadi SATU jawaban akhir terbaik: buang yang salah, ambil yang paling akurat dan lengkap. Jangan menyebut panel atau hakim.';
-      return await out(await callOne(jd, { ...body, messages: [{ role: 'system', content: note }, ...(body.messages || []), { role: 'user', content: 'Jawaban panel:\n\n' + rs.map((x, i) => '[' + (i + 1) + '] ' + x.e.m + ':\n' + x.t).join('\n\n') }] }, stream));
+      return await out(await callOne(jd, { ...body, messages: [{ role: 'system', content: note }, ...(body.messages || []), { role: 'user', content: 'Jawaban panel:\n\n' + rs.map((x, i) => '[' + (i + 1) + '] ' + x.e.m + ':\n' + x.t).join('\n\n') }] }, stream, ctx));
     }
     const errs: string[] = [];
+    let firstErr: any = null;
     for (const e of pool) {
-      try { return await out(await callOne(e, body, stream)); }
-      catch (er) { errs.push(errMsg(er)); clog('W', 'combo', c.name + ': ' + errMsg(er)); if (res.headersSent) return void res.end(); }
+      try { return await out(await callOne(e, body, stream, ctx)); }
+      catch (er) {
+        if (!firstErr) firstErr = er;
+        errs.push(errMsg(er)); clog('W', 'combo', c.name + ': ' + errMsg(er)); if (res.headersSent) return void res.end();
+      }
+    }
+    if (firstErr && firstErr.code === 'all_cooldown') {
+      const ra = Math.max(1, Number(firstErr.retryAfterSec) || 60);
+      return send(res, 429, { error: { message: errMsg(firstErr), type: 'muse_pool_all_cooldown', code: 'all_cooldown', retryAfterSec: ra, until: firstErr.until || undefined, detail: errs } }, { 'Retry-After': String(ra) });
     }
     send(res, 502, { error: { message: 'Semua model di combo gagal', detail: errs } });
-  } catch (er) { if (!res.headersSent) send(res, 502, { error: { message: errMsg(er) } }); else res.end(); }
+  } catch (er: any) {
+    if (!res.headersSent) {
+      if (er && er.code === 'all_cooldown') {
+        const ra = Math.max(1, Number(er.retryAfterSec) || 60);
+        send(res, 429, { error: { message: errMsg(er), type: 'muse_pool_all_cooldown', code: 'all_cooldown', retryAfterSec: ra, until: er.until || undefined } }, { 'Retry-After': String(ra) });
+      } else send(res, 502, { error: { message: errMsg(er) } });
+    } else res.end();
+  }
 }

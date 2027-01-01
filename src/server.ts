@@ -20,6 +20,9 @@ import * as sidecar from './sidecar';
 import { PROVIDERS, AGENT_MAP, GENERIC_MAP } from './catalog';
 import { detectEnv, probe } from './platform';
 import { flushAll } from './store';
+import { museApi, initMuse } from './muse';
+import { ALIGHT_PRESETS, findPreset, computeBitrate, buildAlightXml } from './alightxml';
+import * as alightNative from './alightnative';
 
 logs.hookConsole();
 const legacyToken = 'ib_8f4a92c1' + 'e7b30d56a29f4e18c70b3d62';
@@ -188,6 +191,40 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
   if ((r = /^\/api\/combos\/([\w.-]+)$/.exec(url)) && m === 'DELETE') return g.delCombo(r[1]) ? J({ ok: true }) : J({ error: 'Tidak ada' }, 404);
   if (url === '/api/settings' && m === 'PUT') { g.setSettings({ injectSkills: !!d.injectSkills }); return J({ ok: true }); }
 
+  // ---- Muse AI multi-account pool (session cookie / auth token, bukan API key resmi) ----
+  if (url === '/api/muse/pool' || url.startsWith('/api/muse/pool/')) {
+    const rest = url === '/api/muse/pool' ? '' : url.slice('/api/muse/pool/'.length);
+    const x = museApi(m, rest, d);
+    return J(x.body, x.status);
+  }
+
+  // ---- Alight Motion (ChatNUS): XML preset, bitrate 5MB, AI edit, native Rust opsional ----
+  if (url === '/api/alight/status') return J({ ok: true, presets: ALIGHT_PRESETS, native: alightNative.status(), combos: g.gw.data.combos.map(c => c.name) });
+  if (url === '/api/alight/bitrate' && m === 'POST') return J({ ok: true, ...computeBitrate(+d.duration || 5, +d.targetSizeMB || 5, d.audioKbps === undefined ? 96 : +d.audioKbps, d.overhead === undefined ? 0.9 : +d.overhead) });
+  if (url === '/api/alight/xml' && m === 'POST') {
+    const project = d.project && typeof d.project === 'object' ? d.project : d;
+    const preset = findPreset(String(d.preset || '5mb'));
+    try {
+      const built = buildAlightXml(project, preset.id);
+      const native = await alightNative.tryXml(project, preset.id);
+      if (native && native.xml) {
+        logs.clog('OK', 'alight', 'XML preset dibuat oleh engine Rust native (' + preset.name + ', ' + built.stats.layers + ' layer)');
+        return J({ ok: true, ...built, xml: native.xml, engine: 'rust', filename: native.filename || built.filename });
+      }
+      logs.clog('OK', 'alight', 'XML preset dibuat (' + preset.name + ', ' + built.stats.layers + ' layer)');
+      return J({ ok: true, ...built, engine: 'typescript' });
+    } catch (e) { return J({ error: errMsg(e) }, 400); }
+  }
+  if (url === '/api/alight/ai' && m === 'POST') {
+    const messages = Array.isArray(d.messages) ? d.messages : [];
+    if (!messages.length) return J({ error: 'messages wajib diisi' }, 400);
+    try {
+      const out = await g.askChat(messages, { model: d.model ? String(d.model) : undefined, maxTokens: +d.maxTokens || 2400 });
+      logs.clog('OK', 'alight', 'AI editor menjawab lewat ' + out.provider + '/' + out.model);
+      return J({ ok: true, ...out });
+    } catch (e) { return J({ error: errMsg(e) }, 502); }
+  }
+
   // ---- Quota Tracker & Token Saver ----
   if (url === '/nus/status') return J({ ok: true, use: q.legacy(), ts: saver.stats.data });
   if (url === '/api/quota') return J({ ok: true, providers: q.snapshot(), saver: saver.stats.data });
@@ -254,6 +291,7 @@ srv.listen(PORT, HOST, () => {
   console.log('Workspace: ' + ROOT + ' | data: ' + DATA_DIR + ' | terminal: ' + (TERMINAL_ON ? 'aktif' : 'MATI') + ' | mode aman: ' + (SAFE_MODE ? 'ya' : 'tidak'));
   if (HOST !== '127.0.0.1' && HOST !== 'localhost') console.warn('PERINGATAN: server terbuka di jaringan. Pakai token kuat dan HTTPS (reverse proxy).');
   sidecar.start();
+  initMuse(); // multi-account-museai.js: log [muse-pool] + status pool saat server mulai
   const t = detectEnv(); console.log('Lingkungan: ' + t.os + (t.wsl ? ' (WSL)' : '') + ' / ' + t.shellKind + ' / Node ' + t.node);
   // token hanya ke terminal server, jangan masuk Console Log / file log
   if (!process.env.IB_TOKEN) process.stdout.write('Token (untuk akses jarak jauh): ' + TOKEN + '\n');
