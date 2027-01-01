@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141a2c">
+  <title>Alight Motion · ChatNUS</title>
+  <link rel="stylesheet" href="/alight-motion/style.css">
+  <script>window.__NUS_BOOT=null;</script>
+</head>
+<body>
+<div class="stage-bg" aria-hidden="true"></div>
+<div class="phone" id="app">
+
+  <!-- ================= BERANDA ================= -->
+  <section class="view home-view" id="homeView" aria-label="Beranda Alight Motion">
+    <header class="home-head">
+      <button class="icon-btn" type="button" id="btnHomeMenu" title="Menu">☰</button>
+      <div class="home-brand">
+        <span class="home-welcome">Selamat datang di</span>
+        <span class="home-logo">Alight Motion <span class="planet" aria-hidden="true"></span></span>
+      </div>
+      <button class="avatar" type="button" id="btnHomeAvatar" title="Edit dengan AI">✦</button>
+    </header>
+    <div class="home-menu hidden" id="homeMenu">
+      <button type="button" data-home-act="new">＋ Proyek Baru</button>
+      <button type="button" data-home-act="import">⇪ Impor Proyek (.json)</button>
+      <button type="button" data-home-act="ai">✦ AI Edit</button>
+      <button type="button" data-home-act="about">ⓘ Tentang</button>
+    </div>
+    <div class="home-scroll" id="homeScroll">
+      <div class="home-sec-head"><span>Templat Baru</span><button class="link-btn" type="button" data-home-tab="template">Lihat semua</button></div>
+      <div class="tpl-row" id="templateRow"></div>
+      <div class="home-sec-head"><span>Proyek terbaru</span><button class="link-btn" type="button" id="btnHomeSeeAll">Lihat semua</button></div>
+      <button class="home-new-card" type="button" id="btnNewProjectHome">
+        <span class="home-sun">＋</span>
+        <span class="home-new-txt"><b>Buat Proyek Baru</b><small>Rasio, resolusi, frame rate &amp; latar</small></span>
+      </button>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+    <nav class="home-nav" aria-label="Navigasi utama">
+      <button class="hnav on" data-nav="home" type="button"><span class="hnav-ic">⌂</span>Beranda</button>
+      <button class="hnav" data-nav="tutorial" type="button"><span class="hnav-ic">◎</span>Tutorial</button>
+      <button class="hnav-plus" id="btnNavPlus" type="button" title="Buat proyek baru">＋</button>
+      <button class="hnav" data-nav="projects" type="button"><span class="hnav-ic">▤</span>Proyek</button>
+      <button class="hnav" data-nav="template" type="button"><span class="hnav-ic">◫</span>Templat</button>
+    </nav>
+  </section>
+
+  <!-- ================= EDITOR ================= -->
+  <section class="view editor-view hidden" id="editorView" aria-label="Editor Alight Motion">
+    <header class="topbar" id="editorTopbar">
+      <button class="icon-btn" id="btnHome" type="button" title="Kembali ke beranda">←</button>
+      <div class="proj-title-wrap">
+        <span class="lock-ic" aria-hidden="true">◇</span>
+        <input id="projName" class="proj-title" value="Proyek Alight Motion" aria-label="Nama proyek" maxlength="80" autocomplete="off">
+      </div>
+      <div class="topbar-actions">
+        <button class="ai-pill" type="button" data-tab="ai" id="btnAiOpen" title="Edit dengan AI">✦ AI</button>
+        <button class="icon-btn" type="button" id="btnSettings" title="Pengaturan proyek">⚙</button>
+        <button class="icon-btn" type="button" id="btnExportOpen" title="Ekspor &amp; bagikan">⇪</button>
+      </div>
+    </header>
+
+    <header class="panel-head hidden" id="panelHead">
+      <button class="icon-btn" id="btnPanelBack" type="button" title="Tutup panel">←</button>
+      <div class="panel-title-text" id="panelTitle">Warna &amp; Isi</div>
+      <div class="panel-head-actions">
+        <button class="icon-btn" id="btnPanelDup" type="button" title="Duplikat layer">⧉</button>
+        <button class="icon-btn danger" id="btnPanelDel" type="button" title="Hapus layer">🗑</button>
+        <button class="icon-btn spark" type="button" data-tab="ai" title="Edit dengan AI">✦</button>
+      </div>
+    </header>
+
+    <div class="stage-area" id="stageArea">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stage" width="540" height="960"></canvas>
+        <div class="stage-empty" id="stageEmpty">
+          <div class="se-plus">＋</div>
+          <b>Ketuk tombol + untuk menambah layer</b>
+          <span>Impor video, foto, audio, atau tambahkan teks &amp; bentuk.</span>
+        </div>
+        <div class="badge-live" id="stageBadge">Kanvas <b id="canvasSize">1080×1920</b></div>
+        <div class="drag-tip hidden" id="dragTip">Tarik layer untuk memindahkan posisi</div>
+      </div>
+      <button class="stage-zoom" id="btnStageZoom" type="button" title="Paskan kanvas">⌕</button>
+    </div>
+
+    <div class="transport" id="transport">
+      <button class="tbtn" id="btnUndo" type="button" title="Batalkan (Undo · Ctrl+Z)">↶</button>
+      <button class="tbtn" id="btnRedo" type="button" title="Ulangi (Redo · Ctrl+Y)">↷</button>
+      <span class="tsep"></span>
+      <button class="tbtn" id="btnPrev" type="button" title="Mundur 1 detik">⏮</button>
+      <button class="tbtn play" id="btnPlay" type="button" title="Putar / jeda (Spasi)">▶</button>
+      <button class="tbtn" id="btnNext" type="button" title="Maju 1 detik">⏭</button>
+      <span class="tsep"></span>
+      <button class="tbtn" id="btnDup" type="button" title="Duplikat layer">⧉</button>
+      <button class="tbtn" id="btnLoop" type="button" title="Putar berulang (Loop)">↻</button>
+      <button class="tbtn" id="btnFit" type="button" title="Paskan kanvas">⛶</button>
+    </div>
+
+    <div class="tc-row">
+      <span class="tc-pill" id="timecode">00:00:00</span>
+      <span class="tc-total" id="timeTotalPill">00:00:00</span>
+    </div>
+    <span class="sr-only" id="timeNow">00:00.0</span>
+    <span class="sr-only" id="timeTotal">00:00.0</span>
+
+    <div class="tl-grid" id="tlGrid">
+      <div class="tl-side left" id="tlSideL"></div>
+      <div class="timeline" id="timeline"><div class="tl-empty">Belum ada layer.</div></div>
+      <div class="tl-side right" id="tlSideR"></div>
+      <button class="float-add" id="btnFloatAdd" type="button" data-sheet="sheetAdd" title="Tambah layer">＋</button>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-panel hidden" id="dockPanel"></div>
+      <div class="dock-main" id="dockMain"></div>
+    </div>
+  </section>
+
+  <!-- ================= SHEET: AI EDIT ================= -->
+  <div class="sheet" id="sheetAi" role="dialog" aria-modal="true" aria-label="AI Edit">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <span class="sheet-ic ai">✦</span><b>AI Edit</b>
+        <span id="aiStatus" class="ai-status"></span>
+        <span class="sp"></span>
+        <button class="icon-btn" type="button" data-sheet-close title="Tutup">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="ai-hero">Tulis instruksi edit dalam bahasa sehari-hari. AI membaca proyek, menyusun rencana, lalu menerapkan perubahan langkah demi langkah — seluruh prosesnya tampil di log.</div>
+        <label class="lbl" for="aiPrompt">Instruksi untuk AI</label>
+        <textarea id="aiPrompt" class="in" rows="3" placeholder="Contoh: Buat video ini sinematik dengan efek vintage, tambahkan judul &quot;PETUALANGAN&quot; di atas, dan perlambat videonya"></textarea>
+        <div class="chips" id="aiChips">
+          <button class="chip" type="button" data-p="Buat video ini sinematik dengan zoom perlahan, vignette, dan sedikit film grain">🎞 Sinematik</button>
+          <button class="chip" type="button" data-p="Tambahkan judul &quot;PETUALANGAN SERU&quot; di bagian atas dengan animasi pop in">✨ Judul keren</button>
+          <button class="chip" type="button" data-p="Beri efek glitch dan RGB split yang keren">⚡ Glitch</button>
+          <button class="chip" type="button" data-p="Buat tampilan vintage retro dengan sepia dan grain">📼 Vintage</button>
+          <button class="chip" type="button" data-p="Jadikan hitam putih dengan kontras tinggi">◑ Hitam putih</button>
+          <button class="chip" type="button" data-p="Tambahkan efek salju dan bokeh cahaya">❄ Salju &amp; bokeh</button>
+        </div>
+        <div class="ai-actions">
+          <button class="btn primary" id="btnAiRun" type="button">✦ Edit dengan AI</button>
+          <button class="btn" id="btnAiClear" type="button" title="Bersihkan log">Bersih</button>
+        </div>
+        <div class="ai-log-head"><span>Proses &amp; Log AI</span></div>
+        <div class="ai-log" id="aiLog" aria-live="polite"></div>
+        <div class="ai-reply" id="aiReply"></div>
+        <div class="note" style="margin-top:9px">AI memakai combo pertama di menu <b>Combo</b> ChatNUS (atau environment <b>OPENAI_API_KEY</b>/<b>ALIGHT_AI_KEY</b>). Bila AI tidak tersedia, editor memakai perencana lokal cerdas dan tetap menampilkan log prosesnya.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: EKSPOR & HASIL / XML ================= -->
+  <div class="sheet sheet-tall" id="sheetExport" role="dialog" aria-modal="true" aria-label="Ekspor dan Bagikan">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <span class="sheet-ic">⇪</span><b>Ekspor &amp; Bagikan</b>
+        <span class="sp"></span>
+        <button class="icon-btn" type="button" data-sheet-close title="Tutup">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="card">
+          <div class="card-title"><span>Render Video</span><span id="outPreset" class="pill">Preset 5MB</span></div>
+          <label class="lbl" for="presetSel">Preset ekspor</label>
+          <select id="presetSel" class="sel"></select>
+          <div class="note" id="presetDesc" style="margin:5px 0 9px"></div>
+          <button class="btn primary big" id="btnRender" type="button">⇪ Render &amp; Ekspor</button>
+          <div class="progress hidden" id="renderProgWrap"><i id="renderProg"></i></div>
+          <div class="note" id="renderStatus"></div>
+          <div class="result-box" id="resultBox">
+            <div class="note" id="resultEmpty">Belum ada hasil render. Pilih preset di atas (mis. <b>Preset 5MB</b>) lalu ketuk <b>Render &amp; Ekspor</b>. Kamu juga bisa langsung membuat XML tanpa merender.</div>
+            <div id="resultContent" class="hidden">
+              <video id="resultVideo" controls playsinline></video>
+              <div class="result-meta" id="resultMeta"></div>
+              <div class="btn-row">
+                <button class="btn primary" id="btnDownload" type="button">⤓ Unduh Hasil</button>
+                <button class="btn" id="btnResultXml" type="button">◇ Preset 5MB → XML</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>XML Preset &amp; Salin</span><span class="pill" id="xmlPill">—</span></div>
+          <div class="btn-row">
+            <select id="xmlPreset" class="sel" style="flex:1;min-width:120px"></select>
+            <button class="btn small" id="btnMakeXml" type="button">◇ Buat XML</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn small" id="btnCopyXml" type="button">⧉ Salin XML</button>
+            <button class="btn small" id="btnDownloadXml" type="button">⤓ Unduh XML</button>
+            <button class="btn small" id="btnXml5mb" type="button">★ XML 5MB</button>
+          </div>
+          <pre class="xml-preview" id="xmlPreview">Belum ada XML. Ketuk "Buat XML" atau "XML 5MB".</pre>
+          <div class="note" id="xmlMeta"></div>
+          <div class="note" style="margin-top:8px">Preset 5MB menghitung bitrate video otomatis dari durasi agar ukuran hasil mendekati 5 MB (audio 96 kbps). XML menyimpan resolusi, preset, bitrate, layer, keyframes, filter, dan efek — siap disalin atau dipakai ulang.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Proyek</span></div>
+          <div class="btn-row">
+            <button class="btn" id="btnSave" type="button">⤓ Simpan Proyek (.json)</button>
+            <button class="btn ghost" id="btnClose" type="button">✕ Keluar Editor</button>
+          </div>
+          <div class="note">Proyek tersimpan otomatis di daftar "Proyek terbaru" pada beranda perangkat ini. Media asli tetap perlu diimpor ulang bila membuka dari perangkat lain.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: PENGATURAN PROYEK ================= -->
+  <div class="sheet" id="sheetSettings" role="dialog" aria-modal="true" aria-label="Pengaturan Proyek">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <span class="sheet-ic">⚙</span><b>Pengaturan Proyek</b>
+        <span class="sp"></span>
+        <button class="icon-btn" type="button" data-sheet-close title="Tutup">✕</button>
+      </div>
+      <div class="sheet-body" id="settingsBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: BROWSER EFEK ================= -->
+  <div class="sheet sheet-tall" id="sheetEffects" role="dialog" aria-modal="true" aria-label="Browser Efek">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card">
+      <div class="sheet-head fx-head">
+        <button class="icon-btn" type="button" data-sheet-close title="Tutup">✕</button>
+        <b>Browser Efek</b>
+        <span class="sp"></span>
+        <input id="fxSearch" class="fx-search" placeholder="Cari efek…" aria-label="Cari efek" autocomplete="off">
+      </div>
+      <div class="sheet-body" id="tab-fx"></div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: DAFTAR LAYER ================= -->
+  <div class="sheet" id="sheetLayers" role="dialog" aria-modal="true" aria-label="Daftar Layer">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <span class="sheet-ic">▤</span><b>Layer</b>
+        <span class="pill" id="layerCount">0</span>
+        <span class="sp"></span>
+        <button class="btn small primary" type="button" data-sheet="sheetAdd">＋ Tambah</button>
+        <button class="icon-btn" type="button" data-sheet-close title="Tutup">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="layer-list" id="layerList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: TAMBAH LAYER ================= -->
+  <div class="sheet" id="sheetAdd" role="dialog" aria-modal="true" aria-label="Tambah Layer">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card add-card">
+      <div class="add-tabs" id="addTabs">
+        <button class="add-tab on" data-addtab="shape" type="button"><i>◈</i>Bentuk</button>
+        <button class="add-tab" data-addtab="media" type="button"><i>▣</i>Media</button>
+        <button class="add-tab" data-addtab="audio" type="button"><i>♪</i>Audio</button>
+        <button class="add-tab" data-addtab="obj" type="button"><i>✦</i>Objek &amp; Elemen</button>
+        <button class="add-tab" data-addtab="tpl" type="button"><i>◫</i>Template</button>
+        <button class="add-tab" data-addtab="free" type="button"><i>✎</i>Gambar Bebas</button>
+      </div>
+      <div class="add-body">
+        <div class="add-main">
+          <div class="add-pane" id="addPane-shape"></div>
+          <div class="add-pane hidden" id="addPane-media">
+            <div class="media-tools">
+              <button class="btn small primary" id="btnImport" type="button">＋ Impor Media</button>
+              <span class="note"><b id="mediaCount">0</b> media</span>
+            </div>
+            <div class="media-bin" id="mediaBin"></div>
+            <div class="empty-hint" id="mediaHint">Belum ada media. Klik <b>＋ Impor Media</b> untuk memasukkan video, foto, atau audio dari perangkatmu.</div>
+          </div>
+          <div class="add-pane hidden" id="addPane-audio"></div>
+          <div class="add-pane hidden" id="addPane-obj"></div>
+          <div class="add-pane hidden" id="addPane-tpl"></div>
+          <div class="add-pane hidden" id="addPane-free">
+            <div class="obj-grid">
+              <button class="obj-card" id="btnAddVector" type="button" data-add-free="vector"><span class="obj-ic">✎</span><b>Gambar Vektor</b><small>Mulai bentuk vektor baru</small></button>
+              <button class="obj-card" id="btnAddVectorText" type="button" data-add-free="text"><span class="obj-ic">Aa</span><b>Teks</b><small>Tambahkan teks baru</small></button>
+              <button class="obj-card" type="button" data-add-free="rect"><span class="obj-ic">▭</span><b>Kotak</b><small>Bentuk kotak / persegi</small></button>
+              <button class="obj-card" type="button" data-add-free="line"><span class="obj-ic">╱</span><b>Garis</b><small>Garis lurus</small></button>
+            </div>
+            <div class="note" style="margin-top:10px">Gambar bebas: tambahkan bentuk atau teks lalu atur ukuran, sudut, dan posisinya di panel <b>Pindah &amp; Transform</b> / <b>Edit Bentuk</b>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: BUAT PROYEK BARU (tema terang) ================= -->
+  <div class="sheet sheet-light" id="sheetNewProject" role="dialog" aria-modal="true" aria-label="Buat Proyek Baru">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card np-card">
+      <div class="np-tabs">
+        <button class="np-tab on" data-nptab="proyek" type="button">PROYEK</button>
+        <button class="np-tab" data-nptab="elemen" type="button">ELEMEN</button>
+      </div>
+      <div class="np-pane" id="npPaneProyek">
+        <div class="np-name-row">
+          <input id="npName" class="np-name" value="Proyek Baru 1" maxlength="60" aria-label="Nama proyek baru" autocomplete="off">
+          <button class="np-clear" id="npClearName" type="button" title="Bersihkan nama">⊗</button>
+        </div>
+        <div class="np-row">
+          <span class="np-label">Rasio</span>
+          <div class="np-aspects" id="npAspects">
+            <button class="np-chip" type="button" data-np-aspect="16:9">16:9</button>
+            <button class="np-chip on" type="button" data-np-aspect="9:16">9:16</button>
+            <button class="np-chip" type="button" data-np-aspect="4:5">4:5</button>
+            <button class="np-chip" type="button" data-np-aspect="1:1">1:1</button>
+            <button class="np-chip" type="button" data-np-aspect="4:3">4:3</button>
+            <button class="np-chip np-pencil" type="button" data-np-aspect="custom" title="Rasio khusus">✎</button>
+          </div>
+        </div>
+        <div class="np-custom hidden" id="npCustom">
+          <span class="np-label">Khusus</span>
+          <div class="np-custom-row">
+            <input id="npW" class="np-input" type="number" min="16" max="7680" step="2" value="1080" aria-label="Lebar khusus">
+            <span>×</span>
+            <input id="npH" class="np-input" type="number" min="16" max="7680" step="2" value="1920" aria-label="Tinggi khusus">
+            <span>px</span>
+          </div>
+        </div>
+        <div class="np-field">
+          <div>
+            <div class="np-label">Resolusi</div>
+            <div class="np-sub">Ukuran Komposit<br><span id="npSize">1080 × 1920</span></div>
+          </div>
+          <select id="npRes" class="np-select" aria-label="Resolusi">
+            <option value="2160">2160p (4K)</option>
+            <option value="1080" selected>1080p (FHD)</option>
+            <option value="720">720p (HD)</option>
+            <option value="480">480p (SD)</option>
+          </select>
+        </div>
+        <div class="np-field">
+          <span class="np-label">Frame Rate</span>
+          <select id="npFps" class="np-select" aria-label="Frame rate">
+            <option value="24">24 fps</option>
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+        <div class="np-field">
+          <span class="np-label">Latar Belakang</span>
+          <div class="np-bg-wrap">
+            <span class="np-swatch" id="npBgSw" style="background:#000000"></span>
+            <select id="npBg" class="np-select" aria-label="Latar belakang">
+              <option value="#000000">Hitam</option>
+              <option value="#ffffff">Putih</option>
+              <option value="#9e9e9e">Abu-abu Muda</option>
+              <option value="#2e7d32">Hijau</option>
+              <option value="#1565c0">Biru</option>
+              <option value="#ff4d8d">Pink</option>
+              <option value="#7c5cff">Ungu</option>
+              <option value="#ffb300">Kuning</option>
+            </select>
+          </div>
+        </div>
+        <div class="np-create-row">
+          <button class="np-create" id="btnCreateProject" type="button">BUAT PROYEK</button>
+        </div>
+      </div>
+      <div class="np-pane hidden" id="npPaneElemen">
+        <div class="np-elemen-hint">Pilih elemen awal untuk proyek baru, atau mulai kosong dari tab <b>PROYEK</b>.</div>
+        <div class="np-elemen-grid" id="npElemenGrid"></div>
+        <div class="np-create-row"><button class="np-create" id="btnCreateProject2" type="button">BUAT PROYEK</button></div>
+      </div>
+      <div class="np-bottom">
+        <button class="np-close" id="btnNpClose" type="button" title="Tutup">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHEET: TUTORIAL ================= -->
+  <div class="sheet" id="sheetTutorial" role="dialog" aria-modal="true" aria-label="Tutorial">
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <span class="sheet-ic">◎</span><b>Tutorial Singkat</b>
+        <span class="sp"></span>
+        <button class="icon-btn" type="button" data-sheet-close title="Tutup">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="tut-item"><b>1. Buat proyek</b><span>Ketuk <b>＋ Buat Proyek Baru</b>, pilih rasio (16:9, 9:16, 4:5, 1:1, 4:3), resolusi, frame rate, dan latar belakang lalu tekan <b>BUAT PROYEK</b>.</span></div>
+        <div class="tut-item"><b>2. Tambah layer</b><span>Gunakan tab di bawah: <b>Bentuk</b>, <b>Media</b>, <b>Audio</b>, <b>Objek &amp; Elemen</b>, <b>Template</b>, atau <b>Gambar Bebas</b>.</span></div>
+        <div class="tut-item"><b>3. Atur layer</b><span>Pilih layer di kanvas atau timeline, lalu pakai panel <b>Warna &amp; Isi</b>, <b>Batas &amp; Bayangan</b>, <b>Blend &amp; Opacity</b>, <b>Pindah &amp; Transform</b>, dan <b>Edit Bentuk</b> / <b>Teks</b>.</span></div>
+        <div class="tut-item"><b>4. Animasi &amp; Efek</b><span>Tambahkan keyframe lewat tombol <b>◆ KF</b>, animasi preset, atau efek dari <b>Browser Efek</b>.</span></div>
+        <div class="tut-item"><b>5. AI Edit</b><span>Tulis instruksi bahasa sehari-hari di panel <b>✦ AI</b>. Semua langkah tampil di log dan bisa dibatalkan dengan tombol undo.</span></div>
+        <div class="tut-item"><b>6. Ekspor</b><span>Buka ikon ekspor di kanan atas. Render dengan <b>Preset 5MB</b> yang menghitung bitrate otomatis, unduh video, atau buat &amp; salin XML preset.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</div>
+<input id="fileInput" type="file" accept="video/*,image/*,audio/*,.json,application/json" multiple class="hidden">
+<script type="module" src="/alight-motion/app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ﻿{
   "name": "chatnus",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "description": "ChatNUS: antarmuka web + backend lokal (Console Log, Combo, Quota Tracker, Token Saver, Endpoint & Key, Skill, Terminal)",
   "main": "dist/server.js",
   "bin": {
@@ -14,6 +14,9 @@
     "skills/",
     "sidecar/",
     "scripts/",
+    "alight-motion/",
+    "muse-pool.js",
+    "multi-account-museai.js",
     ".env.example",
     "README.md"
   ],
@@ -26,6 +29,7 @@
     "start": "npm run build && node dist/server.js",
     "dev": "node scripts/dev.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "muse": "node multi-account-museai.js",
     "build:go": "node scripts/build-go.js",
     "test:go": "node scripts/build-go.js --test"
   },

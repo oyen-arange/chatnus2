@@ -1,0 +1,17 @@
+[package]
+name = "alight-motion-native"
+version = "1.0.0"
+edition = "2021"
+description = "Engine native Rust untuk ChatNUS Alight Motion: bitrate preset 5MB dan generator XML proyek"
+
+[[bin]]
+name = "alight-motion-native"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
