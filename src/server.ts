@@ -3,8 +3,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import zlib from 'node:zlib';
-import { PORT, HOST, TOKEN, ROOT, PUBLIC_DIR, SAFE_MODE, TERMINAL_ON, DATA_DIR } from './config';
+import { PORT, HOST, TOKEN, ROOT, PUBLIC_DIR, SAFE_MODE, TERMINAL_ON, DATA_DIR, PROJECT_DIR } from './config';
 import { Req, Res, send, readBody, cors, bearer, safeEq, errMsg, isLoopback } from './util';
 import * as logs from './logs';
 import * as term from './terminal';
@@ -51,6 +52,28 @@ function serveStatic(req: Req, res: Res, url: string): void {
   res.writeHead(200, h); fs.createReadStream(f).pipe(res);
 }
 
+// ---- CatsLoveCut: peluncur aplikasi desktop yang digabung di paket npm ----
+function clcCandidates(): string[] {
+  const out: string[] = [];
+  const push = (p?: string | null) => { if (p) { const x = path.resolve(p); if (!out.includes(x)) out.push(x); } };
+  push(process.env.CATSLOVECUT_EXE);
+  // Paket npm: <package>/catslovecut-app/CatsLoveCut.exe (dist/server.js -> ../)
+  push(path.join(PROJECT_DIR, 'catslovecut-app', 'CatsLoveCut.exe'));
+  // Checkout/source: <repo>/Run/CatsLoveCut.exe atau <repo>/app/...
+  push(path.join(PROJECT_DIR, '..', 'CatsLoveCut', 'Run', 'CatsLoveCut.exe'));
+  push(path.join(PROJECT_DIR, '..', 'CatsLoveCut', 'CatsLoveCut.exe'));
+  const home = os.homedir();
+  push(path.join(home, 'CatsLoveCut', 'Run', 'CatsLoveCut.exe'));
+  push(path.join(home, 'CatsLoveCut', 'CatsLoveCut.exe'));
+  const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+  push(path.join(local, 'CatsLoveCut', 'Run', 'CatsLoveCut.exe'));
+  push(path.join(local, 'Programs', 'CatsLoveCut', 'CatsLoveCut.exe'));
+  return out;
+}
+function clcFindExe(): string | null {
+  return clcCandidates().find((f) => { try { return fs.existsSync(f) && fs.statSync(f).isFile(); } catch { return false; } }) || null;
+}
+
 async function api(req: Req, res: Res, url: string): Promise<void> {
   const m = req.method || 'GET', env = detectEnv();
   const J = (o: unknown, c = 200) => send(res, c, o);
@@ -94,6 +117,24 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
 
 
 
+
+  // ---- CatsLoveCut launcher ----
+  if (url === '/api/catslovecut/status' && m === 'GET') {
+    const exe = clcFindExe();
+    return J({ ok: true, platform: process.platform, exe, bundled: path.join(PROJECT_DIR, 'catslovecut-app', 'CatsLoveCut.exe'), candidates: clcCandidates() });
+  }
+  if (url === '/api/catslovecut/launch' && m === 'POST') {
+    if (process.platform !== 'win32') return J({ ok: false, error: 'CatsLoveCut desktop saat ini hanya tersedia untuk Windows.' }, 400);
+    const exe = clcFindExe();
+    if (!exe) return J({ ok: false, error: 'CatsLoveCut.exe tidak ditemukan. Pastikan folder catslovecut-app ikut terpasang, atau atur variabel CATSLOVECUT_EXE ke path CatsLoveCut.exe.' }, 404);
+    try {
+      const child = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false });
+      child.on('error', (e) => logs.clog('E', 'catslovecut', 'gagal launch: ' + errMsg(e)));
+      child.unref();
+      logs.clog('I', 'catslovecut', 'launch ' + exe + ' pid=' + (child.pid || '?'));
+      return J({ ok: true, pid: child.pid || null, exe });
+    } catch (e) { return J({ ok: false, error: errMsg(e) }, 500); }
+  }
 
   // ---- Skill Hub: GitHub realtime (skill) + registry MCP ----
   if (url === '/api/hub/config') { if (m === 'PUT' || m === 'POST') hub.setHubToken(String(d.token || '')); return J({ ok: true, ...hub.hubConfig() }); }

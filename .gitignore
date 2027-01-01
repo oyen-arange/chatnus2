@@ -6,3 +6,7 @@ workspace/*
 .env
 *.log
 bin/
+
+# Bundled CatsLoveCut desktop app (distributed via npm, not git)
+catslovecut-app/
+
