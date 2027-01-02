@@ -1,6 +1,6 @@
 {
   "name": "chatnus",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "description": "ChatNUS: antarmuka web + backend lokal (Console Log, Combo, Quota Tracker, Token Saver, Endpoint & Key, Skill, Terminal)",
   "main": "dist/server.js",
   "bin": {

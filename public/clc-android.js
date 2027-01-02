@@ -7,10 +7,23 @@
  */
 (function () {
   'use strict';
-  var APK_GITHUB_URL = 'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-0.1.1-android8-arm64.apk';
+  var APK_GITHUB_URL = 'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-0.1.1-android8-universal.apk';
   // APK CatsLoveCut 0.1.1 hasil build resmi repo: applicationId com.catslovecut.editor,
   // minSdk 26 (Android 8.0), arm64, ±31 MB, ditandatangani debug-key.
-  var APK_NOTE = 'APK CatsLoveCut 0.1.1 untuk Android 8.0+ (arm64, ±31 MB). Jika gagal memasang, pastikan Android 8 ke atas, ruang cukup, dan unduhan selesai utuh.';
+  var APK_NOTE = 'APK CatsLoveCut 0.1.1 untuk Android 8.0+ (arm64 & 32-bit). Jika gagal memasang, baca peringatan di bawah dan pastikan unduhan selesai.';
+
+  function deviceHint(d) {
+    if (!d) return '';
+    var abis = d.abilist && d.abilist.length ? d.abilist : (d.abi ? [d.abi] : []);
+    var has64 = abis.indexOf('arm64-v8a') >= 0;
+    var has32 = abis.indexOf('armeabi-v7a') >= 0 || abis.indexOf('armeabi') >= 0;
+    var h = [];
+    if (!has64 && has32) h.push('HP ini sistem 32-bit (armeabi-v7a): pakai APK universal ini.');
+    if (d.sdk && d.sdk < 26) h.push('Android ' + (d.android || d.sdk) + ' (API ' + d.sdk + ') lebih lama dari Android 8.0, jadi APK ini belum tentu bisa dipasang.');
+    if (typeof d.dataFreeMB === 'number' && d.dataFreeMB < 400) h.push('Ruang kosong hanya ±' + d.dataFreeMB + ' MB; kosongkan minimal 500 MB sebelum memasang.');
+    if (has64 === false && !has32 && abis.length) h.push('Arsitektur HP: ' + abis.join(', ') + ' (APK ini untuk ARM).');
+    return h.join(' ');
+  }
   var WATCH_MS = 3000;
   var WATCH_TRIES = 400; // ±20 menit
 
@@ -206,7 +219,7 @@
     // APK tidak ada di server/perangkat: tampilkan tombol unduh + pantau pemasangan (Android server).
     var url = (j && j.downloadUrl) || APK_GITHUB_URL;
     setStatus((j && j.error) || 'APK CatsLoveCut belum tersedia. Unduh lewat tombol di bawah, lalu pasang.', false);
-    showDownload(url, APK_NOTE);
+    showDownload(url, [APK_NOTE, deviceHint(j && j.device)].filter(Boolean).join(' '));
     setBtn(btn, 'Buka CatsLoveCut', false);
     if (/Android/i.test(navigator.userAgent || '')) startWatch(btn);
   }
@@ -216,10 +229,11 @@
   async function remoteAndroidFlow(btn, st) {
     stopWatch();
     var url = (st && st.apk) ? '/catslovecut.apk' : ((st && st.downloadUrl) || APK_GITHUB_URL);
-    setStatus('ChatNUS berjalan di komputer/server lain. Unduh APK lewat tombol di bawah, pasang di HP, lalu buka dari ikon aplikasi.', false);
-    showDownload(url, (st && st.apk)
+    var baseNote = (st && st.apk)
       ? 'APK diambil langsung dari server ChatNUS di jaringan ini (ukuran besar, unduh lewat WiFi). ' + APK_NOTE
-      : APK_NOTE);
+      : APK_NOTE;
+    setStatus('ChatNUS berjalan di komputer/server lain. Unduh APK lewat tombol di bawah, pasang di HP, lalu buka dari ikon aplikasi.', false);
+    showDownload(url, [baseNote, deviceHint(st && st.device)].filter(Boolean).join(' '));
     setBtn(btn, 'Buka CatsLoveCut', false);
   }
 

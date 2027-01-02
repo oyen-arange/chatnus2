@@ -47,7 +47,7 @@ function serveStatic(req: Req, res: Res, url: string): void {
     // disisipkan sebagai file eksternal agar payload UI 2.1.3 tetap utuh.
     if (!/clc-android\.js/.test(html)) {
       html = html.replace('<script>window.__NUS_BOOT=null;</script>',
-        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.10"></script>');
+        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.11"></script>');
     }
     const boot = trusted(req) ? { url: 'http://' + req.headers.host, token: TOKEN } : { url: '', token: '' };
     html = html.split(legacyToken).join(boot.token).replace('window.__NUS_BOOT=null;', 'window.__NUS_BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') + ';');
@@ -128,6 +128,26 @@ async function clcWaitInstalled(timeoutMs = 180000, intervalMs = 2500): Promise<
     await new Promise((r) => setTimeout(r, intervalMs));
   }
   return await clcAndroidInstalledPkg();
+}
+async function clcDeviceInfo(): Promise<{ abi: string; abilist: string[]; android: string; sdk: number; dataFreeMB: number | null }> {
+  const props = await clcRun('getprop', []);
+  const get = (key: string): string => {
+    const m = new RegExp('\\[' + key.replace(/\./g, '\\.') + '\\]: \\[(.*?)\\]').exec(props.out);
+    return m ? m[1] : '';
+  };
+  const abi = get('ro.product.cpu.abi');
+  const abilist = (get('ro.product.cpu.abilist') || abi).split(',').map((s) => s.trim()).filter(Boolean);
+  const android = get('ro.build.version.release');
+  const sdk = Number(get('ro.build.version.sdk')) || 0;
+  let dataFreeMB: number | null = null;
+  try {
+    const df = await clcRun('df', ['-k', '/data']);
+    const line = df.out.split(/\r?\n/).find((l) => /\/data\s*$/.test(l.trim())) || df.out.trim().split(/\r?\n/).pop() || '';
+    const cols = line.trim().split(/\s+/);
+    const availKb = Number(cols[3]);
+    if (Number.isFinite(availKb)) dataFreeMB = Math.round(availKb / 1024);
+  } catch { /* df opsional */ }
+  return { abi, abilist, android, sdk, dataFreeMB };
 }
 async function clcAndroidLaunch(pkg: string): Promise<boolean> {
   // Komponen eksplisit yang diketahui. Nama kelas activity bisa berbeda dari applicationId
@@ -269,11 +289,12 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
 
   // ---- CatsLoveCut launcher ----
   const clcApkDownloadUrl = (process.env.CATSLOVECUT_APK_URL || '').trim() ||
-    'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-0.1.1-android8-arm64.apk';
+    'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-0.1.1-android8-universal.apk';
   if (url === '/api/catslovecut/status' && m === 'GET') {
     const exe = clcFindExe();
     const isAndroid = process.platform === 'android';
     const installedPackage = isAndroid ? await clcAndroidInstalledPkg() : null;
+    const device = isAndroid ? await clcDeviceInfo() : null;
     const apkPath = !installedPackage ? clcFindApk() : null;
     let apkSize: number | null = null;
     if (apkPath) { try { apkSize = fs.statSync(apkPath).size; } catch { /* abaikan */ } }
@@ -284,6 +305,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
       androidPackage: 'com.catslovecut.editor',
       androidActivity: 'com.catslovecut.editor/.MainActivity',
       installedPackage,
+      device,
       apk: apkPath,
       apkSize,
       downloadUrl: clcApkDownloadUrl,
@@ -328,6 +350,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
       return J({
         ok: false, platform: 'android', code: 'apk-missing', stage: 'download',
         downloadUrl: clcApkDownloadUrl,
+        device: await clcDeviceInfo(),
         error: 'CatsLoveCut belum terpasang dan APK belum ditemukan di HP. Unduh APK dari GitHub, pasang, lalu aplikasi akan terbuka otomatis.',
       }, 404);
     }
