@@ -47,7 +47,7 @@ function serveStatic(req: Req, res: Res, url: string): void {
     // disisipkan sebagai file eksternal agar payload UI 2.1.3 tetap utuh.
     if (!/clc-android\.js/.test(html)) {
       html = html.replace('<script>window.__NUS_BOOT=null;</script>',
-        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js"></script>');
+        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.8"></script>');
     }
     const boot = trusted(req) ? { url: 'http://' + req.headers.host, token: TOKEN } : { url: '', token: '' };
     html = html.split(legacyToken).join(boot.token).replace('window.__NUS_BOOT=null;', 'window.__NUS_BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') + ';');

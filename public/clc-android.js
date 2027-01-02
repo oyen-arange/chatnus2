@@ -68,18 +68,25 @@
       return;
     }
 
-    if (r.ok && j && j.ok && j.stage === 'opened') {
-      var where = j.platform === 'android' ? 'di perangkat Android'
-        : (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ? 'di komputer/server ChatNUS' : 'di jendela aplikasi');
-      setStatus(j.message || ('CatsLoveCut dibuka ' + where + '.'));
-      setBtn(btn, 'Buka lagi', false);
-      return;
-    }
-
     if (r.ok && j && j.ok && j.stage === 'installer') {
       setStatus(j.message || 'Installer APK dibuka. Selesaikan pemasangan; aplikasi akan terbuka otomatis.', false);
       setBtn(btn, 'Menunggu pemasangan...', true);
       startWatch(btn);
+      return;
+    }
+
+    // Semua respons sukses lainnya = aplikasi dibuka (Windows/macOS/Linux:
+    // {ok:true, platform, pid, exe} tanpa field stage; Android: stage 'opened'/'installed').
+    if (r.ok && j && j.ok) {
+      if (j.stage === 'installed') {
+        setStatus(j.message || 'CatsLoveCut sudah terpasang. Tekan tombol untuk membuka.', false);
+        setBtn(btn, 'Buka CatsLoveCut', false);
+        return;
+      }
+      var where = j.platform === 'android' ? 'di perangkat Android'
+        : (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ? 'di komputer/server ChatNUS' : 'di jendela aplikasi');
+      setStatus(j.message || ('CatsLoveCut dibuka ' + where + '.'));
+      setBtn(btn, 'Buka lagi', false);
       return;
     }
 
