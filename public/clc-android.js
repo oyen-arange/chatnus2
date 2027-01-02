@@ -147,7 +147,46 @@
 
   /* ---------- Logika launch ---------- */
   var watchTimer = null;
+  var knownPkg = null;
   function stopWatch() { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } }
+
+  // Launcher activity masing-masing paket (activity class bisa berbeda dari applicationId).
+  var PKG_COMPONENT = {
+    'com.catslovecut.editor': 'com.catslovecut.editor/com.catslovecut.editor.MainActivity',
+    'app.schnitt': 'app.schnitt/app.absentmotion.MainActivity',
+    'app.absentmotion': 'app.absentmotion/app.absentmotion.MainActivity'
+  };
+  function intentUri(pkg) {
+    var comp = PKG_COMPONENT[pkg] || (pkg + '/' + pkg + '.MainActivity');
+    return 'intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;component=' + comp + ';end';
+  }
+  function fireIntent(pkg) {
+    try { window.location.href = intentUri(pkg); return true; } catch (e) { return false; }
+  }
+  // Buka aplikasi Android lewat intent dari klik pengguna (tidak dibatasi BAL seperti am dari Termux background).
+  function openInstalledAndroid(btn, pkg) {
+    knownPkg = pkg || knownPkg || 'com.catslovecut.editor';
+    setBtn(btn, 'Membuka...', true);
+    setStatus('Membuka CatsLoveCut...');
+    var becameHidden = false;
+    var onVis = function () { if (document.visibilityState === 'hidden') becameHidden = true; };
+    document.addEventListener('visibilitychange', onVis);
+    fireIntent(knownPkg);
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', onVis);
+      if (becameHidden) { setStatus('CatsLoveCut dibuka.'); setBtn(btn, 'Buka lagi', false); return; }
+      // Intent tidak membuka (browser/WebView membatasi): coba jalur server (am/monkey) sebagai cadangan.
+      setStatus('Jika CatsLoveCut tidak terbuka, izinkan Termux: Setelan → Aplikasi → Termux → Tampil di atas aplikasi lain, lalu ketuk Buka lagi. Atau buka langsung dari ikon aplikasi.', true);
+      setBtn(btn, 'Buka CatsLoveCut', false);
+      try {
+        fetch('/api/catslovecut/launch', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
+          body: '{}'
+        }).catch(function () {});
+      } catch (e) {}
+    }, 2600);
+  }
 
   function startWatch(btn) {
     stopWatch();
@@ -167,8 +206,11 @@
       } catch (e) { return; }
       if (st && st.ok && st.installedPackage) {
         stopWatch();
-        setStatus('CatsLoveCut terpasang. Membuka...');
-        launchFlow(btn);
+        knownPkg = st.installedPackage;
+        // Hasil instalasi dari Package Installer: paling andal pengguna mengetuk "Buka" di layar installer.
+        // Di sini kita siapkan tombol; ketukan berikutnya memakai intent dari gestur pengguna.
+        setStatus('CatsLoveCut terpasang. Ketuk tombol “Buka CatsLoveCut” di bawah (atau tombol Buka di layar instalasi).', false);
+        setBtn(btn, 'Buka CatsLoveCut', false);
       }
     }, WATCH_MS);
   }
@@ -209,8 +251,15 @@
         setBtn(btn, 'Buka CatsLoveCut', false);
         return;
       }
-      var where = j.platform === 'android' ? 'di perangkat Android'
-        : (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ? 'di komputer/server ChatNUS' : 'di jendela aplikasi');
+      if (j.platform === 'android') {
+        // am/monkey dari Termux bisa dibatasi di background; intent browser dari gestur tetap kita tembakkan.
+        knownPkg = j.package || knownPkg || 'com.catslovecut.editor';
+        fireIntent(knownPkg);
+        setStatus(j.message || 'CatsLoveCut dibuka di perangkat Android. Jika tidak muncul, ketuk Buka lagi atau buka dari ikon.', false);
+        setBtn(btn, 'Buka lagi', false);
+        return;
+      }
+      var where = (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) ? 'di komputer/server ChatNUS' : 'di jendela aplikasi';
       setStatus(j.message || ('CatsLoveCut dibuka ' + where + '.'));
       setBtn(btn, 'Buka lagi', false);
       return;
@@ -243,10 +292,20 @@
     if (clientAndroid) {
       var st = null;
       try {
-        var rr = await fetch('/api/catslovecut/status', { headers: authHeaders() });
+        var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var tm = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000) : null;
+        var rr = await fetch('/api/catslovecut/status', Object.assign({ headers: authHeaders() }, ctl ? { signal: ctl.signal } : {}));
+        if (tm) clearTimeout(tm);
         st = await rr.json().catch(function () { return {}; });
       } catch (e) { st = null; }
+      // Server ChatNUS berjalan di HP yang sama (Termux): jika paket sudah terdeteksi,
+      // buka lewat intent dari gestur klik — jalur paling andal.
+      if (st && st.android && st.installedPackage) {
+        return openInstalledAndroid(btn, st.installedPackage);
+      }
       if (st && st.android) return launchFlow(btn);
+      // Server di komputer lain: kalau paket di HP sudah diketahui (status tidak bisa mendeteksi dari server PC),
+      // pengguna tetap bisa membuka lewat intent; tetapi defaultnya arahkan unduh.
       return remoteAndroidFlow(btn, st);
     }
     return launchFlow(btn);

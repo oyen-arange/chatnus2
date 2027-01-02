@@ -160,7 +160,7 @@ async function clcAndroidLaunch(pkg: string): Promise<boolean> {
   }
   if (pkg === 'app.absentmotion') explicit.push('app.absentmotion/app.absentmotion.MainActivity');
   for (const comp of explicit) {
-    const a = await clcRun('am', ['start', '--user', '0', '-n', comp]);
+    const a = await clcRun('am', ['start', '--user', '0', '-f', '0x10000000', '-n', comp]);
     if (a.code === 0 && /Starting|Status:\s*ok|completed|Warning/i.test(a.out) &&
         !/SecurityException|Permission Denial|does not exist|Error:|Exception occurred/i.test(a.out)) return true;
   }
@@ -168,8 +168,8 @@ async function clcAndroidLaunch(pkg: string): Promise<boolean> {
   const res = await clcRun('cmd', ['package', 'resolve-activity', '--brief', pkg]);
   const line = res.out.split(/\r?\n/).map((s) => s.trim()).find((s) => s.includes('/') && !s.startsWith('name='));
   if (line) {
-    const a = await clcRun('am', ['start', '--user', '0', '-n', line]);
-    if (a.code === 0) return true;
+    const a = await clcRun('am', ['start', '--user', '0', '-f', '0x10000000', '-n', line]);
+    if (a.code === 0 && !/SecurityException|Permission Denial|Exception occurred/i.test(a.out)) return true;
   }
   // Fallback paling umum: monkey meniru ketukan ikon launcher.
   const m = await clcRun('monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1']);
