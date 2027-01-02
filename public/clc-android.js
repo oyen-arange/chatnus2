@@ -7,10 +7,10 @@
  */
 (function () {
   'use strict';
-  var APK_GITHUB_URL = 'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-Android.apk';
-  // APK yang dirilis saat ini adalah CatloversEditing 5.38.4 (applicationId app.schnitt),
-  // arm64-v8a dengan minSdk 33 (Android 13).
-  var APK_NOTE = 'APK ini (CatloversEditing 5.38.4, arm64) membutuhkan Android 13 ke atas. Jika muncul “Masalah saat mengurai paket”, berarti versi Android HP lebih lama atau unduhan belum lengkap.';
+  var APK_GITHUB_URL = 'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-0.1.1-android8-arm64.apk';
+  // APK CatsLoveCut 0.1.1 hasil build resmi repo: applicationId com.catslovecut.editor,
+  // minSdk 26 (Android 8.0), arm64, ±31 MB, ditandatangani debug-key.
+  var APK_NOTE = 'APK CatsLoveCut 0.1.1 untuk Android 8.0+ (arm64, ±31 MB). Jika gagal memasang, pastikan Android 8 ke atas, ruang cukup, dan unduhan selesai utuh.';
   var WATCH_MS = 3000;
   var WATCH_TRIES = 400; // ±20 menit
 

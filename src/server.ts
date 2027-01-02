@@ -47,7 +47,7 @@ function serveStatic(req: Req, res: Res, url: string): void {
     // disisipkan sebagai file eksternal agar payload UI 2.1.3 tetap utuh.
     if (!/clc-android\.js/.test(html)) {
       html = html.replace('<script>window.__NUS_BOOT=null;</script>',
-        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.9"></script>');
+        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.10"></script>');
     }
     const boot = trusted(req) ? { url: 'http://' + req.headers.host, token: TOKEN } : { url: '', token: '' };
     html = html.split(legacyToken).join(boot.token).replace('window.__NUS_BOOT=null;', 'window.__NUS_BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') + ';');
@@ -155,6 +155,20 @@ async function clcAndroidLaunch(pkg: string): Promise<boolean> {
   const m = await clcRun('monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1']);
   return m.code === 0;
 }
+function clcApkBlocked(name: string, size: number): boolean {
+  // CatloversEditing 5.38.4 (applicationId app.schnitt) — APK debug 176.421.971 byte,
+  // minSdk 33: installer menolak di Android < 13 ("Masalah saat mengurai paket").
+  if (size === 176421971) return true;
+  return /catlovers|schnitt/i.test(name);
+}
+function clcApkScore(name: string): number {
+  let s = 0;
+  if (/android8|minsdk26|arm64/i.test(name)) s += 100;
+  if (/cats?love/i.test(name)) s += 20;
+  if (/release/i.test(name)) s += 10;
+  if (/debug/i.test(name)) s -= 15;
+  return s;
+}
 function clcFindApk(): string | null {
   const fromEnv = (process.env.CATSLOVECUT_APK || '').trim();
   if (fromEnv) {
@@ -175,19 +189,26 @@ function clcFindApk(): string | null {
     '/storage/emulated/0/Download',
     home,
   ];
-  const re = /cats?love|catlover|schnitt|motive|absent/i;
-  const apks: string[] = [];
+  const found: { full: string; name: string }[] = [];
+  const seen = new Set<string>();
   for (const d of dirs) {
     let names: string[] = [];
     try { names = fs.readdirSync(d); } catch { continue; }
     for (const n of names) {
       if (!/\.apk$/i.test(n)) continue;
       const full = path.join(d, n);
-      try { if (!fs.statSync(full).isFile()) continue; } catch { continue; }
-      if (re.test(n)) apks.unshift(full); else apks.push(full);
+      if (seen.has(full)) continue;
+      seen.add(full);
+      try {
+        const st = fs.statSync(full);
+        if (!st.isFile()) continue;
+        if (clcApkBlocked(n, st.size)) continue;
+      } catch { continue; }
+      found.push({ full, name: n });
     }
   }
-  return apks[0] || null;
+  found.sort((a, b) => clcApkScore(b.name) - clcApkScore(a.name));
+  return found[0]?.full || null;
 }
 async function clcOpenInstaller(apk: string): Promise<boolean> {
   // Termux:API -> membuka package installer dengan content URI (paling andal).
@@ -248,7 +269,7 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
 
   // ---- CatsLoveCut launcher ----
   const clcApkDownloadUrl = (process.env.CATSLOVECUT_APK_URL || '').trim() ||
-    'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-Android.apk';
+    'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-0.1.1-android8-arm64.apk';
   if (url === '/api/catslovecut/status' && m === 'GET') {
     const exe = clcFindExe();
     const isAndroid = process.platform === 'android';
