@@ -47,7 +47,7 @@ function serveStatic(req: Req, res: Res, url: string): void {
     // disisipkan sebagai file eksternal agar payload UI 2.1.3 tetap utuh.
     if (!/clc-android\.js/.test(html)) {
       html = html.replace('<script>window.__NUS_BOOT=null;</script>',
-        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.8"></script>');
+        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js?v=2.1.9"></script>');
     }
     const boot = trusted(req) ? { url: 'http://' + req.headers.host, token: TOKEN } : { url: '', token: '' };
     html = html.split(legacyToken).join(boot.token).replace('window.__NUS_BOOT=null;', 'window.__NUS_BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') + ';');
@@ -81,7 +81,9 @@ function clcFindExe(): string | null {
 }
 
 // ---- Android/Termux: paket yang mungkin dipakai CatsLoveCut ----
-const CLC_ANDROID_PKGS = ['com.catslovecut.editor', 'app.absentmotion', 'com.coflyn.motive'];
+const CLC_ANDROID_PKGS = ['com.catslovecut.editor', 'app.schnitt', 'app.absentmotion', 'com.coflyn.motive'];
+// Fallback: rebrand/upgrade bisa mengganti applicationId (mis. CatloversEditing = app.schnitt).
+const CLC_PKG_RE = /(?:^|\s)package:([A-Za-z0-9_.]*(?:schnitt|absent|catslove|catlover|coflyn|motive)[A-Za-z0-9_.]*)/i;
 function clcTermuxEnv(): NodeJS.ProcessEnv {
   const prefix = process.env.PREFIX || '/data/data/com.termux/files/usr';
   return {
@@ -110,6 +112,12 @@ async function clcAndroidInstalledPkg(): Promise<string | null> {
     const r = await clcRun('pm', ['list', 'packages', pkg]);
     if (r.code === 0 && r.out.split(/\r?\n/).some((l) => l.trim() === 'package:' + pkg)) return pkg;
   }
+  // Fallback: daftar semua paket, cari nama yang mengandung kata kunci rebrand.
+  const all = await clcRun('pm', ['list', 'packages']);
+  if (all.code === 0) {
+    const m = CLC_PKG_RE.exec(all.out);
+    if (m) return m[1];
+  }
   return null;
 }
 async function clcWaitInstalled(timeoutMs = 180000, intervalMs = 2500): Promise<string | null> {
@@ -122,28 +130,52 @@ async function clcWaitInstalled(timeoutMs = 180000, intervalMs = 2500): Promise<
   return await clcAndroidInstalledPkg();
 }
 async function clcAndroidLaunch(pkg: string): Promise<boolean> {
-  const activity =
-    pkg === 'com.catslovecut.editor' ? 'com.catslovecut.editor/.MainActivity'
-    : pkg === 'app.absentmotion' ? 'app.absentmotion/app.absentmotion.MainActivity'
-    : null;
-  if (activity) {
-    const a = await clcRun('am', ['start', '-n', activity]);
-    if (a.code === 0 && /Starting|Status:\s*ok|completed/i.test(a.out)) return true;
+  // Komponen eksplisit yang diketahui. Nama kelas activity bisa berbeda dari applicationId
+  // (CatloversEditing: applicationId app.schnitt, kelas activity app.absentmotion.*).
+  const explicit: string[] = [];
+  if (pkg === 'com.catslovecut.editor') explicit.push('com.catslovecut.editor/.MainActivity');
+  if (pkg === 'app.schnitt') {
+    explicit.push('app.schnitt/app.absentmotion.MainActivity');
+    explicit.push('app.schnitt/app.absentmotion.IconOriginal');
   }
+  if (pkg === 'app.absentmotion') explicit.push('app.absentmotion/app.absentmotion.MainActivity');
+  for (const comp of explicit) {
+    const a = await clcRun('am', ['start', '--user', '0', '-n', comp]);
+    if (a.code === 0 && /Starting|Status:\s*ok|completed|Warning/i.test(a.out) &&
+        !/SecurityException|Permission Denial|does not exist|Error:|Exception occurred/i.test(a.out)) return true;
+  }
+  // Temukan activity LAUNCHER secara dinamis lalu mulai.
+  const res = await clcRun('cmd', ['package', 'resolve-activity', '--brief', pkg]);
+  const line = res.out.split(/\r?\n/).map((s) => s.trim()).find((s) => s.includes('/') && !s.startsWith('name='));
+  if (line) {
+    const a = await clcRun('am', ['start', '--user', '0', '-n', line]);
+    if (a.code === 0) return true;
+  }
+  // Fallback paling umum: monkey meniru ketukan ikon launcher.
   const m = await clcRun('monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1']);
-  return m.code === 0 && (/Events injected/i.test(m.out) || /Events:\s*1\b/.test(m.out));
+  return m.code === 0;
 }
 function clcFindApk(): string | null {
+  const fromEnv = (process.env.CATSLOVECUT_APK || '').trim();
+  if (fromEnv) {
+    const p = path.isAbsolute(fromEnv) ? fromEnv : path.resolve(PROJECT_DIR, fromEnv);
+    try { if (fs.statSync(p).isFile() && /\.apk$/i.test(p)) return p; } catch { /* lanjut scan */ }
+  }
   const home = os.homedir();
   const dirs = [
+    path.join(PROJECT_DIR, 'catslovecut', 'android-install'),
+    path.join(PROJECT_DIR, 'catslovecut'),
+    path.join(home, 'CatsLoveCut', 'android-install'),
     path.join(home, 'storage', 'downloads'),
+    path.join(home, 'storage', 'shared', 'Download'),
+    path.join(home, 'Downloads'),
     path.join(home, 'Download'),
     path.join(home, 'downloads'),
     '/sdcard/Download',
     '/storage/emulated/0/Download',
     home,
   ];
-  const re = /cats?love|catlover|motive|absent/i;
+  const re = /cats?love|catlover|schnitt|motive|absent/i;
   const apks: string[] = [];
   for (const d of dirs) {
     let names: string[] = [];
@@ -221,6 +253,9 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
     const exe = clcFindExe();
     const isAndroid = process.platform === 'android';
     const installedPackage = isAndroid ? await clcAndroidInstalledPkg() : null;
+    const apkPath = !installedPackage ? clcFindApk() : null;
+    let apkSize: number | null = null;
+    if (apkPath) { try { apkSize = fs.statSync(apkPath).size; } catch { /* abaikan */ } }
     return J({
       ok: true,
       platform: process.platform,
@@ -228,6 +263,8 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
       androidPackage: 'com.catslovecut.editor',
       androidActivity: 'com.catslovecut.editor/.MainActivity',
       installedPackage,
+      apk: apkPath,
+      apkSize,
       downloadUrl: clcApkDownloadUrl,
       exe,
       launchSupported: process.platform === 'win32' || isAndroid,
@@ -449,6 +486,36 @@ const srv = http.createServer(async (req, res) => {
       const o = String(req.headers.origin || ''), same = !o || o === 'http://' + req.headers.host;
       if (!trusted(req) || !same || req.headers['sec-fetch-site'] === 'cross-site') return send(res, 403, { error: 'Hanya untuk halaman lokal' });
       return send(res, 200, { ok: true, url: 'http://' + req.headers.host, token: TOKEN });
+    }
+
+    // Unduh APK CatsLoveCut yang ditemukan server (LAN/loopback), tanpa token seperti aset publik.
+    // Mendukung Range agar unduhan besar bisa dilanjutkan.
+    if (url === '/catslovecut.apk' && (req.method === 'GET' || req.method === 'HEAD')) {
+      const apk = clcFindApk();
+      if (!apk) { res.writeHead(404, { ...cors, 'Content-Type': 'text/plain; charset=utf-8' }); return void res.end('APK CatsLoveCut tidak ditemukan di server.'); }
+      const st = fs.statSync(apk);
+      const base = {
+        ...cors,
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Disposition': 'attachment; filename="CatsLoveCut-Android.apk"',
+        'Cache-Control': 'no-store',
+        'Accept-Ranges': 'bytes',
+      };
+      const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+      if (range) {
+        let start = range[1] ? +range[1] : 0;
+        let end = range[2] ? +range[2] : st.size - 1;
+        if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= st.size) {
+          res.writeHead(416, { ...base, 'Content-Range': 'bytes */' + st.size }); return void res.end();
+        }
+        end = Math.min(end, st.size - 1);
+        res.writeHead(206, { ...base, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
+        if (req.method === 'HEAD') return void res.end();
+        return void fs.createReadStream(apk, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { ...base, 'Content-Length': st.size });
+      if (req.method === 'HEAD') return void res.end();
+      return void fs.createReadStream(apk).pipe(res);
     }
 
     // Jalur internal untuk sidecar Go: hanya dari loopback dan dengan rahasia per proses.

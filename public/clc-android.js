@@ -1,11 +1,16 @@
 /*
  * ChatNUS - CatsLoveCut Android helper (penambah kecil untuk UI 2.1.3).
- * Tugas: jika APK belum ada, arahkan ke halaman unduh GitHub; setelah terpasang,
- * otomatis membuka aplikasi. Tidak mengubah markup/Payload UI asli.
+ * - Merapikan kartu CatsLoveCut di layar kecil (teks di atas, tombol di bawah).
+ * - Jika APK belum ada: tampilkan tombol Unduh (GitHub atau APK server/LAN).
+ * - Setelah terpasang di Android/Termux: pantau lalu buka otomatis.
+ * Tidak mengubah markup/payload UI asli; semua perubahan via CSS + elemen tambahan.
  */
 (function () {
   'use strict';
-  var APK_FALLBACK_URL = 'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-Android.apk';
+  var APK_GITHUB_URL = 'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-Android.apk';
+  // APK yang dirilis saat ini adalah CatloversEditing 5.38.4 (applicationId app.schnitt),
+  // arm64-v8a dengan minSdk 33 (Android 13).
+  var APK_NOTE = 'APK ini (CatloversEditing 5.38.4, arm64) membutuhkan Android 13 ke atas. Jika muncul “Masalah saat mengurai paket”, berarti versi Android HP lebih lama atau unduhan belum lengkap.';
   var WATCH_MS = 3000;
   var WATCH_TRIES = 400; // ±20 menit
 
@@ -23,34 +28,141 @@
     el.textContent = text || '';
     el.style.color = bad ? '#f87171' : '';
   }
-  function setDownloadHint(url) {
-    var el = statusEl();
-    if (!el || !/^https?:\/\//i.test(String(url || ''))) return;
-    if (el.querySelector('a[data-clc-dl]')) return;
-    var a = document.createElement('a');
-    a.setAttribute('data-clc-dl', '1');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.textContent = 'Buka halaman unduh APK';
-    a.style.color = '#60a5fa'; a.style.textDecoration = 'underline'; a.style.marginLeft = '6px';
-    try { el.appendChild(document.createTextNode(' ')); el.appendChild(a); } catch (e) {}
-  }
   function setBtn(btn, text, disabled) {
     if (!btn) return;
     if (typeof disabled === 'boolean') btn.disabled = disabled;
     if (text != null) btn.textContent = text;
   }
 
+  /* ---------- CSS layout mobile ---------- */
+  var CSS = [
+    '.clc-dl{display:none;align-items:center;justify-content:center;gap:6px;',
+    'background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.55);color:#bfdbfe;',
+    'text-decoration:none;font-weight:600;cursor:pointer;}',
+    '.clc-dl:hover{background:rgba(59,130,246,.28);}',
+    '.clc-note{display:block;font-size:10.5px;line-height:1.45;color:#fbbf24;margin-top:6px;}',
+    '@media (max-width:720px){',
+    '  .clc-card{flex-direction:column !important;align-items:stretch !important;gap:10px !important;padding:14px !important;}',
+    '  .clc-card>img{display:none !important;}',
+    '  .clc-body{width:100% !important;min-width:0 !important;flex:1 1 auto !important;}',
+    '  .clc-actions{width:100% !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;}',
+    '  .clc-actions>#clc-open-btn,.clc-actions>.clc-dl{width:100% !important;box-sizing:border-box;min-height:46px;',
+    '    display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;',
+    '    line-height:1.25;padding:10px 14px;border-radius:14px;font-size:13.5px;}',
+    '  #clc-status{white-space:normal !important;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;}',
+    '  .clc-note{font-size:11px;}',
+    '}'
+  ].join('\n');
+
+  function injectCss() {
+    if (document.getElementById('clc-android-css')) return;
+    var st = document.createElement('style');
+    st.id = 'clc-android-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function ensureDlBtn(actions) {
+    if (!actions) return null;
+    var a = document.getElementById('clc-dl-btn');
+    if (a) return a;
+    a = document.createElement('a');
+    a.id = 'clc-dl-btn';
+    a.className = 'clc-dl';
+    a.rel = 'noopener noreferrer';
+    a.target = '_blank';
+    a.textContent = 'Unduh APK CatsLoveCut';
+    actions.appendChild(a);
+    return a;
+  }
+  function showDownload(url, note) {
+    var a = document.getElementById('clc-dl-btn');
+    if (a && /^https?:\/\//i.test(String(url || ''))) { a.href = url; a.style.display = 'flex'; }
+    var body = document.querySelector('.clc-body');
+    var noteEl = document.getElementById('clc-note');
+    if (!noteEl && body) {
+      noteEl = document.createElement('span');
+      noteEl.id = 'clc-note';
+      noteEl.className = 'clc-note';
+      body.appendChild(noteEl);
+    }
+    if (noteEl) noteEl.textContent = note || '';
+  }
+  function hideDownload() {
+    var a = document.getElementById('clc-dl-btn');
+    if (a) a.style.display = 'none';
+    var n = document.getElementById('clc-note');
+    if (n) n.textContent = '';
+  }
+
+  function tagCard() {
+    try {
+      var btn = document.getElementById('clc-open-btn');
+      if (!btn || !btn.parentElement) return;
+      var actions = btn.parentElement;
+      if (actions.classList && !actions.classList.contains('clc-actions')) actions.classList.add('clc-actions');
+      var card = null;
+      if (typeof btn.closest === 'function') card = btn.closest('.clc-card') || btn.closest('.flex.gap-3');
+      if (!card) {
+        var n = btn.parentElement;
+        for (var i = 0; i < 6 && n; i++) {
+          if (n.classList && n.classList.contains('gap-3')) { card = n; break; }
+          n = n.parentElement;
+        }
+      }
+      if (card && card.classList && !card.classList.contains('clc-card')) {
+        card.classList.add('clc-card');
+        var body = typeof card.querySelector === 'function' ? card.querySelector('.min-w-0.flex-1') : null;
+        if (body && body.classList) body.classList.add('clc-body');
+      }
+      ensureDlBtn(actions);
+    } catch (e) { /* DOM belum siap: abaikan, observer akan mencoba lagi */ }
+  }
+
+  injectCss();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tagCard);
+  else tagCard();
+  try {
+    var queued = false;
+    var mo = new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      setTimeout(function () { queued = false; tagCard(); }, 60);
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) { setInterval(tagCard, 1500); }
+
+  /* ---------- Logika launch ---------- */
   var watchTimer = null;
   function stopWatch() { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } }
 
-  function openDownload(url) {
-    try { var w = window.open(url, '_blank', 'noopener'); if (!w) setDownloadHint(url); }
-    catch (e) { setDownloadHint(url); }
-    setDownloadHint(url);
+  function startWatch(btn) {
+    stopWatch();
+    var tries = 0;
+    watchTimer = setInterval(async function () {
+      tries++;
+      if (tries > WATCH_TRIES) {
+        stopWatch();
+        setStatus('Menunggu terlalu lama. Setelah APK selesai diunduh & dipasang, tekan tombol Buka.', true);
+        setBtn(btn, 'Buka CatsLoveCut', false);
+        return;
+      }
+      var st;
+      try {
+        var rr = await fetch('/api/catslovecut/status', { headers: authHeaders() });
+        st = await rr.json().catch(function () { return {}; });
+      } catch (e) { return; }
+      if (st && st.ok && st.installedPackage) {
+        stopWatch();
+        setStatus('CatsLoveCut terpasang. Membuka...');
+        launchFlow(btn);
+      }
+    }, WATCH_MS);
   }
 
   async function launchFlow(btn) {
     stopWatch();
+    hideDownload();
     setBtn(btn, 'Membuka...', true);
     setStatus('Menjalankan CatsLoveCut...');
 
@@ -68,6 +180,7 @@
       return;
     }
 
+    // Installer sistem terbuka (APK lokal ditemukan server): tunggu & buka otomatis.
     if (r.ok && j && j.ok && j.stage === 'installer') {
       setStatus(j.message || 'Installer APK dibuka. Selesaikan pemasangan; aplikasi akan terbuka otomatis.', false);
       setBtn(btn, 'Menunggu pemasangan...', true);
@@ -75,11 +188,11 @@
       return;
     }
 
-    // Semua respons sukses lainnya = aplikasi dibuka (Windows/macOS/Linux:
-    // {ok:true, platform, pid, exe} tanpa field stage; Android: stage 'opened'/'installed').
+    // Semua respons sukses lain = aplikasi dibuka (Windows {pid,exe} tanpa stage,
+    // atau Android stage opened/installed).
     if (r.ok && j && j.ok) {
       if (j.stage === 'installed') {
-        setStatus(j.message || 'CatsLoveCut sudah terpasang. Tekan tombol untuk membuka.', false);
+        setStatus(j.message || 'CatsLoveCut sudah terpasang. Tekan tombol Buka jika belum terbuka.', false);
         setBtn(btn, 'Buka CatsLoveCut', false);
         return;
       }
@@ -90,47 +203,29 @@
       return;
     }
 
-    var downloadUrl = (j && j.downloadUrl) || (j && j.code === 'apk-missing' ? APK_FALLBACK_URL : '');
-    if (downloadUrl) {
-      setStatus((j && j.error ? j.error : 'APK CatsLoveCut belum ada di perangkat.') + ' Unduh dari GitHub, lalu pasang.', false);
-      openDownload(downloadUrl);
-      setBtn(btn, 'Menunggu unduh & pasang...', true);
-      startWatch(btn);
-      return;
-    }
+    // APK tidak ada di server/perangkat: tampilkan tombol unduh + pantau pemasangan (Android server).
+    var url = (j && j.downloadUrl) || APK_GITHUB_URL;
+    setStatus((j && j.error) || 'APK CatsLoveCut belum tersedia. Unduh lewat tombol di bawah, lalu pasang.', false);
+    showDownload(url, APK_NOTE);
+    setBtn(btn, 'Buka CatsLoveCut', false);
+    if (/Android/i.test(navigator.userAgent || '')) startWatch(btn);
+  }
 
-    setStatus((j && j.error) || ('Gagal membuka (HTTP ' + r.status + ')'), true);
+  // Klien HP Android tetapi server ChatNUS bukan Android (mis. server di PC):
+  // server tidak bisa memasang/membuka aplikasi di HP; arahkan unduh (utamakan APK lokal server via LAN).
+  async function remoteAndroidFlow(btn, st) {
+    stopWatch();
+    var url = (st && st.apk) ? '/catslovecut.apk' : ((st && st.downloadUrl) || APK_GITHUB_URL);
+    setStatus('ChatNUS berjalan di komputer/server lain. Unduh APK lewat tombol di bawah, pasang di HP, lalu buka dari ikon aplikasi.', false);
+    showDownload(url, (st && st.apk)
+      ? 'APK diambil langsung dari server ChatNUS di jaringan ini (ukuran besar, unduh lewat WiFi). ' + APK_NOTE
+      : APK_NOTE);
     setBtn(btn, 'Buka CatsLoveCut', false);
   }
 
-  function startWatch(btn) {
-    stopWatch();
-    var tries = 0;
-    watchTimer = setInterval(async function () {
-      tries++;
-      if (tries > WATCH_TRIES) {
-        stopWatch();
-        setStatus('Menunggu terlalu lama. Setelah APK selesai diunduh & dipasang, tekan tombol ini lagi.', true);
-        setBtn(btn, 'Buka CatsLoveCut', false);
-        return;
-      }
-      var st;
-      try {
-        var rr = await fetch('/api/catslovecut/status', { headers: authHeaders() });
-        st = await rr.json().catch(function () { return {}; });
-      } catch (e) { return; }
-      if (st && st.ok && st.installedPackage) {
-        stopWatch();
-        setStatus('CatsLoveCut terpasang. Membuka...');
-        launchFlow(btn);
-      }
-    }, WATCH_MS);
-  }
-
   async function onLaunch(btn) {
+    tagCard();
     var clientAndroid = /Android/i.test(navigator.userAgent || '');
-    // Klien HP Android tetapi server ChatNUS bukan di Android (mis. server di PC):
-    // server tidak bisa memasang/membuka aplikasi di HP ini, jadi arahkan ke APK GitHub.
     if (clientAndroid) {
       var st = null;
       try {
@@ -138,20 +233,10 @@
         st = await rr.json().catch(function () { return {}; });
       } catch (e) { st = null; }
       if (st && st.android) return launchFlow(btn);
-
-      stopWatch();
-      var url = (st && st.downloadUrl) || APK_FALLBACK_URL;
-      setStatus('ChatNUS berjalan di komputer, bukan di HP ini. Unduh CatsLoveCut APK, pasang, lalu buka dari HP.', false);
-      openDownload(url);
-      setBtn(btn, 'Unduh / buka APK', false);
-      return;
+      return remoteAndroidFlow(btn, st);
     }
     return launchFlow(btn);
   }
 
-  // Timpa handler asli setelah skrip payload selesai mendefinisikannya.
   window.clcLaunch = onLaunch;
-
-  // Jika halaman dibuka di Android dan status sudah bilang butuh unduh, jangan otomatis
-  // (popup tanpa klik bisa diblokir); cukup pastikan tombol memakai handler baru.
 })();
