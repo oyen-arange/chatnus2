@@ -233,6 +233,8 @@ class _ProjectsPageState extends State<ProjectsPage> {
       final store = await widget.store;
       final kept = await store.thumbnail(e.project);
       if (kept == null && !render) return;
+      // Jangan buka viewer native untuk thumbnail saat editor sedang dibuka (race/crash di Android).
+      if (kept == null && _opening) return;
       final image = kept == null
           ? await draw(e.bytes, e.project.mediaDir)
           : (await (await ui.instantiateImageCodec(kept)).getNextFrame()).image;
@@ -392,6 +394,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final taken = {for (final e in _entries ?? const <_Entry>[]) e.title};
     final added = await _import(
       () => showNewProjectSheet(context, taken: taken),
+      thumb: false,
     );
     if (added.isNotEmpty && mounted) await _edit(added.single);
   }
@@ -401,6 +404,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
   Future<List<_Entry>> _import(
     Future<PickedProject?> Function() pick, {
     bool asTemplate = false,
+    bool thumb = true,
   }) async {
     try {
       final picked = await pick();
@@ -442,7 +446,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         _busy = null;
         _entries = [...added.reversed, ...?_entries];
       });
-      added.forEach(_thumb);
+      if (thumb) added.forEach(_thumb);
       return added;
     } on InspectFailure catch (e) {
       _fail('Not a readable Alight Motion XML export: $e');
