@@ -26,8 +26,9 @@
   function setDownloadHint(url) {
     var el = statusEl();
     if (!el || !/^https?:\/\//i.test(String(url || ''))) return;
-    el.textContent = (el.textContent ? el.textContent + ' ' : '');
+    if (el.querySelector('a[data-clc-dl]')) return;
     var a = document.createElement('a');
+    a.setAttribute('data-clc-dl', '1');
     a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.textContent = 'Buka halaman unduh APK';
     a.style.color = '#60a5fa'; a.style.textDecoration = 'underline'; a.style.marginLeft = '6px';
@@ -119,8 +120,30 @@
     }, WATCH_MS);
   }
 
+  async function onLaunch(btn) {
+    var clientAndroid = /Android/i.test(navigator.userAgent || '');
+    // Klien HP Android tetapi server ChatNUS bukan di Android (mis. server di PC):
+    // server tidak bisa memasang/membuka aplikasi di HP ini, jadi arahkan ke APK GitHub.
+    if (clientAndroid) {
+      var st = null;
+      try {
+        var rr = await fetch('/api/catslovecut/status', { headers: authHeaders() });
+        st = await rr.json().catch(function () { return {}; });
+      } catch (e) { st = null; }
+      if (st && st.android) return launchFlow(btn);
+
+      stopWatch();
+      var url = (st && st.downloadUrl) || APK_FALLBACK_URL;
+      setStatus('ChatNUS berjalan di komputer, bukan di HP ini. Unduh CatsLoveCut APK, pasang, lalu buka dari HP.', false);
+      openDownload(url);
+      setBtn(btn, 'Unduh / buka APK', false);
+      return;
+    }
+    return launchFlow(btn);
+  }
+
   // Timpa handler asli setelah skrip payload selesai mendefinisikannya.
-  window.clcLaunch = launchFlow;
+  window.clcLaunch = onLaunch;
 
   // Jika halaman dibuka di Android dan status sudah bilang butuh unduh, jangan otomatis
   // (popup tanpa klik bisa diblokir); cukup pastikan tombol memakai handler baru.
