@@ -1,0 +1,79 @@
+name: Android APK CatsLoveCut (kompatibel Android 8+)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'catslovecut/app/**'
+      - 'catslovecut/core/**'
+      - 'catslovecut/render/**'
+      - 'catslovecut/tools/**'
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER: 3.44.0
+  RUST: 1.97.1
+  NDK: 28.2.13676358
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+defaults:
+  run:
+    working-directory: catslovecut
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter + Rust targets
+        run: bash tools/ci_setup.sh aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --version 4.1.2 --locked
+
+      - name: Install NDK and libclang
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libclang-dev
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+
+      - name: Fetch CatsLoveCut AM assets
+        run: bash tools/fetch_assets.sh
+
+      - name: Build Rust core/render (.so arm64)
+        run: bash tools/build_android_core.sh
+
+      - name: Flutter build APK (release, fallback debug signing)
+        working-directory: catslovecut/app
+        run: |
+          flutter --version
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatsLoveCut-android-arm64-android8
+          path: catslovecut/app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release catslovecut-apk
+        run: |
+          cp app/build/app/outputs/flutter-apk/app-release.apk CatsLoveCut-0.1.1-android8-arm64.apk
+          gh release upload catslovecut-apk CatsLoveCut-0.1.1-android8-arm64.apk --clobber
