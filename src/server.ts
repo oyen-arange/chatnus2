@@ -43,6 +43,12 @@ function serveStatic(req: Req, res: Res, url: string): void {
   if (ext === 'html') {
     // Sisipkan alamat & token hanya untuk pemanggil lokal tepercaya; akses jarak jauh memasukkan token sendiri.
     let html = fs.readFileSync(f, 'utf8');
+    // Penambah CatsLoveCut Android (fallback unduh GitHub + auto-buka setelah install),
+    // disisipkan sebagai file eksternal agar payload UI 2.1.3 tetap utuh.
+    if (!/clc-android\.js/.test(html)) {
+      html = html.replace('<script>window.__NUS_BOOT=null;</script>',
+        '<script>window.__NUS_BOOT=null;</script><script defer src="/clc-android.js"></script>');
+    }
     const boot = trusted(req) ? { url: 'http://' + req.headers.host, token: TOKEN } : { url: '', token: '' };
     html = html.split(legacyToken).join(boot.token).replace('window.__NUS_BOOT=null;', 'window.__NUS_BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') + ';');
     const buf = Buffer.from(html);
@@ -209,15 +215,20 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
 
 
   // ---- CatsLoveCut launcher ----
+  const clcApkDownloadUrl = (process.env.CATSLOVECUT_APK_URL || '').trim() ||
+    'https://github.com/oyen-arange/chatnus2/releases/download/catslovecut-apk/CatsLoveCut-Android.apk';
   if (url === '/api/catslovecut/status' && m === 'GET') {
     const exe = clcFindExe();
     const isAndroid = process.platform === 'android';
+    const installedPackage = isAndroid ? await clcAndroidInstalledPkg() : null;
     return J({
       ok: true,
       platform: process.platform,
       android: isAndroid,
       androidPackage: 'com.catslovecut.editor',
       androidActivity: 'com.catslovecut.editor/.MainActivity',
+      installedPackage,
+      downloadUrl: clcApkDownloadUrl,
       exe,
       launchSupported: process.platform === 'win32' || isAndroid,
       bundled: path.join(PROJECT_DIR, 'catslovecut-app', 'CatsLoveCut.exe'),
@@ -257,8 +268,9 @@ async function api(req: Req, res: Res, url: string): Promise<void> {
         return J({ ok: false, platform: 'android', code: 'installer-blocked', apk, error: 'APK ditemukan, tetapi installer tidak bisa dibuka otomatis. Buka file APK ini dari aplikasi File Manager, lalu pasang: ' + apk }, 409);
       }
       return J({
-        ok: false, platform: 'android', code: 'apk-missing',
-        error: 'CatsLoveCut belum terpasang dan file APK belum ditemukan. Taruh file APK CatsLoveCut (mis. CatloversEditing-arm64-debug.apk) di folder Download HP, lalu tekan tombol ini lagi.',
+        ok: false, platform: 'android', code: 'apk-missing', stage: 'download',
+        downloadUrl: clcApkDownloadUrl,
+        error: 'CatsLoveCut belum terpasang dan APK belum ditemukan di HP. Unduh APK dari GitHub, pasang, lalu aplikasi akan terbuka otomatis.',
       }, 404);
     }
     if (process.platform !== 'win32') {
